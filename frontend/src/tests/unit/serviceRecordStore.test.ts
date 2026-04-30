@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import { validateServiceRecordDraft } from '@/features/service-records/validation/serviceRecordValidation';
+import { emptyDraft } from '@/stores/serviceRecordStore';
 
-describe('service record store placeholder', () => {
-  it('keeps the test runner wired', () => {
-    expect(true).toBe(true);
+describe('service record validation', () => {
+  it('requires mandatory applicant and contact fields', () => {
+    const result = validateServiceRecordDraft(emptyDraft());
+
+    expect(result.valid).toBe(false);
+    expect(result.errors['applicant.firstName']).toBe('Enter the applicant first name.');
+    expect(result.errors['contact.email']).toBe('Enter the applicant email address.');
+  });
+
+  it('accepts a complete draft', () => {
+    const draft = emptyDraft();
+    draft.applicant.firstName = 'Alex';
+    draft.applicant.lastName = 'Citizen';
+    draft.applicant.dateOfBirth = '1980-01-01';
+    draft.contact.email = 'alex.citizen@example.gov.au';
+    draft.contact.phone = '+61 400 000 000';
+    draft.contact.residentialAddress = '1 Example Street, Brisbane QLD 4000';
+
+    const result = validateServiceRecordDraft(draft);
+
+    expect(result.valid).toBe(true);
+    expect(result.errors).toEqual({});
   });
 });

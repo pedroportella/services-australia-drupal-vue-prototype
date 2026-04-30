@@ -72,3 +72,29 @@ composer install
 ## Interview positioning
 
 This prototype is designed to show end-to-end architecture thinking, not just isolated frontend implementation. It demonstrates how a senior engineer can structure a secure, accessible, testable government-style digital service using modern frontend practices and a Drupal/Symfony backend.
+
+
+## Phase 2 vertical slice
+
+Phase 2 adds the first working end-to-end journey:
+
+- Vue multi-step service record wizard
+- Pinia draft state
+- frontend validation
+- review and submit step
+- Drupal API endpoints
+- repository persistence boundary
+- submitted records list and read-only record view
+
+Run locally:
+
+```bash
+docker compose up --build
+```
+
+Open:
+
+- Frontend: http://localhost:5173
+- Backend API: http://localhost:8080/api/service-records
+
+See `docs/phase-2-vertical-slice.md` for the delivery narrative.

@@ -11,18 +11,32 @@ onMounted(() => {
 
 <template>
   <section class="page-section">
+    <p class="eyebrow">Staff view</p>
     <h1>Submitted records</h1>
-    <p>This page will support staff search, filtering and read-only record access.</p>
+    <p>Search and filtering will be added after the core submission flow is complete.</p>
 
     <p v-if="store.loading">Loading records...</p>
-    <p v-else-if="store.error" role="alert">{{ store.error }}</p>
-    <ul v-else-if="store.records.length">
-      <li v-for="record in store.records" :key="record.id">
-        <RouterLink :to="`/records/${record.id}`">
-          {{ record.referenceNumber }} - {{ record.applicantName }}
-        </RouterLink>
-      </li>
-    </ul>
+    <p v-else-if="store.error" class="alert" role="alert">{{ store.error }}</p>
+    <div v-else-if="store.records.length" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Reference</th>
+            <th scope="col">Applicant</th>
+            <th scope="col">Status</th>
+            <th scope="col">Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="record in store.records" :key="record.id">
+            <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
+            <td>{{ record.applicantName }}</td>
+            <td>{{ record.status }}</td>
+            <td>{{ record.submittedAt ?? 'Not available' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p v-else>No submitted records yet.</p>
   </section>
 </template>

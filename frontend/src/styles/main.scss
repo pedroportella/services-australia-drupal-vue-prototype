@@ -14,6 +14,11 @@ a {
   color: #005eb8;
 }
 
+button,
+input {
+  font: inherit;
+}
+
 .app-shell {
   min-height: 100vh;
 }
@@ -64,7 +69,160 @@ a {
   padding: 0.75rem 1rem;
   color: #ffffff;
   background: #005eb8;
+  border: 2px solid #005eb8;
   border-radius: 0.375rem;
   text-decoration: none;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.button--secondary {
+  color: #005eb8;
+  background: #ffffff;
+}
+
+.step-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 2rem 0;
+  list-style: none;
+}
+
+.step-nav__item {
+  padding: 0.75rem;
+  border: 1px solid #d7dde5;
+  border-radius: 0.5rem;
+  background: #f5f7fa;
+}
+
+.step-nav__item--active,
+.step-nav__item--complete {
+  border-color: #005eb8;
+  background: #e8f2ff;
+}
+
+.step-nav__number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  color: #ffffff;
+  background: #005eb8;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.wizard-form fieldset {
+  padding: 1.5rem;
+  border: 1px solid #d7dde5;
+  border-radius: 0.75rem;
+}
+
+.wizard-form legend {
+  padding: 0 0.5rem;
+  font-weight: 700;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.form-field label {
+  font-weight: 700;
+}
+
+.form-field input {
+  max-width: 32rem;
+  padding: 0.7rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 0.375rem;
+}
+
+.field-error,
+.alert {
+  color: #8a1f11;
+  font-weight: 700;
+}
+
+.repeatable-card,
+.review-card {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid #d7dde5;
+  border-radius: 0.5rem;
+  background: #fbfcfe;
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.review-card h3 {
+  margin-top: 0;
+}
+
+.review-card dl,
+.summary-list {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 0.5rem 1rem;
+}
+
+.review-card dt,
+.summary-list dt {
+  font-weight: 700;
+}
+
+.review-card dd,
+.summary-list dd {
+  margin: 0;
+}
+
+.wizard-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #d7dde5;
+}
+
+@media (max-width: 768px) {
+  .app-header,
+  .wizard-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .step-nav,
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
 }

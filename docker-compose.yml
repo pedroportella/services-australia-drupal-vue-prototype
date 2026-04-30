@@ -42,7 +42,7 @@ services:
     volumes:
       - ./frontend:/app
     environment:
-      VITE_API_BASE_URL: http://localhost:8080/api
+      VITE_API_BASE_URL: /api
 
 volumes:
   mariadb-data:
