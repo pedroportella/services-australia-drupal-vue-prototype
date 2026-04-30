@@ -1,27 +1,56 @@
-# Architecture overview
+# Architecture Overview
 
-The prototype is a government-style service record platform.
+## Overview
 
-## Architecture layers
+This prototype demonstrates a modern government service platform using:
 
-```txt
-Vue frontend
-  -> API service layer
-  -> Drupal REST endpoints
-  -> Symfony-style application services
-  -> Drupal persistence layer
-  -> MySQL/MariaDB locally, Aurora-ready in cloud
-```
+- Vue 3 frontend (SPA)
+- Drupal 10 backend (headless CMS + API)
+- Symfony services for business logic
+- MySQL/MariaDB (Aurora-ready)
+- Docker for local parity
+- GitLab CI/CD for delivery
 
-## Key design principles
+## Key Principles
 
-- Keep frontend and backend independently testable.
-- Keep business rules out of Vue components where possible.
-- Keep Drupal controllers thin and delegate application logic to services.
-- Use accessible, semantic UI patterns.
-- Use review-before-submit and validation-gated workflow patterns from previous RBDM/DCIR and trials-platform work.
-- Keep deployment portable via Docker and GitLab CI.
+### 1. Separation of concerns
 
-## Phase 1 outcome
+- Frontend: presentation + UX
+- Drupal: content + API exposure
+- Symfony services: business logic
 
-This phase establishes the skeleton only. Later phases will add real persistence, validation, file uploads, authentication and deployment environments.
+### 2. API-first design
+
+All interactions are via REST endpoints.
+
+This enables:
+- future mobile apps
+- external integrations
+- scalability
+
+### 3. Headless Drupal
+
+Drupal is used for:
+- structured content
+- validation
+- workflow (future)
+- auditability (government requirement)
+
+### 4. Stateless frontend
+
+Vue app consumes APIs only.
+
+No business logic leakage.
+
+### 5. Cloud-ready
+
+- Dockerised
+- Aurora-compatible DB
+- CI/CD pipeline ready for GitLab
+
+## Why this fits Services Australia
+
+- aligns with GovCMS/Drupal ecosystem
+- supports accessibility and structured content
+- enables integration with external government systems
+- scalable and maintainable
