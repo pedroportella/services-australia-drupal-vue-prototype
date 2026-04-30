@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { validateServiceRecordDraft } from '@/features/service-records/validation/serviceRecordValidation';
+import {
+  validateServiceRecordDraft,
+  validateServiceRecordStep,
+} from '@/features/service-records/validation/serviceRecordValidation';
 import { emptyDraft } from '@/stores/serviceRecordStore';
 
 describe('service record validation', () => {
@@ -9,6 +12,14 @@ describe('service record validation', () => {
     expect(result.valid).toBe(false);
     expect(result.errors['applicant.firstName']).toBe('Enter the applicant first name.');
     expect(result.errors['contact.email']).toBe('Enter the applicant email address.');
+  });
+
+  it('validates the active wizard step only', () => {
+    const result = validateServiceRecordStep(emptyDraft(), 'applicant');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors['applicant.firstName']).toBe('Enter the applicant first name.');
+    expect(result.errors['contact.email']).toBeUndefined();
   });
 
   it('accepts a complete draft', () => {

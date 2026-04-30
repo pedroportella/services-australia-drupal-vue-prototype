@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { createServiceRecord, getServiceRecord, getServiceRecords } from '@/services/serviceRecordsApi';
 import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@/features/service-records/types/serviceRecord';
 
+const draftStorageKey = 'citizen-service-record-draft';
+
 export const emptyDraft = (): ServiceRecordDraft => ({
   applicant: {
     firstName: '',
@@ -26,6 +28,27 @@ interface ServiceRecordState {
   error: string | null;
 }
 
+function isBrowser() {
+  return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
+}
+
+function normaliseDraft(value: Partial<ServiceRecordDraft>): ServiceRecordDraft {
+  return {
+    applicant: {
+      firstName: value.applicant?.firstName ?? '',
+      lastName: value.applicant?.lastName ?? '',
+      dateOfBirth: value.applicant?.dateOfBirth ?? '',
+    },
+    contact: {
+      email: value.contact?.email ?? '',
+      phone: value.contact?.phone ?? '',
+      residentialAddress: value.contact?.residentialAddress ?? '',
+    },
+    relatedParties: Array.isArray(value.relatedParties) ? value.relatedParties : [],
+    supportingDocuments: Array.isArray(value.supportingDocuments) ? value.supportingDocuments : [],
+  };
+}
+
 export const useServiceRecordStore = defineStore('service-records', {
   state: (): ServiceRecordState => ({
     records: [],
@@ -36,9 +59,37 @@ export const useServiceRecordStore = defineStore('service-records', {
     error: null,
   }),
   actions: {
+    restoreDraft() {
+      if (!isBrowser()) {
+        return;
+      }
+
+      const savedDraft = window.sessionStorage.getItem(draftStorageKey);
+
+      if (!savedDraft) {
+        return;
+      }
+
+      try {
+        this.draft = normaliseDraft(JSON.parse(savedDraft) as Partial<ServiceRecordDraft>);
+      } catch {
+        window.sessionStorage.removeItem(draftStorageKey);
+      }
+    },
+    persistDraft() {
+      if (!isBrowser()) {
+        return;
+      }
+
+      window.sessionStorage.setItem(draftStorageKey, JSON.stringify(this.draft));
+    },
     resetDraft() {
       this.draft = emptyDraft();
       this.error = null;
+
+      if (isBrowser()) {
+        window.sessionStorage.removeItem(draftStorageKey);
+      }
     },
     async loadRecords() {
       this.loading = true;

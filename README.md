@@ -98,3 +98,15 @@ Open:
 - Backend API: http://localhost:8080/api/service-records
 
 See `docs/phase-2-vertical-slice.md` for the delivery narrative.
+
+## Phase 3 status
+
+The prototype now includes Phase 3 frontend and API hardening:
+
+- per-step wizard validation;
+- session draft persistence;
+- supporting document metadata capture;
+- staff list search and status filtering;
+- Drupal-side request validation with HTTP 422 responses.
+
+See `docs/phase-3-frontend-hardening.md` for the implementation notes and interview talking points.

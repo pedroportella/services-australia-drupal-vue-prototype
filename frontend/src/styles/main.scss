@@ -226,3 +226,39 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.form-field select {
+  max-width: 32rem;
+  padding: 0.7rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 0.375rem;
+  background: #ffffff;
+}
+
+.helper-text {
+  margin: 0;
+  color: #52606d;
+}
+
+.filter-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid #d7dde5;
+  border-radius: 0.75rem;
+  background: #fbfcfe;
+}
+
+@media (max-width: 768px) {
+  .filter-panel {
+    grid-template-columns: 1fr;
+  }
+}

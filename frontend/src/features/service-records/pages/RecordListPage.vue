@@ -1,8 +1,24 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const store = useServiceRecordStore();
+const searchTerm = ref('');
+const statusFilter = ref('ALL');
+
+const filteredRecords = computed(() => {
+  const search = searchTerm.value.trim().toLowerCase();
+
+  return store.records.filter((record) => {
+    const matchesStatus = statusFilter.value === 'ALL' || record.status === statusFilter.value;
+    const matchesSearch =
+      !search ||
+      record.referenceNumber.toLowerCase().includes(search) ||
+      record.applicantName.toLowerCase().includes(search);
+
+    return matchesStatus && matchesSearch;
+  });
+});
 
 onMounted(() => {
   void store.loadRecords();
@@ -13,11 +29,27 @@ onMounted(() => {
   <section class="page-section">
     <p class="eyebrow">Staff view</p>
     <h1>Submitted records</h1>
-    <p>Search and filtering will be added after the core submission flow is complete.</p>
+    <p>Search and filter records submitted through the Drupal API vertical slice.</p>
+
+    <div class="filter-panel" aria-label="Record filters">
+      <div class="form-field">
+        <label for="record-search">Search records</label>
+        <input id="record-search" v-model="searchTerm" type="search" placeholder="Search reference or applicant" />
+      </div>
+      <div class="form-field">
+        <label for="record-status">Status</label>
+        <select id="record-status" v-model="statusFilter">
+          <option value="ALL">All statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="UNDER_REVIEW">Under review</option>
+          <option value="COMPLETED">Completed</option>
+        </select>
+      </div>
+    </div>
 
     <p v-if="store.loading">Loading records...</p>
     <p v-else-if="store.error" class="alert" role="alert">{{ store.error }}</p>
-    <div v-else-if="store.records.length" class="table-wrapper">
+    <div v-else-if="filteredRecords.length" class="table-wrapper">
       <table>
         <thead>
           <tr>
@@ -28,7 +60,7 @@ onMounted(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="record in store.records" :key="record.id">
+          <tr v-for="record in filteredRecords" :key="record.id">
             <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
             <td>{{ record.applicantName }}</td>
             <td>{{ record.status }}</td>
@@ -37,6 +69,6 @@ onMounted(() => {
         </tbody>
       </table>
     </div>
-    <p v-else>No submitted records yet.</p>
+    <p v-else>No matching records found.</p>
   </section>
 </template>

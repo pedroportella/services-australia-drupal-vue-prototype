@@ -4,7 +4,17 @@ const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
 async function readJsonResponse<T>(response: Response, fallbackMessage: string): Promise<T> {
   if (!response.ok) {
-    throw new Error(fallbackMessage);
+    let message = fallbackMessage;
+
+    try {
+      const payload = (await response.json()) as { message?: string; errors?: Record<string, string> };
+      const validationErrors = payload.errors ? Object.values(payload.errors).join(' ') : '';
+      message = [payload.message, validationErrors].filter(Boolean).join(' ') || fallbackMessage;
+    } catch {
+      message = fallbackMessage;
+    }
+
+    throw new Error(message);
   }
 
   return response.json() as Promise<T>;

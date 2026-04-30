@@ -22,6 +22,8 @@ export interface SupportingDocument {
   fileName: string;
   category: string;
   notes?: string;
+  fileSize?: number;
+  fileType?: string;
 }
 
 export interface ServiceRecordDraft {

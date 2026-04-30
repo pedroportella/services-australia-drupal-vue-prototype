@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import FormField from '@/features/service-records/components/FormField.vue';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import WizardStepNav from '@/features/service-records/components/WizardStepNav.vue';
-import { validateServiceRecordDraft } from '@/features/service-records/validation/serviceRecordValidation';
+import {
+  serviceRecordWizardSteps,
+  validateServiceRecordDraft,
+  validateServiceRecordStep,
+} from '@/features/service-records/validation/serviceRecordValidation';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const router = useRouter();
@@ -13,9 +17,37 @@ const store = useServiceRecordStore();
 const steps = ['Applicant details', 'Contact details', 'Related parties', 'Supporting documents', 'Review and submit'];
 const currentStep = ref(0);
 const attemptedSubmit = ref(false);
+const attemptedSteps = ref<number[]>([]);
 const validation = computed(() => validateServiceRecordDraft(store.draft));
+const currentStepValidation = computed(() => validateServiceRecordStep(store.draft, serviceRecordWizardSteps[currentStep.value]));
+
+onMounted(() => {
+  store.restoreDraft();
+});
+
+watch(
+  () => store.draft,
+  () => store.persistDraft(),
+  { deep: true },
+);
+
+function hasAttemptedStep(step: number) {
+  return attemptedSubmit.value || attemptedSteps.value.includes(step);
+}
+
+function markCurrentStepAttempted() {
+  if (!attemptedSteps.value.includes(currentStep.value)) {
+    attemptedSteps.value.push(currentStep.value);
+  }
+}
 
 function nextStep() {
+  markCurrentStepAttempted();
+
+  if (!currentStepValidation.value.valid) {
+    return;
+  }
+
   if (currentStep.value < steps.length - 1) {
     currentStep.value += 1;
   }
@@ -43,6 +75,22 @@ function removeSupportingDocument(index: number) {
   store.draft.supportingDocuments.splice(index, 1);
 }
 
+function handleDocumentFileChange(event: Event, index: number) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+
+  if (!file) {
+    return;
+  }
+
+  store.draft.supportingDocuments[index] = {
+    ...store.draft.supportingDocuments[index],
+    fileName: file.name,
+    fileSize: file.size,
+    fileType: file.type,
+  };
+}
+
 async function submitRecord() {
   attemptedSubmit.value = true;
 
@@ -57,7 +105,7 @@ async function submitRecord() {
 
 <template>
   <section class="page-section">
-    <p class="eyebrow">Phase 2 vertical slice</p>
+    <p class="eyebrow">Phase 3 frontend hardening</p>
     <h1>Create service record</h1>
     <p>Complete the wizard, review the payload, then submit the record to the Drupal API.</p>
 
@@ -71,21 +119,22 @@ async function submitRecord() {
           v-model="store.draft.applicant.firstName"
           label="First name"
           required
-          :error="attemptedSubmit ? validation.errors['applicant.firstName'] : undefined"
+          :error="hasAttemptedStep(0) ? validation.errors['applicant.firstName'] : undefined"
         />
         <FormField
           id="applicant-last-name"
           v-model="store.draft.applicant.lastName"
           label="Last name"
           required
-          :error="attemptedSubmit ? validation.errors['applicant.lastName'] : undefined"
+          :error="hasAttemptedStep(0) ? validation.errors['applicant.lastName'] : undefined"
         />
         <FormField
           id="applicant-date-of-birth"
           v-model="store.draft.applicant.dateOfBirth"
           label="Date of birth"
+          type="date"
           required
-          :error="attemptedSubmit ? validation.errors['applicant.dateOfBirth'] : undefined"
+          :error="hasAttemptedStep(0) ? validation.errors['applicant.dateOfBirth'] : undefined"
         />
       </fieldset>
 
@@ -95,22 +144,24 @@ async function submitRecord() {
           id="contact-email"
           v-model="store.draft.contact.email"
           label="Email"
+          type="email"
           required
-          :error="attemptedSubmit ? validation.errors['contact.email'] : undefined"
+          :error="hasAttemptedStep(1) ? validation.errors['contact.email'] : undefined"
         />
         <FormField
           id="contact-phone"
           v-model="store.draft.contact.phone"
           label="Phone"
+          type="tel"
           required
-          :error="attemptedSubmit ? validation.errors['contact.phone'] : undefined"
+          :error="hasAttemptedStep(1) ? validation.errors['contact.phone'] : undefined"
         />
         <FormField
           id="contact-residential-address"
           v-model="store.draft.contact.residentialAddress"
           label="Residential address"
           required
-          :error="attemptedSubmit ? validation.errors['contact.residentialAddress'] : undefined"
+          :error="hasAttemptedStep(1) ? validation.errors['contact.residentialAddress'] : undefined"
         />
       </fieldset>
 
@@ -121,7 +172,7 @@ async function submitRecord() {
           <FormField :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
           <FormField :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
           <FormField :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
-          <p v-if="attemptedSubmit && validation.errors[`relatedParties.${index}`]" class="field-error">
+          <p v-if="hasAttemptedStep(2) && validation.errors[`relatedParties.${index}`]" class="field-error">
             {{ validation.errors[`relatedParties.${index}`] }}
           </p>
           <button class="button button--secondary" type="button" @click="removeRelatedParty(index)">Remove related party</button>
@@ -131,12 +182,19 @@ async function submitRecord() {
 
       <fieldset v-else-if="currentStep === 3">
         <legend>Supporting documents</legend>
-        <p>This Phase 2 slice captures document metadata. File upload handling will be added in the next iteration.</p>
+        <p>Capture document metadata now. The file content upload API can be added behind this contract later.</p>
         <div v-for="(document, index) in store.draft.supportingDocuments" :key="index" class="repeatable-card">
+          <div class="form-field">
+            <label :for="`document-file-${index}`">Document file</label>
+            <input :id="`document-file-${index}`" type="file" @change="handleDocumentFileChange($event, index)" />
+            <p v-if="document.fileName" class="helper-text">
+              Selected: {{ document.fileName }}<span v-if="document.fileSize"> ({{ Math.ceil(document.fileSize / 1024) }} KB)</span>
+            </p>
+          </div>
           <FormField :id="`document-file-name-${index}`" v-model="document.fileName" label="Document name" />
           <FormField :id="`document-category-${index}`" v-model="document.category" label="Category" />
           <FormField :id="`document-notes-${index}`" v-model="document.notes" label="Notes" />
-          <p v-if="attemptedSubmit && validation.errors[`supportingDocuments.${index}`]" class="field-error">
+          <p v-if="hasAttemptedStep(3) && validation.errors[`supportingDocuments.${index}`]" class="field-error">
             {{ validation.errors[`supportingDocuments.${index}`] }}
           </p>
           <button class="button button--secondary" type="button" @click="removeSupportingDocument(index)">Remove document</button>
