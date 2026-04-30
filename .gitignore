@@ -1,9 +1,43 @@
-node_modules/
-dist/
-coverage/
-vendor/
-.env
-.env.local
+# ========================
+# Node / Vue
+# ========================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.*
+
+# ========================
+# PHP / Composer
+# ========================
+backend/vendor/
+backend/composer.lock
+
+# ========================
+# Drupal Core (DO NOT COMMIT)
+# ========================
+backend/web/core/
+backend/web/vendor/
+backend/web/modules/contrib/
+backend/web/themes/contrib/
+
+# ========================
+# Drupal settings / runtime
+# ========================
+backend/web/sites/default/settings.php
+backend/web/sites/default/settings.local.php
+backend/web/sites/default/files/
+backend/web/sites/default/private/
+backend/web/sites/default/config_*/
+
+# ========================
+# OS / IDE
+# ========================
 .DS_Store
-.idea/
 .vscode/
+.idea/
+
+# ========================
+# Docker
+# ========================
+docker/.env

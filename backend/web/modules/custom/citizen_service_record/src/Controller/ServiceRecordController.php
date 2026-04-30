@@ -1,4 +1,5 @@
 <?php
+// backend/web/modules/custom/citizen_service_record/src/Controller/ServiceRecordController.php
 
 namespace Drupal\citizen_service_record\Controller;
 
@@ -33,7 +34,7 @@ final class ServiceRecordController {
     return new JsonResponse($record);
   }
 
-  public function create(Request $request): JsonResponse {
+  public function store(Request $request): JsonResponse {
     $payload = json_decode($request->getContent(), TRUE);
 
     if (!is_array($payload)) {

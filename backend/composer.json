@@ -6,7 +6,8 @@
     "php": "^8.3",
     "composer/installers": "^2.3",
     "drupal/core-composer-scaffold": "^10.3",
-    "drupal/core-recommended": "^10.3"
+    "drupal/core-recommended": "^10.3",
+    "drush/drush": "^13.7"
   },
   "require-dev": {
     "drupal/core-dev": "^10.3"
@@ -14,7 +15,11 @@
   "config": {
     "allow-plugins": {
       "composer/installers": true,
-      "drupal/core-composer-scaffold": true
+      "drupal/core-composer-scaffold": true,
+      "php-http/discovery": true,
+      "phpstan/extension-installer": true,
+      "tbachert/spi": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true
     }
   },
   "extra": {
