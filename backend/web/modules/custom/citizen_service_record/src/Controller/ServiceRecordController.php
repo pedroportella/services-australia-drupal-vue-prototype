@@ -4,11 +4,12 @@
 namespace Drupal\citizen_service_record\Controller;
 
 use Drupal\citizen_service_record\Service\ServiceRecordRepository;
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-final class ServiceRecordController {
+final class ServiceRecordController implements ContainerInjectionInterface {
 
   public function __construct(
     private readonly ServiceRecordRepository $repository,
