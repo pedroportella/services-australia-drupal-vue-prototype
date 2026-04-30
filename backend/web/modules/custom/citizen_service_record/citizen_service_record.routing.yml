@@ -1,0 +1,23 @@
+citizen_service_record.list:
+  path: '/api/service-records'
+  defaults:
+    _controller: '\Drupal\citizen_service_record\Controller\ServiceRecordController::list'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
+
+citizen_service_record.create:
+  path: '/api/service-records'
+  defaults:
+    _controller: '\Drupal\citizen_service_record\Controller\ServiceRecordController::create'
+  methods: [POST]
+  requirements:
+    _permission: 'access content'
+
+citizen_service_record.view:
+  path: '/api/service-records/{id}'
+  defaults:
+    _controller: '\Drupal\citizen_service_record\Controller\ServiceRecordController::view'
+  methods: [GET]
+  requirements:
+    _permission: 'access content'
