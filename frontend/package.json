@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint . --ext .vue,.ts",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:unit": "vitest run",
     "test:e2e": "playwright test"
@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@playwright/test": "latest",
-    "@types/node": "latest",
+    "@types/node": "^25.6.0",
     "@typescript-eslint/eslint-plugin": "latest",
     "@typescript-eslint/parser": "latest",
     "eslint": "latest",
