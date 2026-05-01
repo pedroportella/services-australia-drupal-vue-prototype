@@ -14,7 +14,16 @@ test('creates a service record through the wizard', async ({ page }) => {
   await page.getByRole('button', { name: 'Next' }).click();
 
   await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Add supporting document' }).click();
+  await page.getByLabel('Document file').setInputFiles({
+    name: 'identity.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('prototype identity document'),
+  });
+  await page.getByLabel('Category').selectOption('identity');
+  await page.getByLabel('Notes').fill('Uploaded as part of the prototype flow.');
   await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page.getByRole('heading', { name: 'Review and submit' })).toBeVisible();
+  await expect(page.getByText('identity - identity.pdf')).toBeVisible();
 });

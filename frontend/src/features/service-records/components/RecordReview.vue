@@ -4,6 +4,18 @@ import type { ServiceRecordDraft } from '@/features/service-records/types/servic
 defineProps<{
   draft: ServiceRecordDraft;
 }>();
+
+function formatFileSize(size?: number) {
+  if (!size) {
+    return 'Size not available';
+  }
+
+  if (size < 1024 * 1024) {
+    return `${Math.ceil(size / 1024)} KB`;
+  }
+
+  return `${(size / 1024 / 1024).toFixed(1)} MB`;
+}
 </script>
 
 <template>
@@ -42,11 +54,12 @@ defineProps<{
 
     <section class="review-card">
       <h3>Supporting documents</h3>
-      <ul v-if="draft.supportingDocuments.length">
+      <ul v-if="draft.supportingDocuments.length" class="document-review-list">
         <li v-for="(document, index) in draft.supportingDocuments" :key="index">
-          {{ document.category }} - {{ document.fileName }}
-          <span v-if="document.fileSize">({{ Math.ceil(document.fileSize / 1024) }} KB)</span>
-          <span v-if="document.notes">({{ document.notes }})</span>
+          <strong>{{ document.category }}</strong> - {{ document.fileName }}
+          <span>({{ formatFileSize(document.fileSize) }})</span>
+          <span v-if="document.fileType"> - {{ document.fileType }}</span>
+          <span v-if="document.notes"> - {{ document.notes }}</span>
         </li>
       </ul>
       <p v-else>No documents added for this prototype submission.</p>

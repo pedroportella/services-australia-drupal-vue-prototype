@@ -22,6 +22,17 @@ describe('service record validation', () => {
     expect(result.errors['contact.email']).toBeUndefined();
   });
 
+  it('validates supporting document file metadata and category', () => {
+    const draft = emptyDraft();
+    draft.supportingDocuments.push({ fileName: '', category: '' });
+
+    const result = validateServiceRecordStep(draft, 'supportingDocuments');
+
+    expect(result.valid).toBe(false);
+    expect(result.errors['supportingDocuments.0.fileName']).toBe('Choose a document file or remove this row.');
+    expect(result.errors['supportingDocuments.0.category']).toBe('Select a document category.');
+  });
+
   it('accepts a complete draft', () => {
     const draft = emptyDraft();
     draft.applicant.firstName = 'Alex';

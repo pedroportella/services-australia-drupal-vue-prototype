@@ -1,6 +1,15 @@
 import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@/features/service-records/types/serviceRecord';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const acceptedDocumentTypes = new Set([
+  'application/pdf',
+  'image/png',
+  'image/jpeg',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+const maxDocumentSizeBytes = 10 * 1024 * 1024;
+const maxSupportingDocuments = 5;
 
 export const serviceRecordWizardSteps = [
   'applicant',
@@ -51,9 +60,25 @@ function validateRelatedParties(draft: ServiceRecordDraft, errors: Record<string
 }
 
 function validateSupportingDocuments(draft: ServiceRecordDraft, errors: Record<string, string>) {
+  if (draft.supportingDocuments.length > maxSupportingDocuments) {
+    errors.supportingDocuments = `Upload no more than ${maxSupportingDocuments} supporting documents.`;
+  }
+
   draft.supportingDocuments.forEach((document, index) => {
-    if (!document.fileName.trim() || !document.category.trim()) {
-      errors[`supportingDocuments.${index}`] = 'Choose a document file and category, or remove this row.';
+    if (!document.fileName.trim()) {
+      errors[`supportingDocuments.${index}.fileName`] = 'Choose a document file or remove this row.';
+    }
+
+    if (!document.category.trim()) {
+      errors[`supportingDocuments.${index}.category`] = 'Select a document category.';
+    }
+
+    if (document.fileSize && document.fileSize > maxDocumentSizeBytes) {
+      errors[`supportingDocuments.${index}.fileName`] = 'Choose a file smaller than 10 MB.';
+    }
+
+    if (document.fileType && !acceptedDocumentTypes.has(document.fileType)) {
+      errors[`supportingDocuments.${index}.fileName`] = 'Choose a PDF, PNG, JPG, DOC or DOCX file.';
     }
   });
 }

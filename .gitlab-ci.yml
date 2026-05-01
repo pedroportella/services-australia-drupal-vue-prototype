@@ -15,7 +15,7 @@ frontend:install:
   image: node:22-alpine
   script:
     - cd frontend
-    - npm ci
+    - pnpm ci
   artifacts:
     paths:
       - frontend/node_modules/
@@ -27,7 +27,7 @@ frontend:lint:
   needs: ["frontend:install"]
   script:
     - cd frontend
-    - npm run lint
+    - pnpm run lint
 
 frontend:test:
   stage: test
@@ -35,7 +35,7 @@ frontend:test:
   needs: ["frontend:install"]
   script:
     - cd frontend
-    - npm run test:unit
+    - pnpm run test:unit
 
 frontend:build:
   stage: build
@@ -43,7 +43,7 @@ frontend:build:
   needs: ["frontend:install"]
   script:
     - cd frontend
-    - npm run build
+    - pnpm run build
   artifacts:
     paths:
       - frontend/dist/
@@ -59,7 +59,7 @@ security:placeholder:
   stage: security
   image: alpine:3.20
   script:
-    - echo "Add npm audit, composer audit, SAST and dependency scanning here."
+    - echo "Add pnpm audit, composer audit, SAST and dependency scanning here."
 
 deploy:placeholder:
   stage: deploy

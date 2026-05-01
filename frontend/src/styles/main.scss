@@ -262,3 +262,27 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+.form-field textarea {
+  max-width: 32rem;
+  padding: 0.7rem;
+  border: 1px solid #9aa5b1;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.empty-state {
+  padding: 1rem;
+  border: 1px dashed #9aa5b1;
+  border-radius: 0.5rem;
+  background: #fbfcfe;
+}
+
+.supporting-document-card {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.document-review-list {
+  padding-left: 1.25rem;
+}

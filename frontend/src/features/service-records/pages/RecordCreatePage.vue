@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import FormField from '@/features/service-records/components/FormField.vue';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
+import SupportingDocumentsUpload from '@/features/service-records/components/SupportingDocumentsUpload.vue';
 import WizardStepNav from '@/features/service-records/components/WizardStepNav.vue';
 import {
   serviceRecordWizardSteps,
@@ -65,30 +66,6 @@ function addRelatedParty() {
 
 function removeRelatedParty(index: number) {
   store.draft.relatedParties.splice(index, 1);
-}
-
-function addSupportingDocument() {
-  store.draft.supportingDocuments.push({ fileName: '', category: '', notes: '' });
-}
-
-function removeSupportingDocument(index: number) {
-  store.draft.supportingDocuments.splice(index, 1);
-}
-
-function handleDocumentFileChange(event: Event, index: number) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-
-  if (!file) {
-    return;
-  }
-
-  store.draft.supportingDocuments[index] = {
-    ...store.draft.supportingDocuments[index],
-    fileName: file.name,
-    fileSize: file.size,
-    fileType: file.type,
-  };
 }
 
 async function submitRecord() {
@@ -182,24 +159,11 @@ async function submitRecord() {
 
       <fieldset v-else-if="currentStep === 3">
         <legend>Supporting documents</legend>
-        <p>Capture document metadata now. The file content upload API can be added behind this contract later.</p>
-        <div v-for="(document, index) in store.draft.supportingDocuments" :key="index" class="repeatable-card">
-          <div class="form-field">
-            <label :for="`document-file-${index}`">Document file</label>
-            <input :id="`document-file-${index}`" type="file" @change="handleDocumentFileChange($event, index)" />
-            <p v-if="document.fileName" class="helper-text">
-              Selected: {{ document.fileName }}<span v-if="document.fileSize"> ({{ Math.ceil(document.fileSize / 1024) }} KB)</span>
-            </p>
-          </div>
-          <FormField :id="`document-file-name-${index}`" v-model="document.fileName" label="Document name" />
-          <FormField :id="`document-category-${index}`" v-model="document.category" label="Category" />
-          <FormField :id="`document-notes-${index}`" v-model="document.notes" label="Notes" />
-          <p v-if="hasAttemptedStep(3) && validation.errors[`supportingDocuments.${index}`]" class="field-error">
-            {{ validation.errors[`supportingDocuments.${index}`] }}
-          </p>
-          <button class="button button--secondary" type="button" @click="removeSupportingDocument(index)">Remove document</button>
-        </div>
-        <button class="button button--secondary" type="button" @click="addSupportingDocument">Add document metadata</button>
+        <SupportingDocumentsUpload
+          v-model:documents="store.draft.supportingDocuments"
+          :errors="validation.errors"
+          :show-errors="hasAttemptedStep(3)"
+        />
       </fieldset>
 
       <section v-else class="review-section" aria-labelledby="review-heading">

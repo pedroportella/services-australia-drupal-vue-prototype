@@ -58,8 +58,8 @@ Frontend local dev only:
 
 ```bash
 cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 Backend dependency install only:
