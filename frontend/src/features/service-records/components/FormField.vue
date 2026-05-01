@@ -22,7 +22,7 @@ const model = defineModel<string>({ required: true });
       :type="type ?? 'text'"
       :aria-describedby="error ? `${id}-error` : undefined"
       :aria-invalid="Boolean(error)"
-    />
+    >
     <p v-if="error" :id="`${id}-error`" class="field-error">{{ error }}</p>
   </div>
 </template>

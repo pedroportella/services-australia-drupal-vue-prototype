@@ -176,9 +176,28 @@ async function submitRecord() {
       <p v-if="store.error" class="alert" role="alert">{{ store.error }}</p>
 
       <div class="wizard-actions">
-        <button class="button button--secondary" type="button" :disabled="currentStep === 0" @click="previousStep">Back</button>
-        <button v-if="currentStep < steps.length - 1" class="button" type="button" @click="nextStep">Next</button>
-        <button v-else class="button" type="submit" :disabled="store.submitting">
+        <button
+          class="button button--secondary"
+          type="button"
+          :disabled="currentStep === 0"
+          @click="previousStep"
+        >
+          Back
+        </button>
+        <button
+          v-if="currentStep < steps.length - 1"
+          class="button"
+          type="button"
+          @click="nextStep"
+        >
+          Next
+        </button>
+        <button
+          v-else
+          class="button"
+          type="submit"
+          :disabled="store.submitting"
+        >
           {{ store.submitting ? 'Submitting...' : 'Submit record' }}
         </button>
       </div>

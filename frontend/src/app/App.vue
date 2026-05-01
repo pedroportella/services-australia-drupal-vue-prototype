@@ -8,7 +8,7 @@
       </nav>
     </header>
 
-    <main class="app-main" id="main-content">
+    <main id="main-content" class="app-main">
       <RouterView />
     </main>
   </div>

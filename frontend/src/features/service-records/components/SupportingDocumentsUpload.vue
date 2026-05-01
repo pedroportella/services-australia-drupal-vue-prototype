@@ -114,7 +114,7 @@ function formatFileSize(size?: number) {
           :aria-describedby="showErrors && errors?.[`supportingDocuments.${index}.fileName`] ? `document-file-${index}-error` : `document-file-${index}-hint`"
           :aria-invalid="Boolean(showErrors && errors?.[`supportingDocuments.${index}.fileName`])"
           @change="handleDocumentFileChange($event, index)"
-        />
+        >
         <p :id="`document-file-${index}-hint`" class="helper-text">
           Accepted file types: PDF, PNG, JPG, DOC and DOCX. Maximum size: 10 MB.
         </p>

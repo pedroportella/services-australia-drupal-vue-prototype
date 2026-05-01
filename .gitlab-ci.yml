@@ -9,13 +9,30 @@ stages:
 variables:
   NODE_VERSION: "22"
   PHP_VERSION: "8.3"
+  PNPM_VERSION: "10.18.3"
+  PNPM_STORE_PATH: ".pnpm-store"
+
+.frontend_node:
+  image: node:22-alpine
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION} --activate
+    - pnpm --version
+    - cd frontend
+  cache:
+    key:
+      files:
+        - frontend/pnpm-lock.yaml
+    paths:
+      - frontend/.pnpm-store/
+    policy: pull-push
 
 frontend:install:
   stage: install
-  image: node:22-alpine
+  extends: .frontend_node
   script:
-    - cd frontend
-    - pnpm ci
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
   artifacts:
     paths:
       - frontend/node_modules/
@@ -23,26 +40,23 @@ frontend:install:
 
 frontend:lint:
   stage: lint
-  image: node:22-alpine
+  extends: .frontend_node
   needs: ["frontend:install"]
   script:
-    - cd frontend
     - pnpm run lint
 
 frontend:test:
   stage: test
-  image: node:22-alpine
+  extends: .frontend_node
   needs: ["frontend:install"]
   script:
-    - cd frontend
     - pnpm run test:unit
 
 frontend:build:
   stage: build
-  image: node:22-alpine
+  extends: .frontend_node
   needs: ["frontend:install"]
   script:
-    - cd frontend
     - pnpm run build
   artifacts:
     paths:

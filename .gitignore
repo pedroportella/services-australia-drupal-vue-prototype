@@ -6,6 +6,7 @@ frontend/dist/
 frontend/.vite/
 frontend/.env
 frontend/.env.*
+frontend/.pnpm-store/
 
 # ========================
 # PHP / Composer

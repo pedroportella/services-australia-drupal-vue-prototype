@@ -34,7 +34,12 @@ onMounted(() => {
     <div class="filter-panel" aria-label="Record filters">
       <div class="form-field">
         <label for="record-search">Search records</label>
-        <input id="record-search" v-model="searchTerm" type="search" placeholder="Search reference or applicant" />
+        <input
+          id="record-search"
+          v-model="searchTerm"
+          type="search"
+          placeholder="Search reference or applicant"
+        >
       </div>
       <div class="form-field">
         <label for="record-status">Status</label>

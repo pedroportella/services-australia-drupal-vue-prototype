@@ -19,9 +19,62 @@ const nodeGlobals = {
   process: 'readonly',
 };
 
+const commonRules = {
+  '@typescript-eslint/no-unused-vars': [
+    'warn',
+    {
+      argsIgnorePattern: '^_',
+      varsIgnorePattern: '^_',
+    },
+  ],
+  '@typescript-eslint/no-explicit-any': 'warn',
+  'no-console': ['warn', { allow: ['warn', 'error'] }],
+};
+
+const vueRules = {
+  'vue/multi-word-component-names': 'off',
+
+  // Keep templates readable, but avoid noisy formatting-only failures.
+  'vue/max-attributes-per-line': [
+    'warn',
+    {
+      singleline: 3,
+      multiline: 1,
+    },
+  ],
+  'vue/singleline-html-element-content-newline': 'off',
+  'vue/html-self-closing': [
+    'warn',
+    {
+      html: {
+        void: 'never',
+        normal: 'always',
+        component: 'always',
+      },
+      svg: 'always',
+      math: 'always',
+    },
+  ],
+  'vue/attributes-order': 'warn',
+
+  // Useful Vue quality rules.
+  'vue/no-mutating-props': 'error',
+  'vue/no-v-html': 'warn',
+  'vue/require-default-prop': 'off',
+  'vue/require-prop-types': 'off',
+  'vue/component-name-in-template-casing': ['warn', 'PascalCase'],
+};
+
 export default [
   {
-    ignores: ['dist/**', 'build/**', 'coverage/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'],
+    ignores: [
+      'dist/**',
+      'build/**',
+      'coverage/**',
+      'node_modules/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
   },
   ...vuePlugin.configs['flat/recommended'],
   {
@@ -40,6 +93,7 @@ export default [
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
+      ...commonRules,
     },
   },
   {
@@ -62,7 +116,8 @@ export default [
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
-      'vue/multi-word-component-names': 'off',
+      ...commonRules,
+      ...vueRules,
     },
   },
 ];
