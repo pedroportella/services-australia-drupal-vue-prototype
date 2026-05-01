@@ -12,7 +12,7 @@ export default defineConfig({
     reuseExistingServer: true,
   },
   projects: [
-    {s
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
