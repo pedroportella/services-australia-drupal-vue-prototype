@@ -123,6 +123,7 @@ docker compose exec php php -r '
 new PDO("mysql:host=mariadb;dbname=citizen_service", "citizen_service", "citizen_service");
 echo "DB OK\n";
 '
+sleep 10
 
 # 8. Install Drupal using the local settings.php database configuration.
 docker compose exec php vendor/bin/drush site:install minimal \
@@ -130,6 +131,7 @@ docker compose exec php vendor/bin/drush site:install minimal \
   --account-name=admin \
   --account-pass=admin \
   -y
+sleep 10
 
 # 9. Enable the custom API module and rebuild Drupal cache.
 docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
@@ -165,24 +167,33 @@ curl -i -X POST http://localhost:8080/api/service-records \
 # 12. Confirm the API still returns records.
 curl -i http://localhost:8080/api/service-records
 
-# 13. Install frontend dependencies locally for unit, build and E2E commands.
+# 13. Confirm the FE works.
+curl -i http://localhost:5173
+
+# 14. Install frontend dependencies locally for unit, build and E2E commands.
 pnpm --dir frontend install
 
-# 14. Install the Chromium browser used by Playwright.
+# 15. Install the Chromium browser used by Playwright.
 pnpm --dir frontend exec playwright install chromium
 
-# 15. Run frontend linting.
+# 16. Run frontend linting.
 pnpm --dir frontend lint
 
-# 16. Run frontend unit tests.
+# 17. Run frontend unit tests.
 pnpm --dir frontend test
 
-# 17. Run a production frontend build.
+# 18. Run a production frontend build.
 pnpm --dir frontend build
 
-# 18. Run browser E2E tests.
-# Keep Docker running so the Drupal API is available at http://localhost:8080/api.
+# 19. Run browser E2E tests.
+# These tests mock the API from Playwright, so they can run frontend-only.
 pnpm --dir frontend test:e2e
+
+# 20. Open the browser while the E2E flow runs, like the RBDM headed workflow.
+pnpm --dir frontend test:e2e:headed
+
+# 21. Open the Playwright UI runner for interactive debugging.
+pnpm --dir frontend test:e2e:ui
 ```
 
 Expected local URLs:
@@ -205,6 +216,34 @@ curl -i http://localhost:8080/api/service-records
 pnpm --dir frontend test
 pnpm --dir frontend build
 pnpm --dir frontend test:e2e
+pnpm --dir frontend test:e2e:headed
+```
+
+### Playwright scenario tests
+
+The frontend E2E structure now mirrors the RBDM style:
+
+```txt
+frontend/src/tests/e2e/
+  helpers/    Playwright page objects, test harness and API mocks
+  utils/      dynamic scenario data generators
+  *.spec.ts   scenario specs such as full record with/without related parties
+```
+
+Useful commands:
+
+```bash
+# Run all E2E tests headless.
+pnpm --dir frontend test:e2e
+
+# Run one scenario with the browser visible.
+pnpm --dir frontend test:e2e:headed -- service-record-full-related-party-no.spec.ts
+
+# Open the Playwright UI runner.
+pnpm --dir frontend test:e2e:ui
+
+# Debug one scenario step-by-step.
+pnpm --dir frontend test:e2e:debug -- service-record-full-related-party-yes.spec.ts
 ```
 
 ### Frontend-only development
