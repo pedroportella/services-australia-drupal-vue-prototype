@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('creates a service record through the wizard', async ({ page }) => {
+test('creates a service record through the wizard with a supporting document', async ({ page }) => {
   await page.goto('/records/new');
 
   await page.getByLabel('First name').fill('Alex');
@@ -20,10 +20,17 @@ test('creates a service record through the wizard', async ({ page }) => {
     mimeType: 'application/pdf',
     buffer: Buffer.from('prototype identity document'),
   });
+  await expect(page.getByText(/Uploaded to Drupal/)).toBeVisible();
   await page.getByLabel('Category').selectOption('identity');
   await page.getByLabel('Notes').fill('Uploaded as part of the prototype flow.');
   await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page.getByRole('heading', { name: 'Review and submit' })).toBeVisible();
-  await expect(page.getByText('identity - identity.pdf')).toBeVisible();
+  await expect(page.getByText('identity -')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'identity.pdf' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Submit record' }).click();
+  await expect(page.getByRole('heading', { name: /Record/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Supporting documents' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'identity.pdf' })).toBeVisible();
 });

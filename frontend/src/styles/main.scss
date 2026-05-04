@@ -286,3 +286,23 @@ select {
 .document-review-list {
   padding-left: 1.25rem;
 }
+
+.upload-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #52606d;
+}
+
+.upload-progress progress {
+  width: min(18rem, 100%);
+}
+
+.upload-status {
+  margin: 0;
+  font-weight: 700;
+}
+
+.upload-status--success {
+  color: #0f7b3a;
+}

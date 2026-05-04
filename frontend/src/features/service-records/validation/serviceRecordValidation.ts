@@ -65,8 +65,16 @@ function validateSupportingDocuments(draft: ServiceRecordDraft, errors: Record<s
   }
 
   draft.supportingDocuments.forEach((document, index) => {
-    if (!document.fileName.trim()) {
-      errors[`supportingDocuments.${index}.fileName`] = 'Choose a document file or remove this row.';
+    if (!document.fileName.trim() || !document.fileId || document.uploadStatus !== 'uploaded') {
+      errors[`supportingDocuments.${index}.fileName`] = 'Upload a document file or remove this row.';
+    }
+
+    if (document.uploadStatus === 'uploading') {
+      errors[`supportingDocuments.${index}.fileName`] = 'Wait for the document upload to finish.';
+    }
+
+    if (document.uploadStatus === 'error') {
+      errors[`supportingDocuments.${index}.fileName`] = document.uploadError || 'Upload the document again.';
     }
 
     if (!document.category.trim()) {

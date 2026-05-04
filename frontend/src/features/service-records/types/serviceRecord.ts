@@ -1,4 +1,5 @@
 export type ServiceRecordStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED';
+export type SupportingDocumentUploadStatus = 'idle' | 'uploading' | 'uploaded' | 'error';
 
 export interface ApplicantDetails {
   firstName: string;
@@ -22,9 +23,15 @@ export interface SupportingDocument {
   fileName: string;
   category: string;
   notes?: string;
+  fileId?: string;
+  mediaId?: string | null;
+  url?: string;
   fileSize?: number;
   fileType?: string;
   uploadedAt?: string;
+  uploadProgress?: number;
+  uploadStatus?: SupportingDocumentUploadStatus;
+  uploadError?: string;
 }
 
 export interface ServiceRecordDraft {

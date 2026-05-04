@@ -56,9 +56,18 @@ function formatFileSize(size?: number) {
       <h3>Supporting documents</h3>
       <ul v-if="draft.supportingDocuments.length" class="document-review-list">
         <li v-for="(document, index) in draft.supportingDocuments" :key="index">
-          <strong>{{ document.category }}</strong> - {{ document.fileName }}
+          <strong>{{ document.category }}</strong> -
+          <a
+            v-if="document.url"
+            :href="document.url"
+            target="_blank"
+            rel="noreferrer"
+          >{{ document.fileName }}</a>
+          <span v-else>{{ document.fileName }}</span>
           <span>({{ formatFileSize(document.fileSize) }})</span>
           <span v-if="document.fileType"> - {{ document.fileType }}</span>
+          <span v-if="document.fileId"> - Drupal file {{ document.fileId }}</span>
+          <span v-if="document.mediaId"> - media {{ document.mediaId }}</span>
           <span v-if="document.notes"> - {{ document.notes }}</span>
         </li>
       </ul>

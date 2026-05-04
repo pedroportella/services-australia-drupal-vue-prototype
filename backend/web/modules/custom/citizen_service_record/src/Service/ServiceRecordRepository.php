@@ -20,6 +20,13 @@ final class ServiceRecordRepository {
   }
 
   /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function findAllForAdmin(): array {
+    return $this->readRecords();
+  }
+
+  /**
    * @return array<string, mixed>|null
    */
   public function findById(string $id): ?array {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { uploadSupportingDocument } from '@/services/serviceRecordsApi';
 import type { SupportingDocument } from '@/features/service-records/types/serviceRecord';
 
 const props = defineProps<{
@@ -31,6 +32,8 @@ function addDocument() {
       fileName: '',
       category: '',
       notes: '',
+      uploadProgress: 0,
+      uploadStatus: 'idle',
     },
   ]);
 }
@@ -62,7 +65,7 @@ function handleNotesInput(event: Event, index: number) {
   updateDocument(index, { notes: textarea.value });
 }
 
-function handleDocumentFileChange(event: Event, index: number) {
+async function handleDocumentFileChange(event: Event, index: number) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
 
@@ -71,11 +74,35 @@ function handleDocumentFileChange(event: Event, index: number) {
   }
 
   updateDocument(index, {
+    fileId: undefined,
+    mediaId: undefined,
+    url: undefined,
     fileName: file.name,
     fileSize: file.size,
     fileType: file.type || 'application/octet-stream',
-    uploadedAt: new Date().toISOString(),
+    uploadedAt: undefined,
+    uploadError: undefined,
+    uploadProgress: 0,
+    uploadStatus: 'uploading',
   });
+
+  try {
+    const uploadedDocument = await uploadSupportingDocument(file, (progress) => {
+      updateDocument(index, { uploadProgress: progress });
+    });
+
+    updateDocument(index, {
+      ...uploadedDocument,
+      uploadError: undefined,
+      uploadProgress: 100,
+      uploadStatus: 'uploaded',
+    });
+  } catch (error) {
+    updateDocument(index, {
+      uploadError: error instanceof Error ? error.message : 'Unable to upload supporting document.',
+      uploadStatus: 'error',
+    });
+  }
 }
 
 function formatFileSize(size?: number) {
@@ -94,8 +121,8 @@ function formatFileSize(size?: number) {
 <template>
   <div class="supporting-documents">
     <p>
-      Upload supporting documents for the application. This prototype stores file metadata in the Drupal API payload;
-      binary file storage can be connected behind the same contract later.
+      Upload supporting documents for the application. Files are persisted immediately to Drupal as file entities,
+      with media metadata returned to the Vue wizard before final submission.
     </p>
 
     <p v-if="showErrors && errors?.supportingDocuments" class="field-error">{{ errors.supportingDocuments }}</p>
@@ -120,6 +147,21 @@ function formatFileSize(size?: number) {
         </p>
         <p v-if="document.fileName" class="helper-text">
           Selected: {{ document.fileName }} ({{ formatFileSize(document.fileSize) }})
+        </p>
+        <div
+          v-if="document.uploadStatus === 'uploading'"
+          class="upload-progress"
+          role="status"
+          aria-live="polite"
+        >
+          <progress :value="document.uploadProgress ?? 0" max="100" />
+          <span>Uploading {{ document.uploadProgress ?? 0 }}%</span>
+        </div>
+        <p v-else-if="document.uploadStatus === 'uploaded'" class="upload-status upload-status--success">
+          Uploaded to Drupal<span v-if="document.fileId"> as file {{ document.fileId }}</span><span v-if="document.mediaId"> and media {{ document.mediaId }}</span>.
+        </p>
+        <p v-else-if="document.uploadStatus === 'error'" class="field-error" role="alert">
+          {{ document.uploadError }}
         </p>
         <p
           v-if="showErrors && errors?.[`supportingDocuments.${index}.fileName`]"

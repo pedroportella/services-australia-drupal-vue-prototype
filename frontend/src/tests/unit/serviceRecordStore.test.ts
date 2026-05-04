@@ -29,7 +29,7 @@ describe('service record validation', () => {
     const result = validateServiceRecordStep(draft, 'supportingDocuments');
 
     expect(result.valid).toBe(false);
-    expect(result.errors['supportingDocuments.0.fileName']).toBe('Choose a document file or remove this row.');
+    expect(result.errors['supportingDocuments.0.fileName']).toBe('Upload a document file or remove this row.');
     expect(result.errors['supportingDocuments.0.category']).toBe('Select a document category.');
   });
 
