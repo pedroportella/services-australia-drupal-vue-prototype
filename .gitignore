@@ -12,7 +12,6 @@ frontend/.pnpm-store/
 # PHP / Composer
 # ========================
 backend/vendor/
-backend/composer.lock
 
 # ========================
 # Drupal Core (DO NOT COMMIT)
