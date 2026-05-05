@@ -1,33 +1,91 @@
-# Frontend architecture
+# Frontend Architecture
 
-The frontend uses Vue 3 with TypeScript and Vite.
+## Overview
 
-## Structure
+The frontend is a Vue 3 application that provides the user-facing service record workflow.
+
+It is responsible for guiding users through data entry, validation, document selection, review, and submission to the Drupal backend.
+
+## Delivered Capabilities
+
+- Service record creation workflow.
+- Applicant and contact detail capture.
+- Related party capture.
+- Supporting document interface.
+- Review before submission.
+- REST API integration.
+- Unit and browser-test coverage.
+
+## Technology Stack
+
+- Vue 3.
+- TypeScript.
+- Vite.
+- Pinia.
+- Vue Router.
+- Sass.
+- Vitest.
+- Playwright.
+
+## Application Responsibilities
+
+The frontend manages the interactive user experience.
+
+Responsibilities include:
+
+- Rendering the service record workflow.
+- Managing form state.
+- Displaying validation feedback.
+- Preparing submission payloads.
+- Calling backend APIs.
+- Supporting automated browser testing.
+
+## State Management
+
+Pinia provides centralised frontend state for the service record workflow.
+
+The store supports:
+
+- Form data across workflow sections.
+- Related party details.
+- Supporting document metadata.
+- Review screen data.
+- Submission state.
+
+## Routing
+
+Vue Router manages navigation between application views and workflow sections.
+
+The routing layer keeps the frontend focused on user flow while the backend remains responsible for persistence.
+
+## API Integration
+
+The frontend communicates with the Drupal backend through REST APIs.
+
+Primary integration target:
 
 ```txt
-src/app          App shell
-src/router       Route definitions
-src/stores       Pinia stores
-src/services     API clients
-src/components   Shared components
-src/features     Feature modules
-src/styles       Global Sass
-src/tests        Unit and e2e tests
+http://localhost:8080/api/service-records
 ```
 
-## Planned feature flow
+Submitted records can be reviewed in Drupal after authentication at:
 
 ```txt
-Applicant details
-Contact details
-Related parties and dependants
-Supporting documents
-Review and submit
-Submitted record view
+http://localhost:8080/admin/citizen-service-records
 ```
 
-## Testing
+Local administrator credentials:
 
-- Vitest for unit tests
-- Playwright for end-to-end tests
-- Accessibility checks will be added as the UI becomes functional
+```txt
+Username: admin
+Password: admin
+```
+
+## Testing Alignment
+
+The frontend is covered by:
+
+- Vitest for unit-level validation.
+- Playwright for full browser workflow coverage.
+
+The Playwright suite validates the delivered user journeys and supports review of generated application data through the Drupal administration page.

@@ -1,60 +1,93 @@
-# Testing strategy
+# Testing Strategy
 
-## Frontend
+## Overview
 
-- Unit tests for stores, validators and payload builders
-- Component tests for wizard sections
-- Playwright tests for critical user journeys
+The project includes automated testing for frontend logic and browser-based user journeys.
 
-## Backend
+The testing approach validates that the delivered service record workflow works consistently and that core user journeys remain stable during development.
 
-- PHP unit tests for services
-- Kernel tests for Drupal integration
-- API tests for REST endpoints
+## Delivered Capabilities
 
-## End-to-end journeys
+- Frontend unit tests with Vitest.
+- Browser automation with Playwright.
+- Scenario-based service record journeys.
+- Headless and headed browser execution.
+- Interactive Playwright UI support.
+- CI-compatible test commands.
 
-Core journeys:
+## Unit Testing
 
-1. Create a service record
-2. Review before submit
-3. Submit record
-4. Search submitted records
-5. View submitted record
-6. Upload supporting documents
+Vitest is used for frontend unit testing.
 
-## Playwright scenario structure
+Coverage is focused on frontend behaviour that can be validated without a browser, including logic and component-level expectations where applicable.
 
-The Vue prototype now follows the same testing style used in the RBDM project:
-
-```txt
-frontend/src/tests/e2e/
-  helpers/
-    CitizenServiceRecordPO.ts
-    serviceRecordsApiMock.ts
-    testHarness.ts
-  utils/
-    generateCitizenServiceRecordData.ts
-  service-record-full-related-party-no.spec.ts
-  service-record-full-related-party-yes.spec.ts
-```
-
-The helpers keep form navigation and assertions out of individual specs. The data generator creates unique applicant names, emails and file names so the same flow can run repeatedly without hard-coded collisions.
-
-The Playwright harness mocks the service-record API at the browser boundary. This keeps the frontend E2E tests fast and reliable while still exercising the complete Vue wizard, Pinia store, file-upload UI, review page and submitted record view.
-
-## Useful commands
+Command:
 
 ```bash
-# Run all browser tests headless.
+pnpm --dir frontend test
+```
+
+## End-to-End Testing
+
+Playwright validates complete user journeys in the browser.
+
+Covered behaviours include:
+
+- Application load.
+- Service record form completion.
+- Related party scenarios.
+- Supporting document flow.
+- Review and submission behaviour.
+
+Commands:
+
+```bash
+# Run all E2E tests headless.
 pnpm --dir frontend test:e2e
 
-# Run a single scenario and watch Chromium open.
-pnpm --dir frontend test:e2e:headed -- service-record-full-related-party-no.spec.ts
+# Run E2E tests with a visible browser.
+pnpm --dir frontend test:e2e:headed
 
 # Open the Playwright UI runner.
 pnpm --dir frontend test:e2e:ui
 
-# Debug one scenario step by step.
+# Debug a scenario interactively.
 pnpm --dir frontend test:e2e:debug -- service-record-full-related-party-yes.spec.ts
 ```
+
+## Test Structure
+
+```txt
+frontend/src/tests/e2e/
+  helpers/    Page objects, test harness utilities and API mocks
+  utils/      Dynamic scenario data generators
+  *.spec.ts   Scenario specifications
+```
+
+## Administration Verification
+
+After running Playwright scenarios against a local Drupal-backed environment, submitted applications can be reviewed through the Drupal administration page.
+
+```txt
+http://localhost:8080/admin/citizen-service-records
+```
+
+Authenticate with the local prototype administrator account:
+
+```txt
+Username: admin
+Password: admin
+```
+
+## CI Integration
+
+The CI pipeline uses the same command structure as local development.
+
+Expected validation coverage:
+
+- Linting.
+- Unit testing.
+- Production build.
+- Playwright browser automation.
+
+Failures should block progression until resolved.

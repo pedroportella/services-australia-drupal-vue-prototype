@@ -1,28 +1,118 @@
-# Backend architecture
+# Backend Architecture
 
-The backend uses Drupal 10 with PHP 8.3 and custom modules.
+## Overview
 
-## Custom module
+The backend is implemented with Drupal 10 and provides the API, persistence, document handling, and administration capability for the Citizen Service Record prototype.
+
+Drupal owns submitted application data and exposes the required service record endpoints to the Vue frontend.
+
+## Delivered Capabilities
+
+- Custom Drupal module for service record functionality.
+- REST API for service record creation.
+- REST API for service record retrieval.
+- Supporting document upload handling.
+- MariaDB-backed persistence.
+- Administrator view for submitted applications.
+
+## Drupal Application
+
+The backend uses Drupal 10 with PHP and Symfony components.
+
+Primary responsibilities:
+
+- Accept service record submissions.
+- Validate backend request handling.
+- Persist service record data.
+- Manage supporting document metadata and storage.
+- Provide administrative visibility through Drupal.
+
+## API Surface
+
+The backend exposes service record endpoints consumed by the frontend and automated tests.
+
+| Capability | Endpoint |
+| --- | --- |
+| List service records | `GET /api/service-records` |
+| Create service record | `POST /api/service-records` |
+| Application administration | `/admin/citizen-service-records` |
+
+The administration page is available after Drupal installation and module enablement.
 
 ```txt
-citizen_service_record
+http://localhost:8080/admin/citizen-service-records
 ```
 
-Responsibilities:
-
-- Expose REST endpoints
-- Validate service record commands
-- Coordinate persistence
-- Support future document upload workflows
-
-## Controller/service split
-
-Controllers should stay thin. Business logic should live in Symfony-style services.
+Local administrator credentials:
 
 ```txt
-Controller -> Service -> Persistence
+Username: admin
+Password: admin
 ```
+
+## Data Model
+
+The backend persists service record information including:
+
+- Applicant details.
+- Contact details.
+- Related parties.
+- Supporting document references.
+- Submission metadata.
+
+## Supporting Documents
+
+Document handling is managed by the backend so uploaded files and metadata remain associated with the submitted service record.
+
+Backend responsibilities include:
+
+- Receiving uploaded file payloads.
+- Storing file content through the Drupal-managed file system.
+- Persisting document metadata.
+- Linking documents to service records.
 
 ## Database
 
-Local development uses MariaDB. Cloud deployment should be compatible with AWS Aurora MySQL.
+MariaDB provides local relational persistence for Drupal.
+
+Typical local database access:
+
+```bash
+docker compose exec mariadb mariadb -uroot -proot
+```
+
+Application-user access:
+
+```bash
+docker compose exec mariadb mariadb -ucitizen_service -pcitizen_service citizen_service
+```
+
+## Operational Commands
+
+```bash
+# Install backend dependencies.
+docker compose run --rm php composer install
+
+# Install Drupal locally.
+docker compose exec php vendor/bin/drush site:install minimal \
+  --site-name="Citizen Service Record" \
+  --account-name=admin \
+  --account-pass=admin \
+  -y
+
+# Enable the custom module.
+docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
+
+# Rebuild Drupal cache.
+docker compose exec php vendor/bin/drush cache:rebuild
+
+# Check Drupal status.
+docker compose exec php vendor/bin/drush status
+```
+
+## Integration Points
+
+- Vue frontend submits records through REST APIs.
+- Playwright test journeys exercise the frontend submission experience.
+- Drupal admin users review submitted applications through the admin page.
+- MariaDB stores the persisted application data.

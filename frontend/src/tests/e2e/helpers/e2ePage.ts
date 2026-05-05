@@ -3,12 +3,12 @@ import { expect, type Page } from '@playwright/test';
 export function attachE2EDiagnostics(page: Page) {
   page.on('console', (message) => {
     if (['error', 'warning'].includes(message.type())) {
-      console.log(`BROWSER ${message.type().toUpperCase()}: ${message.text()}`);
+      console.warn(`BROWSER ${message.type().toUpperCase()}: ${message.text()}`);
     }
   });
 
   page.on('pageerror', (error) => {
-    console.log(`BROWSER PAGE ERROR: ${error.message}`);
+    console.error(`BROWSER PAGE ERROR: ${error.message}`);
   });
 }
 

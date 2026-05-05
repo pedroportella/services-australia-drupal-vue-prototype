@@ -2,55 +2,96 @@
 
 ## Overview
 
-This prototype demonstrates a modern government service platform using:
+The Citizen Service Record prototype uses a decoupled architecture with a Vue frontend, Drupal backend, MariaDB database, Docker-based local runtime, and automated validation through unit and browser tests.
 
-- Vue 3 frontend (SPA)
-- Drupal 10 backend (headless CMS + API)
-- Symfony services for business logic
-- MySQL/MariaDB (Aurora-ready)
-- Docker for local parity
-- GitLab CI/CD for delivery
+The architecture supports independent frontend and backend development while keeping integration points clear and testable.
 
-## Key Principles
+## Delivered Capabilities
 
-### 1. Separation of concerns
+- Frontend service record workflow.
+- Backend service record API.
+- Supporting document upload capability.
+- Database-backed persistence.
+- Drupal administration visibility for submitted applications.
+- Automated frontend and browser test coverage.
+- GitLab CI validation.
 
-- Frontend: presentation + UX
-- Drupal: content + API exposure
-- Symfony services: business logic
+## Frontend Layer
 
-### 2. API-first design
+The frontend is responsible for the user-facing application experience.
 
-All interactions are via REST endpoints.
+- Vue 3 application built with Vite.
+- Pinia-based application state.
+- Vue Router navigation.
+- Form workflow, validation feedback, review, and submission handling.
+- REST API communication with the backend.
 
-This enables:
-- future mobile apps
-- external integrations
-- scalability
+## Backend Layer
 
-### 3. Headless Drupal
+The backend is responsible for data ownership, persistence, and administrative visibility.
 
-Drupal is used for:
-- structured content
-- validation
-- workflow (future)
-- auditability (government requirement)
+- Drupal 10 application.
+- PHP and Symfony component foundations.
+- Custom service record module.
+- REST endpoints for record creation and retrieval.
+- Supporting document handling.
+- Drupal admin page for submitted applications.
 
-### 4. Stateless frontend
+Submitted records can be reviewed by an authenticated Drupal administrator at:
 
-Vue app consumes APIs only.
+```txt
+http://localhost:8080/admin/citizen-service-records
+```
 
-No business logic leakage.
+Local prototype credentials:
 
-### 5. Cloud-ready
+```txt
+Username: admin
+Password: admin
+```
 
-- Dockerised
-- Aurora-compatible DB
-- CI/CD pipeline ready for GitLab
+## Data Layer
 
-## Why this fits Services Australia
+MariaDB stores the service record data managed by Drupal.
 
-- aligns with GovCMS/Drupal ecosystem
-- supports accessibility and structured content
-- enables integration with external government systems
-- scalable and maintainable
+The backend persists:
+
+- Applicant details.
+- Contact details.
+- Related party details.
+- Supporting document metadata.
+- Submitted application records.
+
+## Runtime Layer
+
+Docker Compose provides the local runtime.
+
+- Nginx routes HTTP traffic.
+- PHP-FPM executes the Drupal application.
+- MariaDB provides the local database.
+- The frontend service runs the Vue development server.
+
+## Testing Layer
+
+Automated testing validates the primary application behaviour.
+
+- Vitest validates frontend logic.
+- Playwright validates browser-based journeys.
+- CI executes repeatable quality gates.
+
+## Integration Boundaries
+
+| Boundary | Responsibility |
+| --- | --- |
+| Frontend to Backend | REST API submission, retrieval, and document upload |
+| Backend to Database | Drupal-managed persistence |
+| Browser Tests to Frontend | User journey validation |
+| Drupal Admin to Backend Data | Administrative review of submitted applications |
+
+## Design Principles
+
+- Clear separation between user experience and backend persistence.
+- API-driven integration between frontend and backend.
+- Backend ownership of stored service record data.
+- Automated tests aligned to delivered user journeys.
+- Documentation focused on handover, operation, and delivered capability.
