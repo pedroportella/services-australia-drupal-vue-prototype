@@ -103,6 +103,7 @@ rm -rf \
   __MACOSX
 
 # Reset containers, networks and the local database volume.
+# beginning of first block
 docker compose down -v
 
 # Build local Docker images.
@@ -122,6 +123,7 @@ docker compose exec php php -r '
 new PDO("mysql:host=mariadb;dbname=citizen_service", "citizen_service", "citizen_service");
 echo "DB OK\n";
 '
+sleep 5 # in-case we are copying the whole set of commands and running in one go
 
 # Install Drupal using the local settings.php database configuration.
 docker compose exec php vendor/bin/drush site:install minimal \
@@ -129,6 +131,7 @@ docker compose exec php vendor/bin/drush site:install minimal \
   --account-name=admin \
   --account-pass=admin \
   -y
+sleep 5 # in-case we are copying the whole set of commands and running in one go
 
 # Enable the custom API module and rebuild Drupal cache.
 docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
@@ -166,12 +169,16 @@ curl -i http://localhost:8080/api/service-records
 
 # Confirm the frontend responds.
 curl -i http://localhost:5173
+# end of first block
 
 # Install frontend dependencies for local quality checks.
+# beginning of second block
 pnpm --dir frontend install
+sleep 5 # in-case we are copying the whole set of commands and running in one go
 
 # Install the Chromium browser used by Playwright.
 pnpm --dir frontend exec playwright install chromium
+sleep 5 # in-case we are copying the whole set of commands and running in one go
 
 # Run frontend linting.
 pnpm --dir frontend lint
@@ -190,6 +197,7 @@ pnpm --dir frontend test:e2e:headed
 
 # Open the Playwright UI runner for interactive debugging.
 pnpm --dir frontend test:e2e:ui
+# end of first block
 ```
 
 ## Daily Development Commands
