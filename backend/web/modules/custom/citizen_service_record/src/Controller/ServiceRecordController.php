@@ -112,48 +112,213 @@ final class ServiceRecordController implements ContainerInjectionInterface {
   public function adminList(): array {
     $records = $this->repository->findAllForAdmin();
     $documentCount = 0;
+    $submittedCount = 0;
     $rows = '';
+
+    usort($records, static function (array $left, array $right): int {
+      return strcmp((string) ($right['submittedAt'] ?? ''), (string) ($left['submittedAt'] ?? ''));
+    });
 
     foreach ($records as $record) {
       $documents = $this->getList($record, 'supportingDocuments');
       $documentCount += count($documents);
-      $documentLabels = [];
 
-      foreach ($documents as $document) {
-        $fileName = htmlspecialchars($this->getString($document, 'fileName'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $category = htmlspecialchars($this->getString($document, 'category'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        $url = $this->getString($document, 'url');
-        $label = $url !== ''
-          ? '<a href="' . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">' . $fileName . '</a>'
-          : $fileName;
-        $documentLabels[] = $category !== '' ? $label . ' <span class="csr-admin-muted">(' . $category . ')</span>' : $label;
+      if (($record['status'] ?? '') === 'SUBMITTED') {
+        $submittedCount++;
       }
 
+      $id = $this->getString($record, 'id');
+      $viewUrl = '/admin/citizen-service-records/' . rawurlencode($id);
+      $fileSummary = count($documents) === 1 ? '1 file' : count($documents) . ' files';
+
       $rows .= '<tr>';
-      $rows .= '<td>' . htmlspecialchars((string) ($record['referenceNumber'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>';
-      $rows .= '<td>' . htmlspecialchars((string) ($record['applicantName'] ?? 'Unknown applicant'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>';
-      $rows .= '<td>' . htmlspecialchars((string) ($record['status'] ?? 'SUBMITTED'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>';
-      $rows .= '<td>' . htmlspecialchars((string) ($record['submittedAt'] ?? 'Not available'), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</td>';
-      $rows .= '<td>' . ($documentLabels === [] ? '<span class="csr-admin-muted">No files</span>' : implode('<br>', $documentLabels)) . '</td>';
+      $rows .= '<td><a class="csr-admin-reference" href="' . $this->escape($viewUrl) . '">' . $this->escape((string) ($record['referenceNumber'] ?? '')) . '</a></td>';
+      $rows .= '<td>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . '</td>';
+      $rows .= '<td><span class="csr-admin-status">' . $this->escape((string) ($record['status'] ?? 'SUBMITTED')) . '</span></td>';
+      $rows .= '<td>' . $this->escape($this->formatDate((string) ($record['submittedAt'] ?? ''))) . '</td>';
+      $rows .= '<td>' . $this->escape($fileSummary) . '</td>';
+      $rows .= '<td><a class="button" href="' . $this->escape($viewUrl) . '">View application</a></td>';
       $rows .= '</tr>';
     }
 
     if ($rows === '') {
-      $rows = '<tr><td colspan="5">No applications have been submitted yet.</td></tr>';
+      $rows = '<tr><td colspan="6">No applications have been submitted yet.</td></tr>';
     }
 
-    $html = '<div class="csr-admin-summary">';
+    $html = '<div class="csr-admin-hero">';
+    $html .= '<p class="csr-admin-kicker">Administration</p>';
+    $html .= '<h1>Citizen service applications</h1>';
+    $html .= '<p>Review prototype applications, applicant details and files uploaded from the Vue frontend.</p>';
+    $html .= '</div>';
+    $html .= '<div class="csr-admin-summary">';
     $html .= '<div class="csr-admin-stat"><span>Applications</span><strong>' . count($records) . '</strong></div>';
+    $html .= '<div class="csr-admin-stat"><span>Submitted</span><strong>' . $submittedCount . '</strong></div>';
     $html .= '<div class="csr-admin-stat"><span>Uploaded files</span><strong>' . $documentCount . '</strong></div>';
     $html .= '</div>';
-    $html .= '<table><thead><tr><th>Reference</th><th>Applicant</th><th>Status</th><th>Submitted</th><th>Files</th></tr></thead><tbody>' . $rows . '</tbody></table>';
+    $html .= '<div class="csr-admin-panel">';
+    $html .= '<h2>Application register</h2>';
+    $html .= '<div class="csr-admin-table-wrap"><table><thead><tr><th>Reference</th><th>Applicant</th><th>Status</th><th>Submitted</th><th>Files</th><th>Action</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+    $html .= '</div>';
 
+    return $this->adminMarkup($html);
+  }
+
+  public function adminView(string $id): array {
+    $record = $this->repository->findById($id);
+
+    if ($record === NULL) {
+      $html = '<div class="csr-admin-hero"><h1>Application not found</h1><p>The requested application could not be found.</p></div>';
+      $html .= '<p><a class="button" href="/admin/citizen-service-records">Back to applications</a></p>';
+
+      return $this->adminMarkup($html);
+    }
+
+    $documents = $this->getList($record, 'supportingDocuments');
+    $applicant = $this->getArray($record, 'applicant');
+    $contact = $this->getArray($record, 'contact');
+    $relatedParties = $this->getList($record, 'relatedParties');
+
+    $html = '<p><a class="csr-admin-back-link" href="/admin/citizen-service-records">Back to applications</a></p>';
+    $html .= '<div class="csr-admin-hero">';
+    $html .= '<p class="csr-admin-kicker">Application</p>';
+    $html .= '<h1>' . $this->escape((string) ($record['referenceNumber'] ?? 'Citizen service application')) . '</h1>';
+    $html .= '<p>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . ' · ' . $this->escape((string) ($record['status'] ?? 'SUBMITTED')) . '</p>';
+    $html .= '</div>';
+
+    $html .= '<div class="csr-admin-detail-grid">';
+    $html .= $this->renderDefinitionPanel('Application details', [
+      'Reference' => (string) ($record['referenceNumber'] ?? ''),
+      'Status' => (string) ($record['status'] ?? 'SUBMITTED'),
+      'Submitted' => $this->formatDate((string) ($record['submittedAt'] ?? '')),
+      'Record ID' => (string) ($record['id'] ?? ''),
+    ]);
+    $html .= $this->renderDefinitionPanel('Applicant', [
+      'First name' => $this->getString($applicant, 'firstName'),
+      'Last name' => $this->getString($applicant, 'lastName'),
+      'Date of birth' => $this->getString($applicant, 'dateOfBirth'),
+    ]);
+    $html .= $this->renderDefinitionPanel('Contact', [
+      'Email' => $this->getString($contact, 'email'),
+      'Phone' => $this->getString($contact, 'phone'),
+      'Residential address' => $this->getString($contact, 'residentialAddress'),
+    ]);
+    $html .= '</div>';
+
+    $html .= '<div class="csr-admin-panel">';
+    $html .= '<h2>Uploaded files</h2>';
+    $html .= $this->renderDocumentsTable($documents);
+    $html .= '</div>';
+
+    $html .= '<div class="csr-admin-panel">';
+    $html .= '<h2>Related parties</h2>';
+    $html .= $this->renderRelatedPartiesTable($relatedParties);
+    $html .= '</div>';
+
+    return $this->adminMarkup($html);
+  }
+
+  private function adminMarkup(string $html): array {
     return [
       '#markup' => Markup::create($html),
       '#attached' => [
         'library' => ['citizen_service_record/admin'],
       ],
     ];
+  }
+
+  /**
+   * @param array<int, array<string, mixed>> $documents
+   */
+  private function renderDocumentsTable(array $documents): string {
+    if ($documents === []) {
+      return '<p class="csr-admin-muted">No files were uploaded with this application.</p>';
+    }
+
+    $rows = '';
+
+    foreach ($documents as $document) {
+      $fileName = $this->getString($document, 'fileName');
+      $url = $this->getString($document, 'url');
+      $fileLink = $url !== ''
+        ? '<a href="' . $this->escape($url) . '" target="_blank" rel="noopener noreferrer">' . $this->escape($fileName) . '</a>'
+        : $this->escape($fileName);
+
+      $rows .= '<tr>';
+      $rows .= '<td>' . $fileLink . '</td>';
+      $rows .= '<td>' . $this->escape($this->getString($document, 'category')) . '</td>';
+      $rows .= '<td>' . $this->escape($this->formatFileSize($document['fileSize'] ?? NULL)) . '</td>';
+      $rows .= '<td>' . $this->escape($this->getString($document, 'fileType')) . '</td>';
+      $rows .= '<td>' . $this->escape($this->formatDate($this->getString($document, 'uploadedAt'))) . '</td>';
+      $rows .= '</tr>';
+    }
+
+    return '<div class="csr-admin-table-wrap"><table><thead><tr><th>File</th><th>Category</th><th>Size</th><th>Type</th><th>Uploaded</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+  }
+
+  /**
+   * @param array<int, array<string, mixed>> $relatedParties
+   */
+  private function renderRelatedPartiesTable(array $relatedParties): string {
+    if ($relatedParties === []) {
+      return '<p class="csr-admin-muted">No related parties were supplied.</p>';
+    }
+
+    $rows = '';
+
+    foreach ($relatedParties as $party) {
+      $rows .= '<tr>';
+      $rows .= '<td>' . $this->escape($this->getString($party, 'relationship')) . '</td>';
+      $rows .= '<td>' . $this->escape(trim($this->getString($party, 'firstName') . ' ' . $this->getString($party, 'lastName'))) . '</td>';
+      $rows .= '<td>' . $this->escape($this->getString($party, 'dateOfBirth')) . '</td>';
+      $rows .= '</tr>';
+    }
+
+    return '<div class="csr-admin-table-wrap"><table><thead><tr><th>Relationship</th><th>Name</th><th>Date of birth</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+  }
+
+  /**
+   * @param array<string, string> $items
+   */
+  private function renderDefinitionPanel(string $title, array $items): string {
+    $html = '<section class="csr-admin-panel"><h2>' . $this->escape($title) . '</h2><dl class="csr-admin-definition-list">';
+
+    foreach ($items as $label => $value) {
+      $html .= '<div><dt>' . $this->escape($label) . '</dt><dd>' . $this->escape($value !== '' ? $value : 'Not provided') . '</dd></div>';
+    }
+
+    return $html . '</dl></section>';
+  }
+
+  private function formatDate(string $value): string {
+    if ($value === '') {
+      return 'Not available';
+    }
+
+    $timestamp = strtotime($value);
+
+    return $timestamp === FALSE ? $value : date('d M Y, g:ia', $timestamp);
+  }
+
+  private function formatFileSize(mixed $value): string {
+    if (!is_numeric($value)) {
+      return 'Not available';
+    }
+
+    $bytes = (float) $value;
+
+    if ($bytes >= 1024 * 1024) {
+      return number_format($bytes / 1024 / 1024, 1) . ' MB';
+    }
+
+    if ($bytes >= 1024) {
+      return number_format($bytes / 1024, 1) . ' KB';
+    }
+
+    return number_format($bytes) . ' bytes';
+  }
+
+  private function escape(string $value): string {
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
   }
 
   /**

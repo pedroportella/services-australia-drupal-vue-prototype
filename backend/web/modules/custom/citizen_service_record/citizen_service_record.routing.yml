@@ -37,3 +37,11 @@ citizen_service_record.admin_applications:
     _title: "Citizen service applications"
   requirements:
     _permission: "access administration pages"
+
+citizen_service_record.admin_application_view:
+  path: "/admin/citizen-service-records/{id}"
+  defaults:
+    _controller: '\Drupal\citizen_service_record\Controller\ServiceRecordController::adminView'
+    _title: "Citizen service application"
+  requirements:
+    _permission: "access administration pages"

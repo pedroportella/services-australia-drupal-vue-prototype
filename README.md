@@ -91,7 +91,6 @@ Run these commands from the repository root.
 # 1. Optional clean reset for a fresh local run.
 # This removes generated dependencies/build output only.
 rm -rf \
-  node_modules \
   frontend/node_modules \
   frontend/dist \
   frontend/build \
@@ -117,6 +116,7 @@ docker compose up -d mariadb php nginx frontend
 
 # 6. Check containers are running.
 docker compose ps
+sleep 10
 
 # 7. Check MariaDB connectivity through PHP.
 docker compose exec php php -r '
@@ -172,9 +172,11 @@ curl -i http://localhost:5173
 
 # 14. Install frontend dependencies locally for unit, build and E2E commands.
 pnpm --dir frontend install
+sleep 10
 
 # 15. Install the Chromium browser used by Playwright.
 pnpm --dir frontend exec playwright install chromium
+sleep 10
 
 # 16. Run frontend linting.
 pnpm --dir frontend lint
