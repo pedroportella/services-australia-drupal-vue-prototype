@@ -45,6 +45,14 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     return new JsonResponse($record);
   }
 
+  public function delete(string $id): JsonResponse {
+    if (!$this->repository->deleteById($id)) {
+      return new JsonResponse(['message' => 'Record not found.'], 404);
+    }
+
+    return new JsonResponse(['deleted' => TRUE]);
+  }
+
   public function store(Request $request): JsonResponse {
     $payload = json_decode($request->getContent(), TRUE);
 
@@ -71,6 +79,10 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       return new JsonResponse(['message' => 'Choose a document to upload.'], 422);
     }
 
+    if (!$uploadedFile->isValid()) {
+      return new JsonResponse(['message' => 'The document upload did not complete successfully.'], 422);
+    }
+
     if ($uploadedFile->getSize() !== NULL && $uploadedFile->getSize() > 10 * 1024 * 1024) {
       return new JsonResponse(['message' => 'The document must be 10 MB or smaller.'], 422);
     }
@@ -83,7 +95,9 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     }
 
     $directory = 'public://citizen-service-records';
-    $this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS);
+    if (!$this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
+      return new JsonResponse(['message' => 'Unable to prepare the document storage directory.'], 500);
+    }
 
     $contents = file_get_contents($uploadedFile->getRealPath());
 

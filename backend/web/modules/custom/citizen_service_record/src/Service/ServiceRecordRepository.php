@@ -2,21 +2,21 @@
 
 namespace Drupal\citizen_service_record\Service;
 
+use Drupal\Core\Database\Connection;
+
 final class ServiceRecordRepository {
 
-  private const STORAGE_FILE = '/tmp/citizen-service-records.json';
+  private const TABLE = 'citizen_service_record_application';
+
+  public function __construct(
+    private readonly Connection $database,
+  ) {}
 
   /**
    * @return array<int, array<string, mixed>>
    */
   public function findAll(): array {
-    $records = $this->readRecords();
-
-    usort($records, static function (array $left, array $right): int {
-      return strcmp((string) ($right['submittedAt'] ?? ''), (string) ($left['submittedAt'] ?? ''));
-    });
-
-    return array_map(static fn (array $record): array => self::toSummary($record), $records);
+    return array_map(static fn (array $record): array => self::toSummary($record), $this->readRecords());
   }
 
   /**
@@ -45,67 +45,64 @@ final class ServiceRecordRepository {
    * @return array<string, mixed>
    */
   public function create(array $payload): array {
-    $records = $this->readRecords();
-    $sequence = count($records) + 1;
-    $id = 'csr-' . date('YmdHis') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+    $id = 'csr-' . date('YmdHis') . '-' . bin2hex(random_bytes(3));
+    $referenceNumber = 'CSR-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+    $submittedAt = date(DATE_ATOM);
 
     $record = [
       'id' => $id,
-      'referenceNumber' => 'CSR-' . date('Y') . '-' . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT),
+      'referenceNumber' => $referenceNumber,
       'applicantName' => $this->getApplicantName($payload),
       'status' => 'SUBMITTED',
-      'submittedAt' => date(DATE_ATOM),
+      'submittedAt' => $submittedAt,
       'applicant' => $this->getArray($payload, 'applicant'),
       'contact' => $this->getArray($payload, 'contact'),
       'relatedParties' => $this->getList($payload, 'relatedParties'),
       'supportingDocuments' => $this->getList($payload, 'supportingDocuments'),
     ];
 
-    $records[] = $record;
-    $this->writeRecords($records);
+    $this->database->insert(self::TABLE)
+      ->fields([
+        'id' => $id,
+        'reference_number' => $referenceNumber,
+        'applicant_name' => $record['applicantName'],
+        'status' => $record['status'],
+        'submitted_at' => $submittedAt,
+        'payload' => json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+      ])
+      ->execute();
 
     return $record;
+  }
+
+  public function deleteById(string $id): bool {
+    return (bool) $this->database->delete(self::TABLE)
+      ->condition('id', $id)
+      ->execute();
   }
 
   /**
    * @return array<int, array<string, mixed>>
    */
   private function readRecords(): array {
-    if (!file_exists(self::STORAGE_FILE)) {
-      return [
-        [
-          'id' => 'demo-001',
-          'referenceNumber' => 'CSR-2026-0001',
-          'applicantName' => 'Demo Applicant',
-          'status' => 'SUBMITTED',
-          'submittedAt' => '2026-04-30T00:00:00+10:00',
-          'applicant' => [
-            'firstName' => 'Demo',
-            'lastName' => 'Applicant',
-            'dateOfBirth' => '1985-01-01',
-          ],
-          'contact' => [
-            'email' => 'demo.applicant@example.gov.au',
-            'phone' => '+61 400 000 000',
-            'residentialAddress' => '1 Demo Street, Brisbane QLD 4000',
-          ],
-          'relatedParties' => [],
-          'supportingDocuments' => [],
-        ],
-      ];
+    $query = $this->database->select(self::TABLE, 'record')
+      ->fields('record', [
+        'id',
+        'reference_number',
+        'applicant_name',
+        'status',
+        'submitted_at',
+        'payload',
+      ])
+      ->orderBy('submitted_at', 'DESC');
+
+    $records = [];
+
+    foreach ($query->execute() as $row) {
+      $records[] = $this->rowToRecord((array) $row);
     }
 
-    $json = file_get_contents(self::STORAGE_FILE);
-    $records = json_decode($json === FALSE ? '[]' : $json, TRUE);
-
-    return is_array($records) ? array_values(array_filter($records, 'is_array')) : [];
-  }
-
-  /**
-   * @param array<int, array<string, mixed>> $records
-   */
-  private function writeRecords(array $records): void {
-    file_put_contents(self::STORAGE_FILE, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    return $records;
   }
 
   /**
@@ -121,6 +118,24 @@ final class ServiceRecordRepository {
       'status' => $record['status'] ?? 'SUBMITTED',
       'submittedAt' => $record['submittedAt'] ?? NULL,
     ];
+  }
+
+  /**
+   * @param array<string, mixed> $row
+   *
+   * @return array<string, mixed>
+   */
+  private function rowToRecord(array $row): array {
+    $payload = json_decode((string) ($row['payload'] ?? '{}'), TRUE);
+    $record = is_array($payload) ? $payload : [];
+
+    $record['id'] = (string) ($row['id'] ?? $record['id'] ?? '');
+    $record['referenceNumber'] = (string) ($row['reference_number'] ?? $record['referenceNumber'] ?? '');
+    $record['applicantName'] = (string) ($row['applicant_name'] ?? $record['applicantName'] ?? 'Unknown applicant');
+    $record['status'] = (string) ($row['status'] ?? $record['status'] ?? 'SUBMITTED');
+    $record['submittedAt'] = (string) ($row['submitted_at'] ?? $record['submittedAt'] ?? '');
+
+    return $record;
   }
 
   /**

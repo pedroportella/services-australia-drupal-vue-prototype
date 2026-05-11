@@ -51,6 +51,12 @@ The solution is implemented as a decoupled Vue frontend and Drupal backend, with
 - Testing: Vitest and Playwright.
 - CI/CD: GitLab CI.
 
+## Runtime Requirements
+
+- Docker and Docker Compose for the complete prototype stack.
+- Node.js `>=18.14.0` for local frontend commands. The repo includes `.nvmrc` for Node `22.12.0`, matching the Docker and CI runtime.
+- pnpm is managed through the `packageManager` field in `frontend/package.json`. pnpm `10.18.3` is recommended, but pnpm 9 can run the documented local commands.
+
 ## Repository Structure
 
 ```txt
@@ -135,6 +141,7 @@ sleep 5 # in-case we are copying the whole set of commands and running in one go
 
 # Enable the custom API module and rebuild Drupal cache.
 docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
+docker compose exec php vendor/bin/drush updatedb -y
 docker compose exec php vendor/bin/drush cache:rebuild
 
 # Check the API list endpoint.
@@ -197,7 +204,7 @@ pnpm --dir frontend test:e2e:headed
 
 # Open the Playwright UI runner for interactive debugging.
 pnpm --dir frontend test:e2e:ui
-# end of first block
+# end of second block
 ```
 
 ## Daily Development Commands
@@ -210,6 +217,7 @@ docker compose up -d mariadb php nginx frontend
 docker compose ps
 
 # Rebuild Drupal cache.
+docker compose exec php vendor/bin/drush updatedb -y
 docker compose exec php vendor/bin/drush cache:rebuild
 
 # Check the service record API.
@@ -330,7 +338,7 @@ docker compose logs -f php nginx
 ## Operational Notes
 
 - The frontend communicates with Drupal through REST endpoints.
-- The Drupal backend owns service record persistence and document storage.
+- The Drupal backend owns service record persistence and document storage. Submitted records are stored in the module-managed MariaDB table `citizen_service_record_application`.
 - The local administrator account is intended for prototype review and demonstration only.
 - Playwright tests validate the primary user journeys and can be followed by admin review at `http://localhost:8080/admin/citizen-service-records`.
 - Local Docker volumes may be reset with `docker compose down -v` when a clean database state is required.

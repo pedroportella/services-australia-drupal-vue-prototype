@@ -57,7 +57,7 @@ export function createServiceRecordCleanupTracker(
           failOnStatusCode: false,
         });
 
-        if ([200, 202, 204, 404, 405].includes(response.status())) {
+        if ([200, 202, 204, 404].includes(response.status())) {
           continue;
         }
 

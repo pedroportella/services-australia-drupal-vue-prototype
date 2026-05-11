@@ -31,6 +31,8 @@ pnpm --dir frontend test
 
 Playwright validates complete user journeys in the browser.
 
+By default the Playwright suite uses a mocked API for fast, repeatable browser coverage. Set `E2E_USE_MOCK=false` to exercise the Drupal-backed prototype stack; in that mode successful submissions are cleaned up through the real `DELETE /api/service-records/{id}` endpoint.
+
 Covered behaviours include:
 
 - Application load.

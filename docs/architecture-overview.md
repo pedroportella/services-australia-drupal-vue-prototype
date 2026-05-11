@@ -52,7 +52,7 @@ Password: admin
 
 ## Data Layer
 
-MariaDB stores the service record data managed by Drupal.
+MariaDB stores the service record data managed by Drupal. The custom module owns the `citizen_service_record_application` table for submitted prototype applications.
 
 The backend persists:
 

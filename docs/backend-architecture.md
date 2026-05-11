@@ -35,6 +35,9 @@ The backend exposes service record endpoints consumed by the frontend and automa
 | --- | --- |
 | List service records | `GET /api/service-records` |
 | Create service record | `POST /api/service-records` |
+| Upload supporting document | `POST /api/service-records/documents` |
+| View service record | `GET /api/service-records/{id}` |
+| Delete service record | `DELETE /api/service-records/{id}` |
 | Application administration | `/admin/citizen-service-records` |
 
 The administration page is available after Drupal installation and module enablement.
@@ -73,7 +76,9 @@ Backend responsibilities include:
 
 ## Database
 
-MariaDB provides local relational persistence for Drupal.
+MariaDB provides local relational persistence for Drupal and submitted prototype applications.
+
+The custom module creates and owns the `citizen_service_record_application` table. The table stores list-friendly fields such as reference number, applicant name, status, and submitted timestamp, plus the full submitted record payload as JSON so the prototype can preserve the current API shape without extra Drupal entity configuration.
 
 Typical local database access:
 
@@ -103,6 +108,9 @@ docker compose exec php vendor/bin/drush site:install minimal \
 # Enable the custom module.
 docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
 
+# Apply module schema updates for existing local installs.
+docker compose exec php vendor/bin/drush updatedb -y
+
 # Rebuild Drupal cache.
 docker compose exec php vendor/bin/drush cache:rebuild
 
@@ -115,4 +123,4 @@ docker compose exec php vendor/bin/drush status
 - Vue frontend submits records through REST APIs.
 - Playwright test journeys exercise the frontend submission experience.
 - Drupal admin users review submitted applications through the admin page.
-- MariaDB stores the persisted application data.
+- MariaDB stores persisted application data in `citizen_service_record_application`.
