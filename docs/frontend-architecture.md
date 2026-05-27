@@ -91,6 +91,10 @@ The create-record workflow also guards duplicate submissions in the submit handl
 
 The app shell includes a skip link for keyboard users, shared visible focus styles, semantic form labels and field-level validation messages. Form controls use responsive width constraints so narrow viewports do not force horizontal page overflow.
 
+## UI Token Foundation
+
+The frontend uses `--csr-*` CSS custom properties in `frontend/src/styles/main.scss` for shared colors, spacing, radii, focus styles and form-control sizing. New visual work should reuse those tokens or add a token before using a new repeated value.
+
 ## Testing Alignment
 
 The frontend is covered by:
