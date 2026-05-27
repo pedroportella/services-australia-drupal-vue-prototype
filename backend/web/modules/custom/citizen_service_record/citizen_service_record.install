@@ -1,5 +1,7 @@
 <?php
 
+use Drupal\citizen_service_record\Service\ServiceRecordConstants;
+
 /**
  * Implements hook_schema().
  */
@@ -31,7 +33,7 @@ function citizen_service_record_schema(): array {
         'type' => 'varchar',
         'length' => 32,
         'not null' => TRUE,
-        'default' => 'SUBMITTED',
+        'default' => ServiceRecordConstants::STATUS_SUBMITTED,
       ],
       'submitted_at' => [
         'description' => 'ISO-8601 submission timestamp.',

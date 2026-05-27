@@ -6,16 +6,6 @@ final class ServiceRecordPayloadValidator {
 
   private const EMAIL_PATTERN = '/^[^\s@]+@[^\s@]+\.[^\s@]+$/';
   private const PHONE_PATTERN = '/^[0-9 +().-]{8,20}$/';
-  private const MAX_SUPPORTING_DOCUMENTS = 5;
-  private const MAX_DOCUMENT_SIZE_BYTES = 10485760;
-  private const ACCEPTED_DOCUMENT_TYPES = [
-    'application/pdf',
-    'image/png',
-    'image/jpeg',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  ];
-
   /**
    * @param array<string, mixed> $payload
    *
@@ -135,8 +125,8 @@ final class ServiceRecordPayloadValidator {
       return;
     }
 
-    if (count($supportingDocuments) > self::MAX_SUPPORTING_DOCUMENTS) {
-      $errors['supportingDocuments'] = 'Upload no more than ' . self::MAX_SUPPORTING_DOCUMENTS . ' supporting documents.';
+    if (count($supportingDocuments) > ServiceRecordConstants::MAX_SUPPORTING_DOCUMENTS) {
+      $errors['supportingDocuments'] = 'Upload no more than ' . ServiceRecordConstants::MAX_SUPPORTING_DOCUMENTS . ' supporting documents.';
     }
 
     foreach ($supportingDocuments as $index => $document) {
@@ -155,13 +145,13 @@ final class ServiceRecordPayloadValidator {
 
       $fileSize = $document['fileSize'] ?? NULL;
 
-      if ($fileSize !== NULL && (!is_numeric($fileSize) || (float) $fileSize > self::MAX_DOCUMENT_SIZE_BYTES)) {
+      if ($fileSize !== NULL && (!is_numeric($fileSize) || (float) $fileSize > ServiceRecordConstants::SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES)) {
         $errors['supportingDocuments.' . $index . '.fileName'] = 'Choose a file smaller than 10 MB.';
       }
 
       $fileType = $this->getString($document, 'fileType');
 
-      if ($fileType !== '' && !in_array($fileType, self::ACCEPTED_DOCUMENT_TYPES, TRUE)) {
+      if ($fileType !== '' && !in_array($fileType, ServiceRecordConstants::SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES, TRUE)) {
         $errors['supportingDocuments.' . $index . '.fileName'] = 'Choose a PDF, PNG, JPG, DOC or DOCX file.';
       }
     }

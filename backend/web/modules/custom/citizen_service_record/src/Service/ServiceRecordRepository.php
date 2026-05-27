@@ -45,15 +45,15 @@ final class ServiceRecordRepository {
    * @return array<string, mixed>
    */
   public function create(array $payload): array {
-    $id = 'csr-' . date('YmdHis') . '-' . bin2hex(random_bytes(3));
-    $referenceNumber = 'CSR-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+    $id = ServiceRecordConstants::RECORD_ID_PREFIX . date('YmdHis') . '-' . bin2hex(random_bytes(3));
+    $referenceNumber = ServiceRecordConstants::REFERENCE_NUMBER_PREFIX . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
     $submittedAt = date(DATE_ATOM);
 
     $record = [
       'id' => $id,
       'referenceNumber' => $referenceNumber,
       'applicantName' => $this->getApplicantName($payload),
-      'status' => 'SUBMITTED',
+      'status' => ServiceRecordConstants::STATUS_SUBMITTED,
       'submittedAt' => $submittedAt,
       'applicant' => $this->getArray($payload, 'applicant'),
       'contact' => $this->getArray($payload, 'contact'),
@@ -115,7 +115,7 @@ final class ServiceRecordRepository {
       'id' => $record['id'] ?? '',
       'referenceNumber' => $record['referenceNumber'] ?? '',
       'applicantName' => $record['applicantName'] ?? 'Unknown applicant',
-      'status' => $record['status'] ?? 'SUBMITTED',
+      'status' => $record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED,
       'submittedAt' => $record['submittedAt'] ?? NULL,
     ];
   }
@@ -132,7 +132,7 @@ final class ServiceRecordRepository {
     $record['id'] = (string) ($row['id'] ?? $record['id'] ?? '');
     $record['referenceNumber'] = (string) ($row['reference_number'] ?? $record['referenceNumber'] ?? '');
     $record['applicantName'] = (string) ($row['applicant_name'] ?? $record['applicantName'] ?? 'Unknown applicant');
-    $record['status'] = (string) ($row['status'] ?? $record['status'] ?? 'SUBMITTED');
+    $record['status'] = (string) ($row['status'] ?? $record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED);
     $record['submittedAt'] = (string) ($row['submitted_at'] ?? $record['submittedAt'] ?? '');
 
     return $record;

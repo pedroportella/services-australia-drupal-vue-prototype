@@ -4,3 +4,14 @@ services:
     arguments: ['@database']
   citizen_service_record.service_record_payload_validator:
     class: Drupal\citizen_service_record\Service\ServiceRecordPayloadValidator
+  citizen_service_record.service_record_submission:
+    class: Drupal\citizen_service_record\Service\ServiceRecordSubmissionService
+    arguments:
+      - '@citizen_service_record.service_record_payload_validator'
+      - '@citizen_service_record.service_record_repository'
+  citizen_service_record.supporting_document_upload:
+    class: Drupal\citizen_service_record\Service\SupportingDocumentUploadService
+    arguments:
+      - '@file.repository'
+      - '@file_system'
+      - '@entity_type.manager'

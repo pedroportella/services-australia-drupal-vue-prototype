@@ -4,12 +4,11 @@
 namespace Drupal\citizen_service_record\Controller;
 
 use Drupal\citizen_service_record\Service\ServiceRecordRepository;
-use Drupal\citizen_service_record\Service\ServiceRecordPayloadValidator;
+use Drupal\citizen_service_record\Service\ServiceRecordConstants;
+use Drupal\citizen_service_record\Service\ServiceRecordSubmissionService;
+use Drupal\citizen_service_record\Service\SupportingDocumentUploadService;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\File\FileSystemInterface;
 use Drupal\Core\Render\Markup;
-use Drupal\file\FileRepositoryInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,19 +17,15 @@ final class ServiceRecordController implements ContainerInjectionInterface {
 
   public function __construct(
     private readonly ServiceRecordRepository $repository,
-    private readonly ServiceRecordPayloadValidator $payloadValidator,
-    private readonly FileRepositoryInterface $fileRepository,
-    private readonly FileSystemInterface $fileSystem,
-    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly ServiceRecordSubmissionService $submissionService,
+    private readonly SupportingDocumentUploadService $documentUploadService,
   ) {}
 
   public static function create(ContainerInterface $container): self {
     return new self(
       $container->get('citizen_service_record.service_record_repository'),
-      $container->get('citizen_service_record.service_record_payload_validator'),
-      $container->get('file.repository'),
-      $container->get('file_system'),
-      $container->get('entity_type.manager'),
+      $container->get('citizen_service_record.service_record_submission'),
+      $container->get('citizen_service_record.supporting_document_upload'),
     );
   }
 
@@ -63,67 +58,22 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       return new JsonResponse(['message' => 'Invalid JSON payload.'], 400);
     }
 
-    $errors = $this->payloadValidator->validate($payload);
+    $result = $this->submissionService->create($payload);
 
-    if ($errors !== []) {
+    if (isset($result['errors'])) {
       return new JsonResponse([
         'message' => 'Validation failed.',
-        'errors' => $errors,
+        'errors' => $result['errors'],
       ], 422);
     }
 
-    return new JsonResponse($this->repository->create($payload), 201);
+    return new JsonResponse($result['record'] ?? [], 201);
   }
 
   public function uploadDocument(Request $request): JsonResponse {
-    $uploadedFile = $request->files->get('file');
+    $result = $this->documentUploadService->upload($request->files->get('file'));
 
-    if ($uploadedFile === NULL) {
-      return new JsonResponse(['message' => 'Choose a document to upload.'], 422);
-    }
-
-    if (!$uploadedFile->isValid()) {
-      return new JsonResponse(['message' => 'The document upload did not complete successfully.'], 422);
-    }
-
-    if ($uploadedFile->getSize() !== NULL && $uploadedFile->getSize() > 10 * 1024 * 1024) {
-      return new JsonResponse(['message' => 'The document must be 10 MB or smaller.'], 422);
-    }
-
-    $allowedExtensions = ['pdf', 'png', 'jpg', 'jpeg', 'doc', 'docx'];
-    $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
-
-    if (!in_array($extension, $allowedExtensions, TRUE)) {
-      return new JsonResponse(['message' => 'The document type is not supported.'], 422);
-    }
-
-    $directory = 'public://citizen-service-records';
-    if (!$this->fileSystem->prepareDirectory($directory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
-      return new JsonResponse(['message' => 'Unable to prepare the document storage directory.'], 500);
-    }
-
-    $contents = file_get_contents($uploadedFile->getRealPath());
-
-    if ($contents === FALSE) {
-      return new JsonResponse(['message' => 'Unable to read the uploaded document.'], 500);
-    }
-
-    $safeFilename = preg_replace('/[^A-Za-z0-9._-]/', '-', $uploadedFile->getClientOriginalName()) ?: 'document.' . $extension;
-    $file = $this->fileRepository->writeData($contents, $directory . '/' . $safeFilename, FileSystemInterface::EXISTS_RENAME);
-    $file->setPermanent();
-    $file->save();
-
-    $mediaId = $this->createDocumentMedia((int) $file->id(), $safeFilename);
-
-    return new JsonResponse([
-      'fileId' => (string) $file->id(),
-      'mediaId' => $mediaId,
-      'fileName' => $file->getFilename(),
-      'fileSize' => (int) $file->getSize(),
-      'fileType' => $file->getMimeType() ?: $uploadedFile->getMimeType() ?: 'application/octet-stream',
-      'url' => $file->createFileUrl(FALSE),
-      'uploadedAt' => date(DATE_ATOM),
-    ], 201);
+    return new JsonResponse($result['payload'], $result['status']);
   }
 
   public function adminList(): array {
@@ -140,7 +90,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       $documents = $this->getList($record, 'supportingDocuments');
       $documentCount += count($documents);
 
-      if (($record['status'] ?? '') === 'SUBMITTED') {
+      if (($record['status'] ?? '') === ServiceRecordConstants::STATUS_SUBMITTED) {
         $submittedCount++;
       }
 
@@ -151,7 +101,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       $rows .= '<tr>';
       $rows .= '<td><a class="csr-admin-reference" href="' . $this->escape($viewUrl) . '">' . $this->escape((string) ($record['referenceNumber'] ?? '')) . '</a></td>';
       $rows .= '<td>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . '</td>';
-      $rows .= '<td><span class="csr-admin-status">' . $this->escape((string) ($record['status'] ?? 'SUBMITTED')) . '</span></td>';
+      $rows .= '<td><span class="csr-admin-status">' . $this->escape((string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED)) . '</span></td>';
       $rows .= '<td>' . $this->escape($this->formatDate((string) ($record['submittedAt'] ?? ''))) . '</td>';
       $rows .= '<td>' . $this->escape($fileSummary) . '</td>';
       $rows .= '<td><a class="button" href="' . $this->escape($viewUrl) . '">View application</a></td>';
@@ -199,13 +149,13 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     $html .= '<div class="csr-admin-hero">';
     $html .= '<p class="csr-admin-kicker">Application</p>';
     $html .= '<h1>' . $this->escape((string) ($record['referenceNumber'] ?? 'Citizen service application')) . '</h1>';
-    $html .= '<p>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . ' · ' . $this->escape((string) ($record['status'] ?? 'SUBMITTED')) . '</p>';
+    $html .= '<p>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . ' · ' . $this->escape((string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED)) . '</p>';
     $html .= '</div>';
 
     $html .= '<div class="csr-admin-detail-grid">';
     $html .= $this->renderDefinitionPanel('Application details', [
       'Reference' => (string) ($record['referenceNumber'] ?? ''),
-      'Status' => (string) ($record['status'] ?? 'SUBMITTED'),
+      'Status' => (string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED),
       'Submitted' => $this->formatDate((string) ($record['submittedAt'] ?? '')),
       'Record ID' => (string) ($record['id'] ?? ''),
     ]);
@@ -336,30 +286,6 @@ final class ServiceRecordController implements ContainerInjectionInterface {
 
   private function escape(string $value): string {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-  }
-
-  private function createDocumentMedia(int $fileId, string $filename): ?string {
-    if (!$this->entityTypeManager->hasDefinition('media')) {
-      return NULL;
-    }
-
-    try {
-      $storage = $this->entityTypeManager->getStorage('media');
-      $media = $storage->create([
-        'bundle' => 'document',
-        'name' => $filename,
-        'field_media_document' => [
-          'target_id' => $fileId,
-        ],
-        'status' => 1,
-      ]);
-      $media->save();
-
-      return (string) $media->id();
-    }
-    catch (\Throwable) {
-      return NULL;
-    }
   }
 
   /**

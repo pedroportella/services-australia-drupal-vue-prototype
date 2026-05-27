@@ -27,6 +27,20 @@ Primary responsibilities:
 - Manage supporting document metadata and storage.
 - Provide administrative visibility through Drupal.
 
+## Custom Module Service Boundaries
+
+The custom module keeps HTTP handling, validation, orchestration, persistence and upload handling in separate classes where practical.
+
+| Class | Responsibility |
+| --- | --- |
+| `ServiceRecordController` | HTTP request parsing, JSON responses and Drupal admin render arrays |
+| `ServiceRecordPayloadValidator` | Backend-authoritative payload validation |
+| `ServiceRecordSubmissionService` | Validate-and-create orchestration for submitted records |
+| `ServiceRecordRepository` | Database persistence and record retrieval |
+| `SupportingDocumentUploadService` | Supporting document upload handling, Drupal file writes and optional media creation |
+
+The controller remains the integration point for routes, while services own reusable behavior that should be tested or hardened independently.
+
 ## API Surface
 
 The backend exposes service record endpoints consumed by the frontend and automated tests.
