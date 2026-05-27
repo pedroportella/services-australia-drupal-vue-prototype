@@ -13,6 +13,12 @@ final class SupportingDocumentPolicyTest extends TestCase {
     self::assertSame([], $policy->validateFileMetadata(1024, 'pdf', 'application/pdf'));
   }
 
+  public function testValidMetadataNormalisesExtensionAndMimeType(): void {
+    $policy = new SupportingDocumentPolicy();
+
+    self::assertSame([], $policy->validateFileMetadata(1024, ' JPG ', ' IMAGE/JPEG '));
+  }
+
   public function testOversizedFileReturnsSizeError(): void {
     $policy = new SupportingDocumentPolicy();
 
@@ -51,6 +57,13 @@ final class SupportingDocumentPolicyTest extends TestCase {
     $errors = $policy->validateFileMetadata(1024, 'pdf', 'image/png');
 
     self::assertSame('The document extension does not match the detected content type.', $errors[0]);
+  }
+
+  public function testSharedMimeTypeWorksForBothJpegExtensions(): void {
+    $policy = new SupportingDocumentPolicy();
+
+    self::assertSame([], $policy->validateFileMetadata(1024, 'jpg', 'image/jpeg'));
+    self::assertSame([], $policy->validateFileMetadata(1024, 'jpeg', 'image/jpeg'));
   }
 
   public function testSafeFilenameRemovesUnsafeCharacters(): void {

@@ -42,6 +42,8 @@ The custom module keeps HTTP handling, validation, orchestration, persistence an
 
 The controller remains the integration point for routes, while services own reusable behavior that should be tested or hardened independently.
 
+Shared constants and policy values live in `ServiceRecordConstants`. Derived values, such as accepted document MIME types, should be computed from the canonical extension-to-MIME mapping instead of maintained as separate parallel lists.
+
 ## API Surface
 
 The backend exposes service record endpoints consumed by the frontend and automated tests.
@@ -162,6 +164,16 @@ docker compose exec php vendor/bin/drush cache:rebuild
 # Check Drupal status.
 docker compose exec php vendor/bin/drush status
 ```
+
+## Backend Test Command
+
+Focused custom-module unit tests can be run from the repository root:
+
+```bash
+composer --working-dir=backend test:unit
+```
+
+This currently covers backend-authoritative payload validation, document upload policy and shared service-record constants. Drupal kernel/browser coverage is still a production-next test harness gap.
 
 ## Integration Points
 

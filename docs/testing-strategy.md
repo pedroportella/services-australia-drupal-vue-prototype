@@ -34,8 +34,10 @@ The backend validation and document policy contracts have focused PHPUnit covera
 Command:
 
 ```bash
-backend/vendor/bin/phpunit -c backend/web/core/phpunit.xml.dist backend/web/modules/custom/citizen_service_record/tests/src/Unit
+composer --working-dir=backend test:unit
 ```
+
+Current backend unit coverage includes payload validation, supporting document policy, shared constants, status labels and derived accepted MIME types.
 
 ## End-to-End Testing
 

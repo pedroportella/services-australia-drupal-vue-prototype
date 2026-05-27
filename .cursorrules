@@ -89,6 +89,8 @@ Quality gates:
 - Add focused tests when behavior changes.
 - Use Playwright for routed UI, keyboard access, viewport, validation and core workflow smoke coverage.
 - Add Drupal/PHP tests when backend behavior changes where practical.
+- Keep backend service constants and policy helpers covered by focused PHPUnit tests, especially where one canonical mapping derives secondary values.
+- Prefer `composer --working-dir=backend test:unit` for the custom module unit test suite.
 
 Docs and reviewer handoff:
 
