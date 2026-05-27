@@ -53,6 +53,7 @@ Backend rules:
 Document upload rules:
 
 - Keep file size and allowed type rules explicit.
+- Keep document policy constants single-source. For example, do not maintain both a flat accepted-MIME list and an extension-to-MIME map; derive accepted MIME checks from the extension-to-MIME map.
 - Treat extension checks as insufficient for production by themselves.
 - Future production handling should consider MIME/content validation, malware scanning, private file storage, access control, retention and audit.
 - Keep upload errors clear and safe for users.
@@ -100,5 +101,6 @@ Implementation style:
 - Prefer small, reviewable vertical slices.
 - Reuse existing components, services and helpers before creating new abstractions.
 - Add abstraction only when repeated behavior has stabilized.
+- Check for duplication before and after changes. Prefer one source of truth for shared constants, policy rules, mappings, validation logic and response shapes; derive secondary views from the canonical source instead of maintaining parallel lists.
 - Keep changes scoped.
 - Check git status before editing and never overwrite user changes.

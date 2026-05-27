@@ -13,6 +13,7 @@ final class SupportingDocumentUploadService {
     private readonly FileRepositoryInterface $fileRepository,
     private readonly FileSystemInterface $fileSystem,
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly SupportingDocumentPolicy $documentPolicy,
   ) {}
 
   /**
@@ -27,14 +28,12 @@ final class SupportingDocumentUploadService {
       return $this->failure('The document upload did not complete successfully.', 422);
     }
 
-    if ($uploadedFile->getSize() !== NULL && $uploadedFile->getSize() > ServiceRecordConstants::SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES) {
-      return $this->failure('The document must be 10 MB or smaller.', 422);
-    }
-
     $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
+    $detectedMimeType = $uploadedFile->getMimeType() ?: $uploadedFile->getClientMimeType();
+    $policyErrors = $this->documentPolicy->validateFileMetadata($uploadedFile->getSize(), $extension, $detectedMimeType);
 
-    if (!in_array($extension, ServiceRecordConstants::SUPPORTING_DOCUMENT_ALLOWED_EXTENSIONS, TRUE)) {
-      return $this->failure('The document type is not supported.', 422);
+    if ($policyErrors !== []) {
+      return $this->failure($policyErrors[0], 422);
     }
 
     if (!$this->fileSystem->prepareDirectory(ServiceRecordConstants::SUPPORTING_DOCUMENT_STORAGE_DIRECTORY, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
@@ -47,7 +46,7 @@ final class SupportingDocumentUploadService {
       return $this->failure('Unable to read the uploaded document.', 500);
     }
 
-    $safeFilename = $this->safeFilename($uploadedFile->getClientOriginalName(), $extension);
+    $safeFilename = $this->documentPolicy->safeFilename($uploadedFile->getClientOriginalName(), $extension);
     $file = $this->fileRepository->writeData($contents, ServiceRecordConstants::SUPPORTING_DOCUMENT_STORAGE_DIRECTORY . '/' . $safeFilename, FileSystemInterface::EXISTS_RENAME);
     $file->setPermanent();
     $file->save();
@@ -59,7 +58,7 @@ final class SupportingDocumentUploadService {
         'mediaId' => $this->createDocumentMedia((int) $file->id(), $safeFilename),
         'fileName' => $file->getFilename(),
         'fileSize' => (int) $file->getSize(),
-        'fileType' => $file->getMimeType() ?: $uploadedFile->getMimeType() ?: 'application/octet-stream',
+        'fileType' => $file->getMimeType() ?: $detectedMimeType ?: 'application/octet-stream',
         'url' => $file->createFileUrl(FALSE),
         'uploadedAt' => date(DATE_ATOM),
       ],
@@ -74,10 +73,6 @@ final class SupportingDocumentUploadService {
       'status' => $status,
       'payload' => ['message' => $message],
     ];
-  }
-
-  private function safeFilename(string $filename, string $extension): string {
-    return preg_replace('/[^A-Za-z0-9._-]/', '-', $filename) ?: 'document.' . $extension;
   }
 
   private function createDocumentMedia(int $fileId, string $filename): ?string {

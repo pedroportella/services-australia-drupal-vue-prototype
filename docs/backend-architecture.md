@@ -37,6 +37,7 @@ The custom module keeps HTTP handling, validation, orchestration, persistence an
 | `ServiceRecordPayloadValidator` | Backend-authoritative payload validation |
 | `ServiceRecordSubmissionService` | Validate-and-create orchestration for submitted records |
 | `ServiceRecordRepository` | Database persistence and record retrieval |
+| `SupportingDocumentPolicy` | Supporting document size, extension, MIME and filename policy |
 | `SupportingDocumentUploadService` | Supporting document upload handling, Drupal file writes and optional media creation |
 
 The controller remains the integration point for routes, while services own reusable behavior that should be tested or hardened independently.
@@ -110,9 +111,13 @@ Document handling is managed by the backend so uploaded files and metadata remai
 Backend responsibilities include:
 
 - Receiving uploaded file payloads.
+- Applying prototype upload policy for size, extension, MIME metadata and extension/MIME consistency.
+- Sanitising uploaded filenames.
 - Storing file content through the Drupal-managed file system.
 - Persisting document metadata.
 - Linking documents to service records.
+
+Production document handling would still need malware scanning, private storage, access-controlled downloads, retention policy, audit events and operational alerting.
 
 ## Database
 

@@ -27,12 +27,12 @@ Command:
 pnpm --dir frontend test
 ```
 
-The backend validation contract has focused PHPUnit coverage for the custom module payload validator.
+The backend validation and document policy contracts have focused PHPUnit coverage for custom module services.
 
 Command:
 
 ```bash
-backend/vendor/bin/phpunit -c backend/web/core/phpunit.xml.dist backend/web/modules/custom/citizen_service_record/tests/src/Unit/ServiceRecordPayloadValidatorTest.php
+backend/vendor/bin/phpunit -c backend/web/core/phpunit.xml.dist backend/web/modules/custom/citizen_service_record/tests/src/Unit
 ```
 
 ## End-to-End Testing

@@ -18,14 +18,26 @@ final class ServiceRecordConstants {
 
   public const SUPPORTING_DOCUMENT_ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'doc', 'docx'];
 
-  public const SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES = [
-    'application/pdf',
-    'image/png',
-    'image/jpeg',
-    'application/msword',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  public const SUPPORTING_DOCUMENT_EXTENSION_MIME_TYPES = [
+    'pdf' => ['application/pdf'],
+    'png' => ['image/png'],
+    'jpg' => ['image/jpeg'],
+    'jpeg' => ['image/jpeg'],
+    'doc' => ['application/msword'],
+    'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
   ];
 
   private function __construct() {}
+
+  /**
+   * @return array<int, string>
+   */
+  public static function supportingDocumentAcceptedMimeTypes(): array {
+    return array_values(array_unique(array_merge(...array_values(self::SUPPORTING_DOCUMENT_EXTENSION_MIME_TYPES))));
+  }
+
+  public static function isSupportingDocumentAcceptedMimeType(string $mimeType): bool {
+    return in_array(strtolower(trim($mimeType)), self::supportingDocumentAcceptedMimeTypes(), TRUE);
+  }
 
 }

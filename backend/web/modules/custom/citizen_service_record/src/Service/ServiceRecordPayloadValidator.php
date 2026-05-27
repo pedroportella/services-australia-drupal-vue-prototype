@@ -151,7 +151,7 @@ final class ServiceRecordPayloadValidator {
 
       $fileType = $this->getString($document, 'fileType');
 
-      if ($fileType !== '' && !in_array($fileType, ServiceRecordConstants::SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES, TRUE)) {
+      if ($fileType !== '' && !ServiceRecordConstants::isSupportingDocumentAcceptedMimeType($fileType)) {
         $errors['supportingDocuments.' . $index . '.fileName'] = 'Choose a PDF, PNG, JPG, DOC or DOCX file.';
       }
     }

@@ -4,6 +4,8 @@ services:
     arguments: ['@database']
   citizen_service_record.service_record_payload_validator:
     class: Drupal\citizen_service_record\Service\ServiceRecordPayloadValidator
+  citizen_service_record.supporting_document_policy:
+    class: Drupal\citizen_service_record\Service\SupportingDocumentPolicy
   citizen_service_record.service_record_submission:
     class: Drupal\citizen_service_record\Service\ServiceRecordSubmissionService
     arguments:
@@ -15,3 +17,4 @@ services:
       - '@file.repository'
       - '@file_system'
       - '@entity_type.manager'
+      - '@citizen_service_record.supporting_document_policy'
