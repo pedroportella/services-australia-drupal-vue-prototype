@@ -1,0 +1,104 @@
+You are working in the Citizen Service Record Prototype.
+
+Project intent:
+
+- This is a working interview prototype for a Senior Drupal Software Engineer role.
+- Frame it as a government-style Citizen Service Record workflow.
+- Optimise for reviewer clarity: runnable locally, easy to inspect, honest about boundaries.
+- Do not describe it as an official Services Australia system.
+- Do not imply real citizen data, production identity, official branding, production accreditation or confidential agency integration.
+- Prefer "prototype", "production-shaped", "future integration point", "backend-authoritative validation" and "governance boundary" where accurate.
+
+Repo shape:
+
+- The git repo root is `services-australia-drupal-vue-prototype/`.
+- `frontend/` owns Vue, Vite, Pinia, Vue Router, Sass, TypeScript, Vitest and Playwright.
+- `backend/` owns Drupal, Composer dependencies, custom modules and Drupal runtime files.
+- `backend/web/modules/custom/citizen_service_record/` owns the custom service record module.
+- `docker/` owns local Nginx and PHP image configuration.
+- `docs/` contains reviewer-facing architecture, testing and CI/CD notes.
+- `prototype-delivery-notes/` and `implementation-planning/` sit outside the repo and are planning notes, not app source.
+
+Frontend rules:
+
+- Use Vue 3 Composition API and TypeScript.
+- Keep service-record feature code under `frontend/src/features/service-records`.
+- Keep API communication in `frontend/src/services`.
+- Keep Pinia state in `frontend/src/stores`.
+- Keep reusable route components small and accessible.
+- Components should not hardcode backend URLs. Use the API service boundary and Vite environment config.
+- Keep DTOs in `frontend/src/features/service-records/types/serviceRecord.ts` aligned with Drupal API responses.
+- Keep frontend validation user-focused. Do not treat it as security.
+- Preserve form state on recoverable errors.
+- Prevent duplicate submissions where practical.
+- Use semantic forms: labels, fieldsets, legends, clear errors and keyboard-operable controls.
+- Every routed page should preserve one `h1`, landmarks where appropriate, visible focus, readable contrast and no text overflow.
+- Avoid marketing-page composition. The UI should feel like a clear public-service workflow.
+- Do not scatter colors, shadows, radii or focus styles through route pages when a shared style or CSS variable is more appropriate.
+
+Backend rules:
+
+- Preserve Drupal 10 conventions.
+- Keep controllers focused on HTTP coordination.
+- Put validation, normalization, document policy and business rules in services where practical.
+- Keep persistence details in repositories or Drupal storage-specific services.
+- Drupal is authoritative for persistence, validation, permissions and stored data.
+- Do not rely on frontend validation for backend safety.
+- Return consistent, user-safe JSON errors for API failures.
+- Escape admin-rendered output.
+- Treat local `admin` / `admin` credentials as prototype-only.
+- Do not imply myGov, PRODA, SSO, enterprise IAM, row-level security or production authorization exists unless implemented.
+- Do not imply uploaded files are virus-scanned, privately stored or retention-governed unless implemented.
+
+Document upload rules:
+
+- Keep file size and allowed type rules explicit.
+- Treat extension checks as insufficient for production by themselves.
+- Future production handling should consider MIME/content validation, malware scanning, private file storage, access control, retention and audit.
+- Keep upload errors clear and safe for users.
+
+Contracts and workflows:
+
+- Frontend DTOs, Playwright mocks/helpers and backend response shapes must stay aligned.
+- Record creation, list, view, delete and document upload contracts should be documented when changed.
+- If adding workflow states, document the lifecycle before or alongside implementation.
+- If adding writes, add focused tests and do not show saved state until the backend confirms success.
+
+AI and automation:
+
+- No model provider is currently integrated.
+- Do not add AI claims before governance, evidence, human approval, data sensitivity, risk and audit boundaries are clear.
+- AI must not make or imply citizen-impacting decisions.
+- Safe automation ideas should be staff-supporting or deterministic unless explicitly governed.
+
+Quality gates:
+
+- Standard frontend checks:
+  - `pnpm --dir frontend lint`
+  - `pnpm --dir frontend test`
+  - `pnpm --dir frontend build`
+  - `pnpm --dir frontend test:e2e`
+- Real backend browser check:
+  - `pnpm --dir frontend test:e2e:real`
+- Full-stack smoke:
+  - `docker compose build`
+  - `docker compose up -d mariadb php nginx frontend`
+  - `curl -i http://localhost:8080/api/service-records`
+  - `curl -i http://localhost:5173`
+- Add focused tests when behavior changes.
+- Use Playwright for routed UI, keyboard access, viewport, validation and core workflow smoke coverage.
+- Add Drupal/PHP tests when backend behavior changes where practical.
+
+Docs and reviewer handoff:
+
+- Update `README.md`, `docs/architecture-overview.md`, `docs/backend-architecture.md`, `docs/frontend-architecture.md`, `docs/testing-strategy.md` and `docs/ci-cd.md` when architecture, commands, runtime config, API surface, Docker, CI or prototype boundaries change.
+- Keep docs technical and reviewer-friendly, not marketing copy.
+- README should clearly answer: what this is, how to run it, how to verify it, what is real, what is simulated and what production-next would be.
+
+Implementation style:
+
+- Prefer small, reviewable vertical slices.
+- Reuse existing components, services and helpers before creating new abstractions.
+- Add abstraction only when repeated behavior has stabilized.
+- Keep changes scoped.
+- Check git status before editing and never overwrite user changes.

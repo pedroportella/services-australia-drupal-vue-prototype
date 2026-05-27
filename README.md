@@ -8,6 +8,27 @@ The application supports structured service record creation, supporting document
 
 The solution is implemented as a decoupled Vue frontend and Drupal backend, with Docker providing a consistent local runtime.
 
+## Prototype Boundaries
+
+This is a government-style prototype, not an official Services Australia system.
+
+Implemented in this repository:
+
+- Drupal-backed service record submission and retrieval.
+- Vue multi-step workflow, review and submission experience.
+- Supporting document upload handling for local prototype use.
+- MariaDB persistence through the Drupal custom module.
+- Drupal administration visibility for submitted applications.
+- Local Docker runtime and automated frontend/browser checks.
+
+Intentionally simulated or production-next:
+
+- Real citizen data, official agency integration and official branding.
+- myGov, PRODA, SSO or enterprise identity.
+- Production authorization, audit, retention and privacy controls.
+- Production document scanning, private storage policy and malware detection.
+- Cloud hosting, backup, disaster recovery and operational monitoring.
+
 ## Delivered Capabilities
 
 ### Frontend
@@ -65,6 +86,15 @@ backend/    Drupal application, custom module, Composer dependencies
 docker/     Local infrastructure configuration for Nginx and PHP
 docs/       Architecture, backend, frontend, testing, and CI/CD handover notes
 ```
+
+Planning and delivery notes for future sessions sit beside this repository at the parent sandbox level:
+
+```txt
+../implementation-planning/
+../prototype-delivery-notes/
+```
+
+These notes capture prototype positioning, delivery stages, quality gates, production-readiness gaps, backend hardening batches and AI/automation guardrails.
 
 ## Local Access
 
@@ -342,3 +372,4 @@ docker compose logs -f php nginx
 - The local administrator account is intended for prototype review and demonstration only.
 - Playwright tests validate the primary user journeys and can be followed by admin review at `http://localhost:8080/admin/citizen-service-records`.
 - Local Docker volumes may be reset with `docker compose down -v` when a clean database state is required.
+- Future production work should prioritise backend-authoritative validation, identity and permission boundaries, document upload hardening, privacy-safe audit logging, observability, Drupal configuration management and deployment runbooks.
