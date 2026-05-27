@@ -6,6 +6,8 @@ services:
     class: Drupal\citizen_service_record\Service\ServiceRecordPayloadValidator
   citizen_service_record.supporting_document_policy:
     class: Drupal\citizen_service_record\Service\SupportingDocumentPolicy
+  citizen_service_record.api_response_factory:
+    class: Drupal\citizen_service_record\Service\ServiceRecordApiResponseFactory
   citizen_service_record.service_record_submission:
     class: Drupal\citizen_service_record\Service\ServiceRecordSubmissionService
     arguments:

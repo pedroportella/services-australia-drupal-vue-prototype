@@ -4,6 +4,7 @@
 namespace Drupal\citizen_service_record\Controller;
 
 use Drupal\citizen_service_record\Service\ServiceRecordRepository;
+use Drupal\citizen_service_record\Service\ServiceRecordApiResponseFactory;
 use Drupal\citizen_service_record\Service\ServiceRecordConstants;
 use Drupal\citizen_service_record\Service\ServiceRecordSubmissionService;
 use Drupal\citizen_service_record\Service\SupportingDocumentUploadService;
@@ -17,6 +18,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
 
   public function __construct(
     private readonly ServiceRecordRepository $repository,
+    private readonly ServiceRecordApiResponseFactory $responseFactory,
     private readonly ServiceRecordSubmissionService $submissionService,
     private readonly SupportingDocumentUploadService $documentUploadService,
   ) {}
@@ -24,56 +26,58 @@ final class ServiceRecordController implements ContainerInjectionInterface {
   public static function create(ContainerInterface $container): self {
     return new self(
       $container->get('citizen_service_record.service_record_repository'),
+      $container->get('citizen_service_record.api_response_factory'),
       $container->get('citizen_service_record.service_record_submission'),
       $container->get('citizen_service_record.supporting_document_upload'),
     );
   }
 
-  public function list(): JsonResponse {
-    return new JsonResponse($this->repository->findAll());
+  public function list(?Request $request = NULL): JsonResponse {
+    return $this->responseFactory->success($this->repository->findAll(), 200, $request);
   }
 
-  public function view(string $id): JsonResponse {
+  public function view(string $id, ?Request $request = NULL): JsonResponse {
     $record = $this->repository->findById($id);
 
     if ($record === NULL) {
-      return new JsonResponse(['message' => 'Record not found.'], 404);
+      return $this->responseFactory->error('Record not found.', 404, $request);
     }
 
-    return new JsonResponse($record);
+    return $this->responseFactory->success($record, 200, $request);
   }
 
-  public function delete(string $id): JsonResponse {
+  public function delete(string $id, ?Request $request = NULL): JsonResponse {
     if (!$this->repository->deleteById($id)) {
-      return new JsonResponse(['message' => 'Record not found.'], 404);
+      return $this->responseFactory->error('Record not found.', 404, $request);
     }
 
-    return new JsonResponse(['deleted' => TRUE]);
+    return $this->responseFactory->success(['deleted' => TRUE], 200, $request);
   }
 
   public function store(Request $request): JsonResponse {
     $payload = json_decode($request->getContent(), TRUE);
 
     if (!is_array($payload)) {
-      return new JsonResponse(['message' => 'Invalid JSON payload.'], 400);
+      return $this->responseFactory->error('Invalid JSON payload.', 400, $request);
     }
 
     $result = $this->submissionService->create($payload);
 
     if (isset($result['errors'])) {
-      return new JsonResponse([
-        'message' => 'Validation failed.',
-        'errors' => $result['errors'],
-      ], 422);
+      return $this->responseFactory->validationError($result['errors'], $request);
     }
 
-    return new JsonResponse($result['record'] ?? [], 201);
+    return $this->responseFactory->success($result['record'] ?? [], 201, $request);
   }
 
   public function uploadDocument(Request $request): JsonResponse {
     $result = $this->documentUploadService->upload($request->files->get('file'));
 
-    return new JsonResponse($result['payload'], $result['status']);
+    if ($result['status'] >= 400) {
+      return $this->responseFactory->error((string) ($result['payload']['message'] ?? 'Unable to upload supporting document.'), $result['status'], $request);
+    }
+
+    return $this->responseFactory->success($result['payload'], $result['status'], $request);
   }
 
   public function adminList(Request $request): array {

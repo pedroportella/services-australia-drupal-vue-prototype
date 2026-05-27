@@ -45,6 +45,7 @@ Backend rules:
 - Drupal is authoritative for persistence, validation, permissions and stored data.
 - Do not rely on frontend validation for backend safety.
 - Return consistent, user-safe JSON errors for API failures.
+- Keep API error responses support-safe. Use correlation IDs for traceability, but do not expose stack traces, raw exception messages, personal data or infrastructure details in public JSON responses.
 - Escape admin-rendered output.
 - Treat local `admin` / `admin` credentials as prototype-only.
 - Do not imply myGov, PRODA, SSO, enterprise IAM, row-level security or production authorization exists unless implemented.
@@ -90,6 +91,7 @@ Quality gates:
 - Use Playwright for routed UI, keyboard access, viewport, validation and core workflow smoke coverage.
 - Add Drupal/PHP tests when backend behavior changes where practical.
 - Keep backend service constants and policy helpers covered by focused PHPUnit tests, especially where one canonical mapping derives secondary values.
+- Keep API response/correlation behavior covered when response shapes change.
 - Prefer `composer --working-dir=backend test:unit` for the custom module unit test suite.
 
 Docs and reviewer handoff:

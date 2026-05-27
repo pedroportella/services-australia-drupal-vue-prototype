@@ -37,7 +37,7 @@ Command:
 composer --working-dir=backend test:unit
 ```
 
-Current backend unit coverage includes payload validation, supporting document policy, shared constants, status labels and derived accepted MIME types.
+Current backend unit coverage includes payload validation, supporting document policy, shared constants, status labels, derived accepted MIME types and API response correlation behavior.
 
 ## End-to-End Testing
 

@@ -35,6 +35,7 @@ The custom module keeps HTTP handling, validation, orchestration, persistence an
 | --- | --- |
 | `ServiceRecordController` | HTTP request parsing, JSON responses and Drupal admin render arrays |
 | `ServiceRecordPayloadValidator` | Backend-authoritative payload validation |
+| `ServiceRecordApiResponseFactory` | JSON response shaping and safe correlation ID headers |
 | `ServiceRecordSubmissionService` | Validate-and-create orchestration for submitted records |
 | `ServiceRecordRepository` | Database persistence and record retrieval |
 | `SupportingDocumentPolicy` | Supporting document size, extension, MIME and filename policy |
@@ -65,7 +66,10 @@ Invalid JSON returns `400`:
 
 ```json
 {
-  "message": "Invalid JSON payload."
+  "message": "Invalid JSON payload.",
+  "meta": {
+    "correlationId": "generated-or-supplied-id"
+  }
 }
 ```
 
@@ -77,6 +81,9 @@ Validation failures return `422` with field-keyed errors:
   "errors": {
     "applicant.firstName": "Enter the applicant first name.",
     "contact.email": "Enter a valid email address."
+  },
+  "meta": {
+    "correlationId": "generated-or-supplied-id"
   }
 }
 ```
@@ -95,6 +102,14 @@ Local administrator credentials:
 Username: admin
 Password: admin
 ```
+
+## Observability Boundary
+
+API responses include an `X-Correlation-ID` response header. When callers provide a safe `X-Correlation-ID` request header, the backend reflects it; otherwise it generates a random prototype correlation ID.
+
+Error responses also include the same value in `meta.correlationId` so support or review notes can refer to a safe error reference without exposing personal data.
+
+This is a prototype observability foundation only. Production would still need structured logs, redaction rules, log routing, dashboards, alerting, SIEM integration and retention controls.
 
 ## Data Model
 
