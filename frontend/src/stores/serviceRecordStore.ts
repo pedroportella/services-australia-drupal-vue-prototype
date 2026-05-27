@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { createServiceRecord, getServiceRecord, getServiceRecords } from '@/services/serviceRecordsApi';
+import { ServiceRecordApiError, createServiceRecord, getServiceRecord, getServiceRecords } from '@/services/serviceRecordsApi';
 import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@/features/service-records/types/serviceRecord';
 
 const draftStorageKey = 'citizen-service-record-draft';
@@ -26,6 +26,7 @@ interface ServiceRecordState {
   loading: boolean;
   submitting: boolean;
   error: string | null;
+  fieldErrors: Record<string, string>;
 }
 
 function isBrowser() {
@@ -57,6 +58,7 @@ export const useServiceRecordStore = defineStore('service-records', {
     loading: false,
     submitting: false,
     error: null,
+    fieldErrors: {},
   }),
   actions: {
     restoreDraft() {
@@ -86,10 +88,14 @@ export const useServiceRecordStore = defineStore('service-records', {
     resetDraft() {
       this.draft = emptyDraft();
       this.error = null;
+      this.fieldErrors = {};
 
       if (isBrowser()) {
         window.sessionStorage.removeItem(draftStorageKey);
       }
+    },
+    clearFieldErrors() {
+      this.fieldErrors = {};
     },
     async loadRecords() {
       this.loading = true;
@@ -116,8 +122,13 @@ export const useServiceRecordStore = defineStore('service-records', {
       }
     },
     async submitDraft() {
+      if (this.submitting) {
+        throw new Error('Submission already in progress.');
+      }
+
       this.submitting = true;
       this.error = null;
+      this.fieldErrors = {};
 
       try {
         const record = await createServiceRecord(this.draft);
@@ -126,7 +137,13 @@ export const useServiceRecordStore = defineStore('service-records', {
         this.resetDraft();
         return record;
       } catch (error) {
-        this.error = error instanceof Error ? error.message : 'Unable to submit record.';
+        if (error instanceof ServiceRecordApiError) {
+          this.error = error.message;
+          this.fieldErrors = error.errors;
+        } else {
+          this.error = error instanceof Error ? error.message : 'Unable to submit record.';
+        }
+
         throw error;
       } finally {
         this.submitting = false;

@@ -2,19 +2,31 @@ import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, Supportin
 
 const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
+export class ServiceRecordApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly errors: Record<string, string> = {},
+  ) {
+    super(message);
+    this.name = 'ServiceRecordApiError';
+  }
+}
+
 async function readJsonResponse<T>(response: Response, fallbackMessage: string): Promise<T> {
   if (!response.ok) {
     let message = fallbackMessage;
+    let errors: Record<string, string> = {};
 
     try {
       const payload = (await response.json()) as { message?: string; errors?: Record<string, string> };
-      const validationErrors = payload.errors ? Object.values(payload.errors).join(' ') : '';
-      message = [payload.message, validationErrors].filter(Boolean).join(' ') || fallbackMessage;
+      errors = payload.errors ?? {};
+      message = payload.message || fallbackMessage;
     } catch {
       message = fallbackMessage;
     }
 
-    throw new Error(message);
+    throw new ServiceRecordApiError(message, response.status, errors);
   }
 
   return response.json() as Promise<T>;

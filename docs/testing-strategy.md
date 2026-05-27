@@ -21,6 +21,8 @@ Vitest is used for frontend unit testing.
 
 Coverage is focused on frontend behaviour that can be validated without a browser, including logic and component-level expectations where applicable.
 
+Current frontend unit coverage includes service record validation and API error mapping for backend validation responses.
+
 Command:
 
 ```bash

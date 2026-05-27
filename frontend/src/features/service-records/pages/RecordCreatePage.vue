@@ -21,6 +21,10 @@ const attemptedSubmit = ref(false);
 const attemptedSteps = ref<number[]>([]);
 const validation = computed(() => validateServiceRecordDraft(store.draft));
 const currentStepValidation = computed(() => validateServiceRecordStep(store.draft, serviceRecordWizardSteps[currentStep.value]));
+const displayErrors = computed(() => ({
+  ...validation.value.errors,
+  ...store.fieldErrors,
+}));
 
 onMounted(() => {
   store.restoreDraft();
@@ -69,14 +73,23 @@ function removeRelatedParty(index: number) {
 }
 
 async function submitRecord() {
+  if (store.submitting) {
+    return;
+  }
+
   attemptedSubmit.value = true;
+  store.clearFieldErrors();
 
   if (!validation.value.valid) {
     return;
   }
 
-  const record = await store.submitDraft();
-  await router.push(`/records/${record.id}`);
+  try {
+    const record = await store.submitDraft();
+    await router.push(`/records/${record.id}`);
+  } catch {
+    // Store state owns the user-facing error so the draft remains recoverable.
+  }
 }
 </script>
 
@@ -96,14 +109,14 @@ async function submitRecord() {
           v-model="store.draft.applicant.firstName"
           label="First name"
           required
-          :error="hasAttemptedStep(0) ? validation.errors['applicant.firstName'] : undefined"
+          :error="hasAttemptedStep(0) ? displayErrors['applicant.firstName'] : undefined"
         />
         <FormField
           id="applicant-last-name"
           v-model="store.draft.applicant.lastName"
           label="Last name"
           required
-          :error="hasAttemptedStep(0) ? validation.errors['applicant.lastName'] : undefined"
+          :error="hasAttemptedStep(0) ? displayErrors['applicant.lastName'] : undefined"
         />
         <FormField
           id="applicant-date-of-birth"
@@ -111,7 +124,7 @@ async function submitRecord() {
           label="Date of birth"
           type="date"
           required
-          :error="hasAttemptedStep(0) ? validation.errors['applicant.dateOfBirth'] : undefined"
+          :error="hasAttemptedStep(0) ? displayErrors['applicant.dateOfBirth'] : undefined"
         />
       </fieldset>
 
@@ -123,7 +136,7 @@ async function submitRecord() {
           label="Email"
           type="email"
           required
-          :error="hasAttemptedStep(1) ? validation.errors['contact.email'] : undefined"
+          :error="hasAttemptedStep(1) ? displayErrors['contact.email'] : undefined"
         />
         <FormField
           id="contact-phone"
@@ -131,14 +144,14 @@ async function submitRecord() {
           label="Phone"
           type="tel"
           required
-          :error="hasAttemptedStep(1) ? validation.errors['contact.phone'] : undefined"
+          :error="hasAttemptedStep(1) ? displayErrors['contact.phone'] : undefined"
         />
         <FormField
           id="contact-residential-address"
           v-model="store.draft.contact.residentialAddress"
           label="Residential address"
           required
-          :error="hasAttemptedStep(1) ? validation.errors['contact.residentialAddress'] : undefined"
+          :error="hasAttemptedStep(1) ? displayErrors['contact.residentialAddress'] : undefined"
         />
       </fieldset>
 
@@ -149,8 +162,8 @@ async function submitRecord() {
           <FormField :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
           <FormField :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
           <FormField :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
-          <p v-if="hasAttemptedStep(2) && validation.errors[`relatedParties.${index}`]" class="field-error">
-            {{ validation.errors[`relatedParties.${index}`] }}
+          <p v-if="hasAttemptedStep(2) && displayErrors[`relatedParties.${index}`]" class="field-error">
+            {{ displayErrors[`relatedParties.${index}`] }}
           </p>
           <button class="button button--secondary" type="button" @click="removeRelatedParty(index)">Remove related party</button>
         </div>
@@ -161,7 +174,7 @@ async function submitRecord() {
         <legend>Supporting documents</legend>
         <SupportingDocumentsUpload
           v-model:documents="store.draft.supportingDocuments"
-          :errors="validation.errors"
+          :errors="displayErrors"
           :show-errors="hasAttemptedStep(3)"
         />
       </fieldset>

@@ -81,6 +81,12 @@ Username: admin
 Password: admin
 ```
 
+## Error Handling
+
+The frontend preserves backend validation errors as field-keyed errors instead of flattening them into one message. The service record store keeps page-level errors separate from field-level errors so failed submissions can display clear feedback while preserving the draft.
+
+The create-record workflow also guards duplicate submissions in the submit handler and store action. Draft state is reset only after a successful backend submission.
+
 ## Testing Alignment
 
 The frontend is covered by:
