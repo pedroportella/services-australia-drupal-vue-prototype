@@ -50,6 +50,8 @@ Covered behaviours include:
 - Related party scenarios.
 - Supporting document flow.
 - Review and submission behaviour.
+- Keyboard focus and validation visibility.
+- Mobile viewport overflow checks.
 
 Commands:
 

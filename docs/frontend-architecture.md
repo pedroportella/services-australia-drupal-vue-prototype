@@ -87,6 +87,10 @@ The frontend preserves backend validation errors as field-keyed errors instead o
 
 The create-record workflow also guards duplicate submissions in the submit handler and store action. Draft state is reset only after a successful backend submission.
 
+## Accessibility And Responsive Behaviour
+
+The app shell includes a skip link for keyboard users, shared visible focus styles, semantic form labels and field-level validation messages. Form controls use responsive width constraints so narrow viewports do not force horizontal page overflow.
+
 ## Testing Alignment
 
 The frontend is covered by:
