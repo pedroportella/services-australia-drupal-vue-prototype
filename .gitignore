@@ -32,6 +32,7 @@ backend/web/sites/default/settings.local.php
 backend/web/sites/default/files/
 backend/web/sites/default/private/
 backend/web/sites/default/config_*/
+backend/web/sites/simpletest/
 
 # ========================
 # OS / IDE

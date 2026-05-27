@@ -1,6 +1,7 @@
 import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@/features/service-records/types/serviceRecord';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phonePattern = /^[0-9 +().-]{8,20}$/;
 const acceptedDocumentTypes = new Set([
   'application/pdf',
   'image/png',
@@ -44,6 +45,8 @@ function validateContact(draft: ServiceRecordDraft, errors: Record<string, strin
 
   if (!draft.contact.phone.trim()) {
     errors['contact.phone'] = 'Enter the applicant phone number.';
+  } else if (!phonePattern.test(draft.contact.phone)) {
+    errors['contact.phone'] = 'Enter a valid phone number.';
   }
 
   if (!draft.contact.residentialAddress.trim()) {

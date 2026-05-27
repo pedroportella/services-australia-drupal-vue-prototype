@@ -27,6 +27,14 @@ Command:
 pnpm --dir frontend test
 ```
 
+The backend validation contract has focused PHPUnit coverage for the custom module payload validator.
+
+Command:
+
+```bash
+backend/vendor/bin/phpunit -c backend/web/core/phpunit.xml.dist backend/web/modules/custom/citizen_service_record/tests/src/Unit/ServiceRecordPayloadValidatorTest.php
+```
+
 ## End-to-End Testing
 
 Playwright validates complete user journeys in the browser.

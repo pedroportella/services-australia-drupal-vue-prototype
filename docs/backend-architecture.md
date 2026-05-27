@@ -40,6 +40,32 @@ The backend exposes service record endpoints consumed by the frontend and automa
 | Delete service record | `DELETE /api/service-records/{id}` |
 | Application administration | `/admin/citizen-service-records` |
 
+## Validation Contract
+
+Drupal is authoritative for service record payload validation. The Vue frontend validates for user experience, but `POST /api/service-records` still validates the submitted payload before persistence.
+
+Invalid JSON returns `400`:
+
+```json
+{
+  "message": "Invalid JSON payload."
+}
+```
+
+Validation failures return `422` with field-keyed errors:
+
+```json
+{
+  "message": "Validation failed.",
+  "errors": {
+    "applicant.firstName": "Enter the applicant first name.",
+    "contact.email": "Enter a valid email address."
+  }
+}
+```
+
+The validation service checks required applicant/contact fields, date/email/phone formats, related party list shape, supporting document list shape, document count, document metadata, size and supported MIME type metadata.
+
 The administration page is available after Drupal installation and module enablement.
 
 ```txt

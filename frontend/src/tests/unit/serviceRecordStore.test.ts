@@ -33,6 +33,21 @@ describe('service record validation', () => {
     expect(result.errors['supportingDocuments.0.category']).toBe('Select a document category.');
   });
 
+  it('validates email and phone formats', () => {
+    const draft = emptyDraft();
+    draft.applicant.firstName = 'Maria';
+    draft.applicant.lastName = 'da Silva';
+    draft.applicant.dateOfBirth = '1999-12-31';
+    draft.contact.email = 'not-an-email';
+    draft.contact.phone = 'abc';
+    draft.contact.residentialAddress = '100 Anzac Avenue, Brisbane';
+
+    const result = validateServiceRecordDraft(draft);
+
+    expect(result.errors['contact.email']).toBe('Enter a valid email address.');
+    expect(result.errors['contact.phone']).toBe('Enter a valid phone number.');
+  });
+
   it('accepts a complete draft', () => {
     const draft = emptyDraft();
     draft.applicant.firstName = 'Alex';
