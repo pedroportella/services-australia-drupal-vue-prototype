@@ -10,6 +10,10 @@
   --csr-admin-focus: #ffbf47;
   --csr-admin-success-bg: #e8f5ee;
   --csr-admin-success-text: #14532d;
+  --csr-admin-warning-bg: #fff7ed;
+  --csr-admin-warning-text: #9a3412;
+  --csr-admin-info-bg: #e8f2ff;
+  --csr-admin-info-text: #003f7d;
 }
 
 body {
@@ -188,6 +192,52 @@ tr:hover td {
   font-size: 2rem;
 }
 
+.csr-admin-stat small {
+  display: block;
+  color: var(--csr-admin-muted);
+  font-weight: 700;
+}
+
+.csr-admin-filters {
+  display: grid;
+  grid-template-columns: minmax(16rem, 2fr) minmax(12rem, 1fr) auto;
+  gap: 1rem;
+  align-items: end;
+  padding: 1rem;
+  margin: 1rem 0 1.5rem;
+  background: var(--csr-admin-surface);
+  border: 1px solid var(--csr-admin-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.5rem 1.25rem rgb(16 42 67 / 6%);
+}
+
+.csr-admin-filters label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+.csr-admin-filters input,
+.csr-admin-filters select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem;
+  border: 1px solid var(--csr-admin-border);
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.csr-admin-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.csr-admin-button-secondary {
+  color: var(--csr-admin-primary);
+  background: var(--csr-admin-surface);
+}
+
 .csr-admin-muted {
   color: var(--csr-admin-muted);
 }
@@ -200,6 +250,16 @@ tr:hover td {
   border-radius: 999rem;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+.csr-admin-status--under-review {
+  color: var(--csr-admin-info-text);
+  background: var(--csr-admin-info-bg);
+}
+
+.csr-admin-status--action-required {
+  color: var(--csr-admin-warning-text);
+  background: var(--csr-admin-warning-bg);
 }
 
 .csr-admin-reference {
@@ -240,6 +300,30 @@ tr:hover td {
   font-weight: 700;
 }
 
+.csr-admin-lifecycle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+
+.csr-admin-lifecycle__item {
+  padding: 0.85rem;
+  color: var(--csr-admin-muted);
+  background: var(--csr-admin-surface-muted);
+  border: 1px solid var(--csr-admin-border);
+  border-radius: 0.75rem;
+  font-weight: 700;
+}
+
+.csr-admin-lifecycle__item--current {
+  color: var(--csr-admin-info-text);
+  background: var(--csr-admin-info-bg);
+  border-color: var(--csr-admin-primary);
+}
+
 @media (max-width: 48rem) {
   body.path-user,
   body.path-admin,
@@ -256,5 +340,9 @@ tr:hover td {
   .csr-admin-definition-list div {
     grid-template-columns: 1fr;
     gap: 0.25rem;
+  }
+
+  .csr-admin-filters {
+    grid-template-columns: 1fr;
   }
 }

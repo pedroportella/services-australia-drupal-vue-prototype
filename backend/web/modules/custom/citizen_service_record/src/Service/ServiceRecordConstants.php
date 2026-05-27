@@ -6,6 +6,19 @@ final class ServiceRecordConstants {
 
   public const STATUS_SUBMITTED = 'SUBMITTED';
 
+  public const STATUS_UNDER_REVIEW = 'UNDER_REVIEW';
+
+  public const STATUS_ACTION_REQUIRED = 'ACTION_REQUIRED';
+
+  public const STATUS_COMPLETED = 'COMPLETED';
+
+  public const STATUS_LABELS = [
+    self::STATUS_SUBMITTED => 'Submitted',
+    self::STATUS_UNDER_REVIEW => 'Under review',
+    self::STATUS_ACTION_REQUIRED => 'Action required',
+    self::STATUS_COMPLETED => 'Completed',
+  ];
+
   public const RECORD_ID_PREFIX = 'csr-';
 
   public const REFERENCE_NUMBER_PREFIX = 'CSR-';

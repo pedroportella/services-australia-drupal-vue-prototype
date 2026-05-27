@@ -169,3 +169,17 @@ docker compose exec php vendor/bin/drush status
 - Playwright test journeys exercise the frontend submission experience.
 - Drupal admin users review submitted applications through the admin page.
 - MariaDB stores persisted application data in `citizen_service_record_application`.
+
+## Administration Review Workflow
+
+The Drupal administration area provides a prototype review register at `/admin/citizen-service-records`.
+
+Current admin capabilities:
+
+- search by reference, applicant, record id or contact email;
+- filter by status;
+- inspect uploaded file and related party counts;
+- view applicant, contact, related party and uploaded file details;
+- see the intended review lifecycle.
+
+Only `Submitted` persistence is implemented. `Under review`, `Action required` and `Completed` are documented production-next lifecycle states, not persisted workflow transitions.

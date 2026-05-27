@@ -76,10 +76,14 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     return new JsonResponse($result['payload'], $result['status']);
   }
 
-  public function adminList(): array {
-    $records = $this->repository->findAllForAdmin();
+  public function adminList(Request $request): array {
+    $allRecords = $this->repository->findAllForAdmin();
+    $search = trim((string) $request->query->get('search', ''));
+    $status = trim((string) $request->query->get('status', ''));
+    $records = $this->filterAdminRecords($allRecords, $search, $status);
     $documentCount = 0;
     $submittedCount = 0;
+    $relatedPartyCount = 0;
     $rows = '';
 
     usort($records, static function (array $left, array $right): int {
@@ -88,7 +92,9 @@ final class ServiceRecordController implements ContainerInjectionInterface {
 
     foreach ($records as $record) {
       $documents = $this->getList($record, 'supportingDocuments');
+      $relatedParties = $this->getList($record, 'relatedParties');
       $documentCount += count($documents);
+      $relatedPartyCount += count($relatedParties);
 
       if (($record['status'] ?? '') === ServiceRecordConstants::STATUS_SUBMITTED) {
         $submittedCount++;
@@ -97,19 +103,22 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       $id = $this->getString($record, 'id');
       $viewUrl = '/admin/citizen-service-records/' . rawurlencode($id);
       $fileSummary = count($documents) === 1 ? '1 file' : count($documents) . ' files';
+      $relatedPartySummary = count($relatedParties) === 1 ? '1 party' : count($relatedParties) . ' parties';
+      $statusValue = (string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED);
 
       $rows .= '<tr>';
       $rows .= '<td><a class="csr-admin-reference" href="' . $this->escape($viewUrl) . '">' . $this->escape((string) ($record['referenceNumber'] ?? '')) . '</a></td>';
       $rows .= '<td>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . '</td>';
-      $rows .= '<td><span class="csr-admin-status">' . $this->escape((string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED)) . '</span></td>';
+      $rows .= '<td>' . $this->renderStatusBadge($statusValue) . '</td>';
       $rows .= '<td>' . $this->escape($this->formatDate((string) ($record['submittedAt'] ?? ''))) . '</td>';
       $rows .= '<td>' . $this->escape($fileSummary) . '</td>';
+      $rows .= '<td>' . $this->escape($relatedPartySummary) . '</td>';
       $rows .= '<td><a class="button" href="' . $this->escape($viewUrl) . '">View application</a></td>';
       $rows .= '</tr>';
     }
 
     if ($rows === '') {
-      $rows = '<tr><td colspan="6">No applications have been submitted yet.</td></tr>';
+      $rows = '<tr><td colspan="7">No applications match the current review filters.</td></tr>';
     }
 
     $html = '<div class="csr-admin-hero">';
@@ -118,13 +127,15 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     $html .= '<p>Review prototype applications, applicant details and files uploaded from the Vue frontend.</p>';
     $html .= '</div>';
     $html .= '<div class="csr-admin-summary">';
-    $html .= '<div class="csr-admin-stat"><span>Applications</span><strong>' . count($records) . '</strong></div>';
+    $html .= '<div class="csr-admin-stat"><span>Applications</span><strong>' . count($records) . '</strong><small>Showing ' . count($records) . ' of ' . count($allRecords) . '</small></div>';
     $html .= '<div class="csr-admin-stat"><span>Submitted</span><strong>' . $submittedCount . '</strong></div>';
     $html .= '<div class="csr-admin-stat"><span>Uploaded files</span><strong>' . $documentCount . '</strong></div>';
+    $html .= '<div class="csr-admin-stat"><span>Related parties</span><strong>' . $relatedPartyCount . '</strong></div>';
     $html .= '</div>';
+    $html .= $this->renderAdminFilters($search, $status);
     $html .= '<div class="csr-admin-panel">';
     $html .= '<h2>Application register</h2>';
-    $html .= '<div class="csr-admin-table-wrap"><table><thead><tr><th>Reference</th><th>Applicant</th><th>Status</th><th>Submitted</th><th>Files</th><th>Action</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+    $html .= '<div class="csr-admin-table-wrap"><table><thead><tr><th>Reference</th><th>Applicant</th><th>Status</th><th>Submitted</th><th>Files</th><th>Related parties</th><th>Action</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
     $html .= '</div>';
 
     return $this->adminMarkup($html);
@@ -144,20 +155,27 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     $applicant = $this->getArray($record, 'applicant');
     $contact = $this->getArray($record, 'contact');
     $relatedParties = $this->getList($record, 'relatedParties');
+    $statusValue = (string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED);
 
     $html = '<p><a class="csr-admin-back-link" href="/admin/citizen-service-records">Back to applications</a></p>';
     $html .= '<div class="csr-admin-hero">';
     $html .= '<p class="csr-admin-kicker">Application</p>';
     $html .= '<h1>' . $this->escape((string) ($record['referenceNumber'] ?? 'Citizen service application')) . '</h1>';
-    $html .= '<p>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . ' · ' . $this->escape((string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED)) . '</p>';
+    $html .= '<p>' . $this->escape((string) ($record['applicantName'] ?? 'Unknown applicant')) . ' &middot; ' . $this->statusLabel($statusValue) . '</p>';
     $html .= '</div>';
 
     $html .= '<div class="csr-admin-detail-grid">';
     $html .= $this->renderDefinitionPanel('Application details', [
       'Reference' => (string) ($record['referenceNumber'] ?? ''),
-      'Status' => (string) ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED),
+      'Status' => $this->statusLabel($statusValue),
       'Submitted' => $this->formatDate((string) ($record['submittedAt'] ?? '')),
       'Record ID' => (string) ($record['id'] ?? ''),
+    ]);
+    $html .= $this->renderDefinitionPanel('Review summary', [
+      'Uploaded files' => (string) count($documents),
+      'Related parties' => (string) count($relatedParties),
+      'Contact email' => $this->getString($contact, 'email'),
+      'Contact phone' => $this->getString($contact, 'phone'),
     ]);
     $html .= $this->renderDefinitionPanel('Applicant', [
       'First name' => $this->getString($applicant, 'firstName'),
@@ -169,6 +187,12 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       'Phone' => $this->getString($contact, 'phone'),
       'Residential address' => $this->getString($contact, 'residentialAddress'),
     ]);
+    $html .= '</div>';
+
+    $html .= '<div class="csr-admin-panel">';
+    $html .= '<h2>Prototype review lifecycle</h2>';
+    $html .= '<p class="csr-admin-muted">Only submitted persistence is implemented in this prototype. Later statuses show the intended production workflow boundary.</p>';
+    $html .= $this->renderStatusLifecycle($statusValue);
     $html .= '</div>';
 
     $html .= '<div class="csr-admin-panel">';
@@ -191,6 +215,73 @@ final class ServiceRecordController implements ContainerInjectionInterface {
         'library' => ['citizen_service_record/admin'],
       ],
     ];
+  }
+
+  /**
+   * @param array<int, array<string, mixed>> $records
+   *
+   * @return array<int, array<string, mixed>>
+   */
+  private function filterAdminRecords(array $records, string $search, string $status): array {
+    $normalisedSearch = strtolower($search);
+    $normalisedStatus = strtoupper($status);
+
+    return array_values(array_filter($records, function (array $record) use ($normalisedSearch, $normalisedStatus): bool {
+      if ($normalisedStatus !== '' && ($record['status'] ?? ServiceRecordConstants::STATUS_SUBMITTED) !== $normalisedStatus) {
+        return FALSE;
+      }
+
+      if ($normalisedSearch === '') {
+        return TRUE;
+      }
+
+      $contact = $this->getArray($record, 'contact');
+      $haystack = strtolower(implode(' ', [
+        (string) ($record['referenceNumber'] ?? ''),
+        (string) ($record['applicantName'] ?? ''),
+        (string) ($record['id'] ?? ''),
+        $this->getString($contact, 'email'),
+      ]));
+
+      return str_contains($haystack, $normalisedSearch);
+    }));
+  }
+
+  private function renderAdminFilters(string $search, string $status): string {
+    $html = '<form class="csr-admin-filters" method="get" action="/admin/citizen-service-records">';
+    $html .= '<div><label for="csr-admin-search">Search applications</label><input id="csr-admin-search" name="search" type="search" value="' . $this->escape($search) . '" placeholder="Reference, applicant, email or ID"></div>';
+    $html .= '<div><label for="csr-admin-status">Status</label><select id="csr-admin-status" name="status">';
+    $html .= '<option value="">All statuses</option>';
+
+    foreach (ServiceRecordConstants::STATUS_LABELS as $value => $label) {
+      $selected = $status === $value ? ' selected' : '';
+      $html .= '<option value="' . $this->escape($value) . '"' . $selected . '>' . $this->escape($label) . '</option>';
+    }
+
+    $html .= '</select></div>';
+    $html .= '<div class="csr-admin-filter-actions"><button class="button" type="submit">Apply filters</button><a class="button csr-admin-button-secondary" href="/admin/citizen-service-records">Reset</a></div>';
+    $html .= '</form>';
+
+    return $html;
+  }
+
+  private function renderStatusBadge(string $status): string {
+    return '<span class="csr-admin-status csr-admin-status--' . $this->escape(strtolower(str_replace('_', '-', $status))) . '">' . $this->escape($this->statusLabel($status)) . '</span>';
+  }
+
+  private function renderStatusLifecycle(string $currentStatus): string {
+    $html = '<ol class="csr-admin-lifecycle">';
+
+    foreach (ServiceRecordConstants::STATUS_LABELS as $status => $label) {
+      $currentClass = $status === $currentStatus ? ' csr-admin-lifecycle__item--current' : '';
+      $html .= '<li class="csr-admin-lifecycle__item' . $currentClass . '"><span>' . $this->escape($label) . '</span></li>';
+    }
+
+    return $html . '</ol>';
+  }
+
+  private function statusLabel(string $status): string {
+    return ServiceRecordConstants::STATUS_LABELS[$status] ?? $status;
   }
 
   /**
