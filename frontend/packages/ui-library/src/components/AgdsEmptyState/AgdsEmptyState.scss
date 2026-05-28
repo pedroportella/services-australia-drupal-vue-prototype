@@ -1,0 +1,6 @@
+.se-empty-state {
+  padding: var(--csr-space-4);
+  border: var(--csr-border-width-sm) dashed var(--csr-color-input-border);
+  border-radius: var(--csr-radius-md);
+  background: var(--csr-color-surface-muted);
+}

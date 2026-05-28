@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AgdsButton, AgdsFileInput, AgdsSelect, AgdsTextarea } from '@se/ui-library';
+import { AgdsButton, AgdsEmptyState, AgdsFileInput, AgdsPanel, AgdsSelect, AgdsTextarea } from '@se/ui-library';
 import {
   SUPPORTING_DOCUMENT_ACCEPT_ATTRIBUTE,
   SUPPORTING_DOCUMENT_CATEGORY_OPTIONS,
@@ -114,11 +114,11 @@ function formatFileSize(size?: number) {
 
     <p v-if="showErrors && errors?.supportingDocuments" class="field-error">{{ errors.supportingDocuments }}</p>
 
-    <div v-if="!documents.length" class="empty-state">
+    <AgdsEmptyState v-if="!documents.length">
       <p>No supporting documents have been added yet.</p>
-    </div>
+    </AgdsEmptyState>
 
-    <div v-for="(document, index) in documents" :key="index" class="repeatable-card supporting-document-card">
+    <AgdsPanel v-for="(document, index) in documents" :key="index" class="supporting-document-card">
       <div>
         <AgdsFileInput
           :id="`document-file-${index}`"
@@ -168,7 +168,7 @@ function formatFileSize(size?: number) {
       />
 
       <AgdsButton variant="secondary" type="button" @click="removeDocument(index)">Remove document</AgdsButton>
-    </div>
+    </AgdsPanel>
 
     <AgdsButton variant="secondary" type="button" @click="addDocument">Add supporting document</AgdsButton>
   </div>

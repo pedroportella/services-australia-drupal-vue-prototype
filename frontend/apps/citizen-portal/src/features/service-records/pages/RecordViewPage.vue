@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
-import { AgdsAlert } from '@se/ui-library';
+import { AgdsAlert, AgdsSummaryList } from '@se/ui-library';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
+import type { ServiceRecord } from '@/features/service-records/types/serviceRecord';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const props = defineProps<{
@@ -12,6 +13,14 @@ const store = useServiceRecordStore();
 
 function loadRecord() {
   void store.loadRecord(props.id);
+}
+
+function recordSummary(record: ServiceRecord) {
+  return [
+    { term: 'Reference number', description: record.referenceNumber },
+    { term: 'Status', description: record.status },
+    { term: 'Submitted', description: record.submittedAt ?? 'Not available' },
+  ];
 }
 
 onMounted(loadRecord);
@@ -28,14 +37,7 @@ watch(() => props.id, loadRecord);
       <p>{{ store.error }}</p>
     </AgdsAlert>
     <div v-else-if="store.selectedRecord">
-      <dl class="summary-list">
-        <dt>Reference number</dt>
-        <dd>{{ store.selectedRecord.referenceNumber }}</dd>
-        <dt>Status</dt>
-        <dd>{{ store.selectedRecord.status }}</dd>
-        <dt>Submitted</dt>
-        <dd>{{ store.selectedRecord.submittedAt ?? 'Not available' }}</dd>
-      </dl>
+      <AgdsSummaryList :items="recordSummary(store.selectedRecord)" />
       <RecordReview :draft="store.selectedRecord" />
     </div>
   </section>

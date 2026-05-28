@@ -1,9 +1,22 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { AgdsEmptyState, AgdsPanel, AgdsSummaryList } from '@se/ui-library';
 import type { ServiceRecordDraft } from '@/features/service-records/types/serviceRecord';
 
-defineProps<{
+const props = defineProps<{
   draft: ServiceRecordDraft;
 }>();
+
+const applicantSummary = computed(() => [
+  { term: 'Name', description: `${props.draft.applicant.firstName} ${props.draft.applicant.lastName}` },
+  { term: 'Date of birth', description: props.draft.applicant.dateOfBirth },
+]);
+
+const contactSummary = computed(() => [
+  { term: 'Email', description: props.draft.contact.email },
+  { term: 'Phone', description: props.draft.contact.phone },
+  { term: 'Residential address', description: props.draft.contact.residentialAddress },
+]);
 
 function formatFileSize(size?: number) {
   if (!size) {
@@ -19,41 +32,27 @@ function formatFileSize(size?: number) {
 </script>
 
 <template>
-  <div class="review-grid">
-    <section class="review-card">
-      <h3>Applicant</h3>
-      <dl>
-        <dt>Name</dt>
-        <dd>{{ draft.applicant.firstName }} {{ draft.applicant.lastName }}</dd>
-        <dt>Date of birth</dt>
-        <dd>{{ draft.applicant.dateOfBirth }}</dd>
-      </dl>
-    </section>
+  <div class="record-review-grid">
+    <AgdsPanel title="Applicant">
+      <AgdsSummaryList :items="applicantSummary" />
+    </AgdsPanel>
 
-    <section class="review-card">
-      <h3>Contact</h3>
-      <dl>
-        <dt>Email</dt>
-        <dd>{{ draft.contact.email }}</dd>
-        <dt>Phone</dt>
-        <dd>{{ draft.contact.phone }}</dd>
-        <dt>Residential address</dt>
-        <dd>{{ draft.contact.residentialAddress }}</dd>
-      </dl>
-    </section>
+    <AgdsPanel title="Contact">
+      <AgdsSummaryList :items="contactSummary" />
+    </AgdsPanel>
 
-    <section class="review-card">
-      <h3>Related parties / dependants</h3>
+    <AgdsPanel title="Related parties / dependants">
       <ul v-if="draft.relatedParties.length">
         <li v-for="(party, index) in draft.relatedParties" :key="index">
           {{ party.relationship }} - {{ party.firstName }} {{ party.lastName }}
         </li>
       </ul>
-      <p v-else>No related parties added.</p>
-    </section>
+      <AgdsEmptyState v-else>
+        <p>No related parties added.</p>
+      </AgdsEmptyState>
+    </AgdsPanel>
 
-    <section class="review-card">
-      <h3>Supporting documents</h3>
+    <AgdsPanel title="Supporting documents">
       <ul v-if="draft.supportingDocuments.length" class="document-review-list">
         <li v-for="(document, index) in draft.supportingDocuments" :key="index">
           <strong>{{ document.category }}</strong> -
@@ -71,7 +70,9 @@ function formatFileSize(size?: number) {
           <span v-if="document.notes"> - {{ document.notes }}</span>
         </li>
       </ul>
-      <p v-else>No documents added for this prototype submission.</p>
-    </section>
+      <AgdsEmptyState v-else>
+        <p>No documents added for this prototype submission.</p>
+      </AgdsEmptyState>
+    </AgdsPanel>
   </div>
 </template>

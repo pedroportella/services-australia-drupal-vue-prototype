@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { AgdsAlert, AgdsButton, AgdsTextInput } from '@se/ui-library';
+import { AgdsAlert, AgdsButton, AgdsPanel, AgdsProgressNav, AgdsTextInput } from '@se/ui-library';
 import { SERVICE_RECORD_WIZARD_STEP_LABELS } from '@se/utils';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import SupportingDocumentsUpload from '@/features/service-records/components/SupportingDocumentsUpload.vue';
-import WizardStepNav from '@/features/service-records/components/WizardStepNav.vue';
 import {
   serviceRecordWizardSteps,
   validateServiceRecordDraft,
@@ -99,7 +98,11 @@ async function submitRecord() {
     <h1>Create service record</h1>
     <p>Complete the wizard, review the payload, then submit the record to the Drupal API.</p>
 
-    <WizardStepNav :steps="SERVICE_RECORD_WIZARD_STEP_LABELS" :current-step="currentStep" />
+    <AgdsProgressNav
+      :steps="SERVICE_RECORD_WIZARD_STEP_LABELS"
+      :current-step="currentStep"
+      label="Create service record progress"
+    />
 
     <form class="wizard-form" @submit.prevent="submitRecord">
       <fieldset v-if="currentStep === 0">
@@ -158,7 +161,7 @@ async function submitRecord() {
       <fieldset v-else-if="currentStep === 2">
         <legend>Related parties / dependants</legend>
         <p>Add dependants, nominees or other related parties where relevant.</p>
-        <div v-for="(party, index) in store.draft.relatedParties" :key="index" class="repeatable-card">
+        <AgdsPanel v-for="(party, index) in store.draft.relatedParties" :key="index">
           <AgdsTextInput :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
           <AgdsTextInput :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
           <AgdsTextInput :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
@@ -166,7 +169,7 @@ async function submitRecord() {
             {{ displayErrors[`relatedParties.${index}`] }}
           </p>
           <AgdsButton variant="secondary" type="button" @click="removeRelatedParty(index)">Remove related party</AgdsButton>
-        </div>
+        </AgdsPanel>
         <AgdsButton variant="secondary" type="button" @click="addRelatedParty">Add related party</AgdsButton>
       </fieldset>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { AgdsAlert, AgdsSelect, AgdsTextInput } from '@se/ui-library';
+import { AgdsAlert, AgdsEmptyState, AgdsSelect, AgdsTable, AgdsTextInput } from '@se/ui-library';
 import { SERVICE_RECORD_STATUS_FILTER_ALL, SERVICE_RECORD_STATUS_OPTIONS } from '@se/utils';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
@@ -53,26 +53,26 @@ onMounted(() => {
     <AgdsAlert v-else-if="store.error" tone="error">
       <p>{{ store.error }}</p>
     </AgdsAlert>
-    <div v-else-if="filteredRecords.length" class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Reference</th>
-            <th scope="col">Applicant</th>
-            <th scope="col">Status</th>
-            <th scope="col">Submitted</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="record in filteredRecords" :key="record.id">
-            <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
-            <td>{{ record.applicantName }}</td>
-            <td>{{ record.status }}</td>
-            <td>{{ record.submittedAt ?? 'Not available' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p v-else>No matching records found.</p>
+    <AgdsTable v-else-if="filteredRecords.length">
+      <thead>
+        <tr>
+          <th scope="col">Reference</th>
+          <th scope="col">Applicant</th>
+          <th scope="col">Status</th>
+          <th scope="col">Submitted</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="record in filteredRecords" :key="record.id">
+          <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
+          <td>{{ record.applicantName }}</td>
+          <td>{{ record.status }}</td>
+          <td>{{ record.submittedAt ?? 'Not available' }}</td>
+        </tr>
+      </tbody>
+    </AgdsTable>
+    <AgdsEmptyState v-else>
+      <p>No matching records found.</p>
+    </AgdsEmptyState>
   </section>
 </template>

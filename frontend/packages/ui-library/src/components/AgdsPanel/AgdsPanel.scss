@@ -1,0 +1,11 @@
+.se-panel {
+  padding: var(--csr-space-4);
+  margin: var(--csr-space-4) 0;
+  border: var(--csr-border-width-sm) solid var(--csr-color-border);
+  border-radius: var(--csr-radius-md);
+  background: var(--csr-color-surface-muted);
+
+  &__title {
+    margin-top: 0;
+  }
+}

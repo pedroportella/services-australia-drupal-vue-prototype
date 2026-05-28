@@ -103,13 +103,18 @@ Current `ui-library` adapter spike components:
 - `Layout`
 - `AgdsAlert`
 - `AgdsButton`
+- `AgdsEmptyState`
 - `AgdsFileInput`
 - `AgdsField`
+- `AgdsPanel`
+- `AgdsProgressNav`
 - `AgdsSelect`
 - `AgdsTextInput`
+- `AgdsSummaryList`
+- `AgdsTable`
 - `AgdsTextarea`
 
-Routed pages should consume these components for repeated controls and messaging rather than keeping local `.button`, `.form-field`, raw input, select or textarea styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
+Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
 
 ## Application Responsibilities
 

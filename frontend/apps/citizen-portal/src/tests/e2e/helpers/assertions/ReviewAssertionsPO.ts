@@ -23,7 +23,7 @@ export class ReviewAssertionsPO {
   }
 
   async expectRecordStatus(status: string) {
-    await expect(this.page.locator('dl.summary-list').locator('dd').filter({ hasText: new RegExp(`^${status}$`) })).toBeVisible();
+    await expect(this.page.locator('dl.se-summary-list').locator('dd').filter({ hasText: new RegExp(`^${status}$`) })).toBeVisible();
   }
 
   private async expectApplicantDetails(scenario: CitizenServiceRecordScenario) {

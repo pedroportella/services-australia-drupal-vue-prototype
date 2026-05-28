@@ -1,0 +1,14 @@
+.se-summary-list {
+  display: grid;
+  grid-template-columns: var(--csr-summary-label-width) 1fr;
+  gap: var(--csr-space-2) var(--csr-space-4);
+
+  &__term {
+    font-weight: 700;
+  }
+
+  &__description {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}

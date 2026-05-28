@@ -1,8 +1,13 @@
 export { default as AgdsAlert } from './components/AgdsAlert/AgdsAlert.vue';
 export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
+export { default as AgdsEmptyState } from './components/AgdsEmptyState/AgdsEmptyState.vue';
 export { default as AgdsField } from './components/AgdsField/AgdsField.vue';
 export { default as AgdsFileInput } from './components/AgdsFileInput/AgdsFileInput.vue';
+export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
+export { default as AgdsProgressNav } from './components/AgdsProgressNav/AgdsProgressNav.vue';
 export { default as AgdsSelect } from './components/AgdsSelect/AgdsSelect.vue';
+export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSummaryList.vue';
+export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export { default as AgdsTextInput } from './components/AgdsTextInput/AgdsTextInput.vue';
 export { default as AgdsTextarea } from './components/AgdsTextarea/AgdsTextarea.vue';
 export { default as Layout } from './components/Layout/Layout.vue';
