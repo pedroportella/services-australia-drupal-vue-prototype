@@ -129,7 +129,7 @@ Current `ui-library` adapter spike components:
 
 Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
 
-Use `AgdsProgressIndicator` for AgDS-style multi-step form navigation. The older `AgdsProgressNav` is a simple horizontal progress display and should not be the default for production-shaped multi-page form layouts. The proposed next layout is documented in `docs/frontend-page-layout-proposal.md`.
+Use `AgdsProgressIndicator` for AgDS-style multi-step form navigation. The older `AgdsProgressNav` is a simple horizontal progress display and should not be the default for production-shaped multi-page form layouts.
 
 Workflow display primitives such as review grids, document lists and status badges also live in `ui-library`. Service-record-specific formatting helpers, status labels and status tone mappings live in `@se/utils` so pages and tests do not need to duplicate display logic.
 
