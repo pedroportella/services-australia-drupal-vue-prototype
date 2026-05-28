@@ -29,14 +29,16 @@ final class SupportingDocumentUploadService {
     }
 
     $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
-    $detectedMimeType = $uploadedFile->getMimeType() ?: $uploadedFile->getClientMimeType();
+    $detectedMimeType = $this->documentPolicy->resolveMimeType($uploadedFile->getMimeType(), $uploadedFile->getClientMimeType());
     $policyErrors = $this->documentPolicy->validateFileMetadata($uploadedFile->getSize(), $extension, $detectedMimeType);
 
     if ($policyErrors !== []) {
       return $this->failure($policyErrors[0], 422);
     }
 
-    if (!$this->fileSystem->prepareDirectory(ServiceRecordConstants::SUPPORTING_DOCUMENT_STORAGE_DIRECTORY, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
+    $storageDirectory = ServiceRecordConstants::SUPPORTING_DOCUMENT_STORAGE_DIRECTORY;
+
+    if (!$this->fileSystem->prepareDirectory($storageDirectory, FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS)) {
       return $this->failure('Unable to prepare the document storage directory.', 500);
     }
 
@@ -47,7 +49,7 @@ final class SupportingDocumentUploadService {
     }
 
     $safeFilename = $this->documentPolicy->safeFilename($uploadedFile->getClientOriginalName(), $extension);
-    $file = $this->fileRepository->writeData($contents, ServiceRecordConstants::SUPPORTING_DOCUMENT_STORAGE_DIRECTORY . '/' . $safeFilename, FileSystemInterface::EXISTS_RENAME);
+    $file = $this->fileRepository->writeData($contents, $storageDirectory . '/' . $safeFilename, FileSystemInterface::EXISTS_RENAME);
     $file->setPermanent();
     $file->save();
 

@@ -40,6 +40,17 @@ final class SupportingDocumentPolicy {
     return $errors;
   }
 
+  public function resolveMimeType(?string $serverMimeType, ?string $clientMimeType): string {
+    $normalisedServerMimeType = strtolower(trim((string) $serverMimeType));
+    $normalisedClientMimeType = strtolower(trim((string) $clientMimeType));
+
+    if ($normalisedServerMimeType !== '' && $normalisedServerMimeType !== 'application/octet-stream') {
+      return $normalisedServerMimeType;
+    }
+
+    return $normalisedClientMimeType;
+  }
+
   public function safeFilename(string $filename, string $extension): string {
     $safeFilename = preg_replace('/[^A-Za-z0-9._-]/', '-', $filename);
     $normalisedExtension = strtolower(trim($extension));

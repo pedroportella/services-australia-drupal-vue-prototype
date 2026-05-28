@@ -93,6 +93,8 @@ Quality gates:
 - Keep backend service constants and policy helpers covered by focused PHPUnit tests, especially where one canonical mapping derives secondary values.
 - Keep API response/correlation behavior covered when response shapes change.
 - Prefer `composer --working-dir=backend test:unit` for the custom module unit test suite.
+- Real E2E tests must use file fixtures whose bytes match their declared extension and MIME type.
+- Real E2E cleanup should call the Drupal API directly, not a relative frontend `/api` path.
 
 Docs and reviewer handoff:
 

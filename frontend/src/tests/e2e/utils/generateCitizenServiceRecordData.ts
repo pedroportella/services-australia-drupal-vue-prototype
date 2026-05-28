@@ -36,12 +36,16 @@ function normaliseScenarioName(value: string) {
 
 function buildDocumentUpload(index: number, suffix: string): TestUploadDocument {
   const documentNumber = index + 1;
+  const pngBuffer = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=',
+    'base64',
+  );
 
   return {
     file: {
-      name: `identity-e2e-${documentNumber}-${suffix}.pdf`,
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(`prototype identity document ${documentNumber} ${suffix}`),
+      name: `identity-e2e-${documentNumber}-${suffix}.png`,
+      mimeType: 'image/png',
+      buffer: pngBuffer,
     },
     category: documentNumber === 1 ? 'identity' : 'residence',
     notes: `Uploaded document ${documentNumber} for Services Australia prototype E2E flow ${suffix}.`,

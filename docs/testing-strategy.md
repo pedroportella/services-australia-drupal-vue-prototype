@@ -45,6 +45,8 @@ Playwright validates complete user journeys in the browser.
 
 By default the Playwright suite uses a mocked API for fast, repeatable browser coverage. Set `E2E_USE_MOCK=false` to exercise the Drupal-backed prototype stack; in that mode successful submissions are cleaned up through the real `DELETE /api/service-records/{id}` endpoint.
 
+The real E2E script sets `E2E_API_BASE_PATH=http://localhost:8080/api` so cleanup calls go directly to Drupal rather than the Vite frontend origin. Real upload fixtures must contain bytes that match their declared extension and MIME type because the Drupal backend applies server-side document policy checks.
+
 Covered behaviours include:
 
 - Application load.
@@ -63,6 +65,9 @@ pnpm --dir frontend test:e2e
 
 # Run E2E tests with a visible browser.
 pnpm --dir frontend test:e2e:headed
+
+# Run E2E tests against the Docker Drupal API.
+pnpm --dir frontend test:e2e:real
 
 # Open the Playwright UI runner.
 pnpm --dir frontend test:e2e:ui

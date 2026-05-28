@@ -66,6 +66,18 @@ final class SupportingDocumentPolicyTest extends TestCase {
     self::assertSame([], $policy->validateFileMetadata(1024, 'jpeg', 'image/jpeg'));
   }
 
+  public function testSpecificServerMimeTypeTakesPrecedence(): void {
+    $policy = new SupportingDocumentPolicy();
+
+    self::assertSame('image/png', $policy->resolveMimeType(' image/png ', 'application/octet-stream'));
+  }
+
+  public function testGenericServerMimeTypeFallsBackToClientMimeType(): void {
+    $policy = new SupportingDocumentPolicy();
+
+    self::assertSame('image/png', $policy->resolveMimeType('application/octet-stream', ' image/png '));
+  }
+
   public function testSafeFilenameRemovesUnsafeCharacters(): void {
     $policy = new SupportingDocumentPolicy();
 
