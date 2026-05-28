@@ -45,12 +45,16 @@ onMounted(() => {
         label="Search records"
         type="search"
         placeholder="Search reference or applicant"
+        hide-optional-label
+        block
       />
       <AgdsSelect
         id="record-status"
         v-model="statusFilter"
         label="Status"
         :options="SERVICE_RECORD_STATUS_OPTIONS"
+        hide-optional-label
+        block
       />
     </div>
 

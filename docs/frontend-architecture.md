@@ -71,6 +71,10 @@ AgDS is React and Emotion based. In this Vue prototype, AgDS should inform Vue-n
 
 The installed frontend dependencies include `@ag.ds-next/react`, `@emotion/react` and `@emotion/cache` so the package and source patterns remain available while the runtime components stay Vue-native.
 
+When building or reviewing an adapter, compare the rendered Vue output against the public AgDS component documentation and package source. The target is equivalent HTML structure, visual states and interaction/accessibility behaviour, expressed through Vue props, events and scoped component conventions.
+
+The current TextInput and Select adapters follow the AgDS field pattern: label, optional secondary label, hint, validation message before the control, invalid left border, AgDS-style control sizing, disabled/invalid states and max-width/block variants. The panel surface follows the AgDS card structure with `data-card` root and inner regions.
+
 Reusable design-system components should live in `frontend/packages/ui-library` using Vue Single File Components with a folder per component:
 
 ```txt

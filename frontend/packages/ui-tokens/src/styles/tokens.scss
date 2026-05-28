@@ -6,6 +6,8 @@
   --csr-color-muted: #52606d;
   --csr-color-surface: #ffffff;
   --csr-color-surface-muted: #fbfcfe;
+  --csr-color-surface-disabled: #f0f3f5;
+  --csr-color-error-muted: #fff4f2;
   --csr-color-page: #f5f7fa;
   --csr-color-primary: #005eb8;
   --csr-color-primary-soft: #e8f2ff;
@@ -30,6 +32,14 @@
   --csr-focus-width: 3px;
   --csr-control-max-width: 32rem;
   --csr-control-padding: 0.7rem;
+  --csr-agds-control-border-width: 3px;
+  --csr-agds-control-height-md: 3rem;
+  --csr-agds-control-radius: 4px;
+  --csr-agds-field-max-width-xs: 5rem;
+  --csr-agds-field-max-width-sm: 8rem;
+  --csr-agds-field-max-width-md: 13rem;
+  --csr-agds-field-max-width-lg: 18rem;
+  --csr-agds-field-max-width-xl: 24rem;
   --csr-layout-max-width: 72rem;
   --csr-step-number-size: 1.5rem;
   --csr-upload-progress-max-width: 18rem;

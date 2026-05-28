@@ -34,6 +34,7 @@ Frontend rules:
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, border widths, focus widths, radii and form-control sizing.
 - Use Agriculture Design System Next (`agriculturegovau/agds-next`) as the frontend design-system dependency and implementation reference where relevant.
 - AgDS is React and Emotion based; do not mount React components directly inside Vue routes unless a deliberate bridge is designed and documented. Prefer Vue-native adapters that follow AgDS markup, styles, tokens, accessibility behaviour and interaction patterns.
+- When implementing AgDS adapters, compare the rendered Vue component against the public AgDS component documentation and source. Match the AgDS HTML structure, visual states and interaction/accessibility behaviour where practical, rewritten into Vue conventions rather than copied as React implementation.
 - Keep service-record feature code under `frontend/apps/citizen-portal/src/features/service-records` until it is deliberately extracted into packages.
 - Keep frontend API clients, mock API clients, runtime config access and API DTOs in `frontend/packages/services`; app routes and stores should consume them through `@se/services`.
 - Keep Pinia state in `frontend/apps/citizen-portal/src/stores`.

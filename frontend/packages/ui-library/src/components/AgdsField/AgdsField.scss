@@ -1,13 +1,24 @@
 .se-field {
   display: grid;
-  gap: var(--csr-space-1);
+  gap: var(--csr-space-2);
   margin: 0 0 var(--csr-space-4);
+  max-width: var(--se-field-max-width, var(--csr-agds-field-max-width-md));
+
+  &--invalid {
+    padding-left: var(--csr-space-4);
+    border-left: var(--csr-border-width-lg) solid var(--csr-color-error);
+  }
 
   &__label {
+    display: block;
+  }
+
+  &__label-text {
     font-weight: 700;
   }
 
-  &__required {
+  &__secondary-label {
+    color: var(--csr-color-muted);
     font-weight: 400;
   }
 
@@ -17,8 +28,34 @@
   }
 
   &__error {
+    display: flex;
+    gap: var(--csr-space-2);
+    align-items: center;
     margin: 0;
     color: var(--csr-color-error);
     font-weight: 700;
+
+    &::before {
+      width: 1rem;
+      height: 1rem;
+      flex: 0 0 auto;
+      border-radius: var(--csr-radius-pill);
+      background: var(--csr-color-error);
+      color: var(--csr-color-surface);
+      content: "!";
+      font-size: 0.75rem;
+      line-height: 1rem;
+      text-align: center;
+    }
+  }
+
+  &__width-spacer {
+    height: 0;
+    margin-top: calc(-1 * var(--csr-space-2));
+    overflow: hidden;
+
+    &::after {
+      content: "---------------------------------------------------------------";
+    }
   }
 }

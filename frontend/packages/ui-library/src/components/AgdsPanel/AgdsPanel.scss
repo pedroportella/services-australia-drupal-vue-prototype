@@ -1,9 +1,17 @@
 .se-panel {
-  padding: var(--csr-space-4);
   margin: var(--csr-space-4) 0;
   border: var(--csr-border-width-sm) solid var(--csr-color-border);
-  border-radius: var(--csr-radius-md);
-  background: var(--csr-color-surface-muted);
+  border-radius: var(--csr-agds-control-radius);
+  background: var(--csr-color-surface);
+  overflow: hidden;
+
+  &--shadow {
+    box-shadow: 0 2px 4px rgb(0 0 0 / 15%);
+  }
+
+  &__inner {
+    padding: var(--csr-space-5);
+  }
 
   &__title {
     margin-top: 0;
@@ -11,7 +19,7 @@
 }
 
 @media (max-width: 768px) {
-  .se-panel {
+  .se-panel__inner {
     padding: var(--csr-space-3);
   }
 }

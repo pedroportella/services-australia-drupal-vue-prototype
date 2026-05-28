@@ -40,7 +40,7 @@ test('does not overflow on mobile create-record and validation views', async ({ 
 
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Enter the applicant first name.')).toBeVisible();
-  await expect(page.getByLabel('First name')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
+  await expect(page.getByLabel('First name')).toHaveCSS('width', /20\dpx|21\dpx/);
   await expectNoHorizontalOverflow(page);
 });
 
