@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import { AgdsButton, AgdsFileInput, AgdsSelect, AgdsTextarea } from '@se/ui-library';
+import {
+  SUPPORTING_DOCUMENT_ACCEPT_ATTRIBUTE,
+  SUPPORTING_DOCUMENT_CATEGORY_OPTIONS,
+  SUPPORTING_DOCUMENT_HINT,
+} from '@se/utils';
 import { uploadSupportingDocument } from '@/services/serviceRecordsApi';
 import type { SupportingDocument } from '@/features/service-records/types/serviceRecord';
 
@@ -11,15 +17,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:documents': [documents: SupportingDocument[]];
 }>();
-
-const documentCategories = [
-  { value: '', label: 'Select a category' },
-  { value: 'identity', label: 'Identity document' },
-  { value: 'income', label: 'Income or employment evidence' },
-  { value: 'relationship', label: 'Relationship or dependant evidence' },
-  { value: 'residence', label: 'Residence or address evidence' },
-  { value: 'other', label: 'Other supporting document' },
-];
 
 function updateDocuments(documents: SupportingDocument[]) {
   emit('update:documents', documents);
@@ -53,16 +50,6 @@ function updateDocument(index: number, patch: Partial<SupportingDocument>) {
         : document,
     ),
   );
-}
-
-function handleCategoryChange(event: Event, index: number) {
-  const select = event.target as HTMLSelectElement;
-  updateDocument(index, { category: select.value });
-}
-
-function handleNotesInput(event: Event, index: number) {
-  const textarea = event.target as HTMLTextAreaElement;
-  updateDocument(index, { notes: textarea.value });
 }
 
 async function handleDocumentFileChange(event: Event, index: number) {
@@ -132,19 +119,16 @@ function formatFileSize(size?: number) {
     </div>
 
     <div v-for="(document, index) in documents" :key="index" class="repeatable-card supporting-document-card">
-      <div class="form-field">
-        <label :for="`document-file-${index}`">Document file <span aria-hidden="true">*</span></label>
-        <input
+      <div>
+        <AgdsFileInput
           :id="`document-file-${index}`"
-          type="file"
-          accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
-          :aria-describedby="showErrors && errors?.[`supportingDocuments.${index}.fileName`] ? `document-file-${index}-error` : `document-file-${index}-hint`"
-          :aria-invalid="Boolean(showErrors && errors?.[`supportingDocuments.${index}.fileName`])"
+          label="Document file"
+          :accept="SUPPORTING_DOCUMENT_ACCEPT_ATTRIBUTE"
+          :hint="SUPPORTING_DOCUMENT_HINT"
+          required
+          :error="showErrors ? errors?.[`supportingDocuments.${index}.fileName`] : undefined"
           @change="handleDocumentFileChange($event, index)"
-        >
-        <p :id="`document-file-${index}-hint`" class="helper-text">
-          Accepted file types: PDF, PNG, JPG, DOC and DOCX. Maximum size: 10 MB.
-        </p>
+        />
         <p v-if="document.fileName" class="helper-text">
           Selected: {{ document.fileName }} ({{ formatFileSize(document.fileSize) }})
         </p>
@@ -163,50 +147,29 @@ function formatFileSize(size?: number) {
         <p v-else-if="document.uploadStatus === 'error'" class="field-error" role="alert">
           {{ document.uploadError }}
         </p>
-        <p
-          v-if="showErrors && errors?.[`supportingDocuments.${index}.fileName`]"
-          :id="`document-file-${index}-error`"
-          class="field-error"
-        >
-          {{ errors[`supportingDocuments.${index}.fileName`] }}
-        </p>
       </div>
 
-      <div class="form-field">
-        <label :for="`document-category-${index}`">Category <span aria-hidden="true">*</span></label>
-        <select
-          :id="`document-category-${index}`"
-          :value="document.category"
-          :aria-describedby="showErrors && errors?.[`supportingDocuments.${index}.category`] ? `document-category-${index}-error` : undefined"
-          :aria-invalid="Boolean(showErrors && errors?.[`supportingDocuments.${index}.category`])"
-          @change="handleCategoryChange($event, index)"
-        >
-          <option v-for="category in documentCategories" :key="category.value" :value="category.value">
-            {{ category.label }}
-          </option>
-        </select>
-        <p
-          v-if="showErrors && errors?.[`supportingDocuments.${index}.category`]"
-          :id="`document-category-${index}-error`"
-          class="field-error"
-        >
-          {{ errors[`supportingDocuments.${index}.category`] }}
-        </p>
-      </div>
+      <AgdsSelect
+        :id="`document-category-${index}`"
+        label="Category"
+        :model-value="document.category"
+        :options="SUPPORTING_DOCUMENT_CATEGORY_OPTIONS"
+        required
+        :error="showErrors ? errors?.[`supportingDocuments.${index}.category`] : undefined"
+        @update:model-value="updateDocument(index, { category: $event })"
+      />
 
-      <div class="form-field">
-        <label :for="`document-notes-${index}`">Notes</label>
-        <textarea
-          :id="`document-notes-${index}`"
-          :value="document.notes"
-          rows="3"
-          @input="handleNotesInput($event, index)"
-        />
-      </div>
+      <AgdsTextarea
+        :id="`document-notes-${index}`"
+        label="Notes"
+        :model-value="document.notes ?? ''"
+        :rows="3"
+        @update:model-value="updateDocument(index, { notes: $event })"
+      />
 
-      <button class="button button--secondary" type="button" @click="removeDocument(index)">Remove document</button>
+      <AgdsButton variant="secondary" type="button" @click="removeDocument(index)">Remove document</AgdsButton>
     </div>
 
-    <button class="button button--secondary" type="button" @click="addDocument">Add supporting document</button>
+    <AgdsButton variant="secondary" type="button" @click="addDocument">Add supporting document</AgdsButton>
   </div>
 </template>

@@ -96,13 +96,20 @@ The app should consume `Layout` for skip link, header region, main landmark, foo
 
 Shared design values live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
 
+Shared frontend constants live in `frontend/packages/utils`. Repeated workflow option lists, labels and document-policy display values should be exported from that package and consumed by pages, components and validation.
+
 Current `ui-library` adapter spike components:
 
 - `Layout`
 - `AgdsAlert`
 - `AgdsButton`
+- `AgdsFileInput`
 - `AgdsField`
+- `AgdsSelect`
 - `AgdsTextInput`
+- `AgdsTextarea`
+
+Routed pages should consume these components for repeated controls and messaging rather than keeping local `.button`, `.form-field`, raw input, select or textarea styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
 
 ## Application Responsibilities
 

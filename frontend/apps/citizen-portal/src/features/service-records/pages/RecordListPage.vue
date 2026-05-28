@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import { AgdsAlert, AgdsSelect, AgdsTextInput } from '@se/ui-library';
+import { SERVICE_RECORD_STATUS_FILTER_ALL, SERVICE_RECORD_STATUS_OPTIONS } from '@se/utils';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const store = useServiceRecordStore();
 const searchTerm = ref('');
-const statusFilter = ref('ALL');
+const statusFilter = ref(SERVICE_RECORD_STATUS_FILTER_ALL);
 
 const filteredRecords = computed(() => {
   const search = searchTerm.value.trim().toLowerCase();
 
   return store.records.filter((record) => {
-    const matchesStatus = statusFilter.value === 'ALL' || record.status === statusFilter.value;
+    const matchesStatus = statusFilter.value === SERVICE_RECORD_STATUS_FILTER_ALL || record.status === statusFilter.value;
     const matchesSearch =
       !search ||
       record.referenceNumber.toLowerCase().includes(search) ||
@@ -32,28 +34,25 @@ onMounted(() => {
     <p>Search and filter records submitted through the Drupal API vertical slice.</p>
 
     <div class="filter-panel" aria-label="Record filters">
-      <div class="form-field">
-        <label for="record-search">Search records</label>
-        <input
-          id="record-search"
-          v-model="searchTerm"
-          type="search"
-          placeholder="Search reference or applicant"
-        >
-      </div>
-      <div class="form-field">
-        <label for="record-status">Status</label>
-        <select id="record-status" v-model="statusFilter">
-          <option value="ALL">All statuses</option>
-          <option value="SUBMITTED">Submitted</option>
-          <option value="UNDER_REVIEW">Under review</option>
-          <option value="COMPLETED">Completed</option>
-        </select>
-      </div>
+      <AgdsTextInput
+        id="record-search"
+        v-model="searchTerm"
+        label="Search records"
+        type="search"
+        placeholder="Search reference or applicant"
+      />
+      <AgdsSelect
+        id="record-status"
+        v-model="statusFilter"
+        label="Status"
+        :options="SERVICE_RECORD_STATUS_OPTIONS"
+      />
     </div>
 
     <p v-if="store.loading">Loading records...</p>
-    <p v-else-if="store.error" class="alert" role="alert">{{ store.error }}</p>
+    <AgdsAlert v-else-if="store.error" tone="error">
+      <p>{{ store.error }}</p>
+    </AgdsAlert>
     <div v-else-if="filteredRecords.length" class="table-wrapper">
       <table>
         <thead>

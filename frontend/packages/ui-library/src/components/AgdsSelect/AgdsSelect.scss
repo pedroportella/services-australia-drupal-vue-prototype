@@ -1,0 +1,14 @@
+.se-select {
+  width: 100%;
+  max-width: var(--csr-control-max-width);
+  box-sizing: border-box;
+  padding: var(--csr-control-padding);
+  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
+  border-radius: var(--csr-radius-sm);
+  background: var(--csr-color-surface);
+  font: inherit;
+
+  &[aria-invalid="true"] {
+    border-color: var(--csr-color-error);
+  }
+}

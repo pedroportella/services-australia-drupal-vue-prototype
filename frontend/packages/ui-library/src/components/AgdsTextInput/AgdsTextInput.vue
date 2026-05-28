@@ -2,6 +2,10 @@
 import { computed } from 'vue';
 import AgdsField from '../AgdsField/AgdsField.vue';
 
+defineOptions({
+  inheritAttrs: false,
+});
+
 const props = withDefaults(
   defineProps<{
     id: string;
@@ -38,6 +42,7 @@ const describedBy = computed(() =>
     :required="required"
   >
     <input
+      v-bind="$attrs"
       :id="id"
       class="se-text-input"
       :type="type"

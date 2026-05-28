@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import FormField from '@/features/service-records/components/FormField.vue';
+import { AgdsAlert, AgdsButton, AgdsTextInput } from '@se/ui-library';
+import { SERVICE_RECORD_WIZARD_STEP_LABELS } from '@se/utils';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import SupportingDocumentsUpload from '@/features/service-records/components/SupportingDocumentsUpload.vue';
 import WizardStepNav from '@/features/service-records/components/WizardStepNav.vue';
@@ -15,7 +16,6 @@ import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 const router = useRouter();
 const store = useServiceRecordStore();
 
-const steps = ['Applicant details', 'Contact details', 'Related parties', 'Supporting documents', 'Review and submit'];
 const currentStep = ref(0);
 const attemptedSubmit = ref(false);
 const attemptedSteps = ref<number[]>([]);
@@ -53,7 +53,7 @@ function nextStep() {
     return;
   }
 
-  if (currentStep.value < steps.length - 1) {
+  if (currentStep.value < SERVICE_RECORD_WIZARD_STEP_LABELS.length - 1) {
     currentStep.value += 1;
   }
 }
@@ -99,26 +99,26 @@ async function submitRecord() {
     <h1>Create service record</h1>
     <p>Complete the wizard, review the payload, then submit the record to the Drupal API.</p>
 
-    <WizardStepNav :steps="steps" :current-step="currentStep" />
+    <WizardStepNav :steps="SERVICE_RECORD_WIZARD_STEP_LABELS" :current-step="currentStep" />
 
     <form class="wizard-form" @submit.prevent="submitRecord">
       <fieldset v-if="currentStep === 0">
         <legend>Applicant details</legend>
-        <FormField
+        <AgdsTextInput
           id="applicant-first-name"
           v-model="store.draft.applicant.firstName"
           label="First name"
           required
           :error="hasAttemptedStep(0) ? displayErrors['applicant.firstName'] : undefined"
         />
-        <FormField
+        <AgdsTextInput
           id="applicant-last-name"
           v-model="store.draft.applicant.lastName"
           label="Last name"
           required
           :error="hasAttemptedStep(0) ? displayErrors['applicant.lastName'] : undefined"
         />
-        <FormField
+        <AgdsTextInput
           id="applicant-date-of-birth"
           v-model="store.draft.applicant.dateOfBirth"
           label="Date of birth"
@@ -130,7 +130,7 @@ async function submitRecord() {
 
       <fieldset v-else-if="currentStep === 1">
         <legend>Contact details</legend>
-        <FormField
+        <AgdsTextInput
           id="contact-email"
           v-model="store.draft.contact.email"
           label="Email"
@@ -138,7 +138,7 @@ async function submitRecord() {
           required
           :error="hasAttemptedStep(1) ? displayErrors['contact.email'] : undefined"
         />
-        <FormField
+        <AgdsTextInput
           id="contact-phone"
           v-model="store.draft.contact.phone"
           label="Phone"
@@ -146,7 +146,7 @@ async function submitRecord() {
           required
           :error="hasAttemptedStep(1) ? displayErrors['contact.phone'] : undefined"
         />
-        <FormField
+        <AgdsTextInput
           id="contact-residential-address"
           v-model="store.draft.contact.residentialAddress"
           label="Residential address"
@@ -159,15 +159,15 @@ async function submitRecord() {
         <legend>Related parties / dependants</legend>
         <p>Add dependants, nominees or other related parties where relevant.</p>
         <div v-for="(party, index) in store.draft.relatedParties" :key="index" class="repeatable-card">
-          <FormField :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
-          <FormField :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
-          <FormField :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
+          <AgdsTextInput :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
+          <AgdsTextInput :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
+          <AgdsTextInput :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
           <p v-if="hasAttemptedStep(2) && displayErrors[`relatedParties.${index}`]" class="field-error">
             {{ displayErrors[`relatedParties.${index}`] }}
           </p>
-          <button class="button button--secondary" type="button" @click="removeRelatedParty(index)">Remove related party</button>
+          <AgdsButton variant="secondary" type="button" @click="removeRelatedParty(index)">Remove related party</AgdsButton>
         </div>
-        <button class="button button--secondary" type="button" @click="addRelatedParty">Add related party</button>
+        <AgdsButton variant="secondary" type="button" @click="addRelatedParty">Add related party</AgdsButton>
       </fieldset>
 
       <fieldset v-else-if="currentStep === 3">
@@ -182,37 +182,39 @@ async function submitRecord() {
       <section v-else class="review-section" aria-labelledby="review-heading">
         <h2 id="review-heading">Review and submit</h2>
         <p>Confirm the details before submitting to the backend API.</p>
-        <p v-if="attemptedSubmit && !validation.valid" class="alert" role="alert">Fix validation errors before submitting.</p>
+        <AgdsAlert v-if="attemptedSubmit && !validation.valid" tone="error">
+          <p>Fix validation errors before submitting.</p>
+        </AgdsAlert>
         <RecordReview :draft="store.draft" />
       </section>
 
-      <p v-if="store.error" class="alert" role="alert">{{ store.error }}</p>
+      <AgdsAlert v-if="store.error" tone="error">
+        <p>{{ store.error }}</p>
+      </AgdsAlert>
 
       <div class="wizard-actions">
-        <button
-          class="button button--secondary"
+        <AgdsButton
+          variant="secondary"
           type="button"
           :disabled="currentStep === 0"
           @click="previousStep"
         >
           Back
-        </button>
-        <button
-          v-if="currentStep < steps.length - 1"
-          class="button"
+        </AgdsButton>
+        <AgdsButton
+          v-if="currentStep < SERVICE_RECORD_WIZARD_STEP_LABELS.length - 1"
           type="button"
           @click="nextStep"
         >
           Next
-        </button>
-        <button
+        </AgdsButton>
+        <AgdsButton
           v-else
-          class="button"
           type="submit"
           :disabled="store.submitting"
         >
           {{ store.submitting ? 'Submitting...' : 'Submit record' }}
-        </button>
+        </AgdsButton>
       </div>
     </form>
   </section>

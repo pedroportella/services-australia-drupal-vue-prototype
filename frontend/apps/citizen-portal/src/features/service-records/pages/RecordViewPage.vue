@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
+import { AgdsAlert } from '@se/ui-library';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
@@ -23,7 +24,9 @@ watch(() => props.id, loadRecord);
     <h1>Record {{ id }}</h1>
 
     <p v-if="store.loading">Loading record...</p>
-    <p v-else-if="store.error" class="alert" role="alert">{{ store.error }}</p>
+    <AgdsAlert v-else-if="store.error" tone="error">
+      <p>{{ store.error }}</p>
+    </AgdsAlert>
     <div v-else-if="store.selectedRecord">
       <dl class="summary-list">
         <dt>Reference number</dt>

@@ -75,6 +75,9 @@ importers:
       '@se/ui-library':
         specifier: workspace:*
         version: link:../../packages/ui-library
+      '@se/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
 
   packages/services: {}
 

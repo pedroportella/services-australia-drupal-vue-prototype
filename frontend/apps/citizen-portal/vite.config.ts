@@ -10,6 +10,7 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@se/ui-library/theme': fileURLToPath(new URL('../../packages/ui-library/src/theme/styles.scss', import.meta.url)),
       '@se/ui-library': fileURLToPath(new URL('../../packages/ui-library/src/index.ts', import.meta.url)),
+      '@se/utils': fileURLToPath(new URL('../../packages/utils/src/index.ts', import.meta.url)),
     },
   },
   server: {

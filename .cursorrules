@@ -26,6 +26,7 @@ Frontend rules:
 - Keep Vue implementation idiomatic: reusable components should be Single File Components, with folder-per-component structure when tests, exports, types or helpers are needed.
 - Use `frontend/packages/ui-library/src/components` for reusable Vue-native design-system components once the frontend monorepo structure exists.
 - Each `ui-library` component should own a colocated `.scss` file with a single clear root class and BEM-style descendants/modifiers to avoid specificity traps.
+- Use `ui-library` components for repeated buttons, alerts, text inputs, select controls, file inputs and textarea controls before adding app-local markup or styles.
 - Use `frontend/packages/ui-library/src/theme` for the component-library theme entrypoint.
 - Keep app shell primitives in `frontend/packages/ui-library/src/components/Layout`; routed app pages should consume Layout instead of scattering skip-link, header, main, footer, container and vertical spacing rules locally.
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, border widths, focus widths, radii and form-control sizing.
@@ -41,6 +42,7 @@ Frontend rules:
 - Do not put secrets in `SE_FRONTEND_*` variables because runtime config is served to the browser.
 - Keep DTOs in `frontend/apps/citizen-portal/src/features/service-records/types/serviceRecord.ts` aligned with Drupal API responses.
 - Keep frontend validation user-focused. Do not treat it as security.
+- Keep repeated frontend option lists, labels and validation policy values in shared constants under `frontend/packages/utils` rather than redefining them in route pages or components.
 - Preserve form state on recoverable errors.
 - Prevent duplicate submissions where practical.
 - Use semantic forms: labels, fieldsets, legends, clear errors and keyboard-operable controls.

@@ -41,29 +41,6 @@ textarea:focus-visible {
   letter-spacing: 0.06em;
 }
 
-.button {
-  display: inline-block;
-  margin-top: var(--csr-space-4);
-  padding: var(--csr-space-3) var(--csr-space-4);
-  color: var(--csr-color-surface);
-  background: var(--csr-color-primary);
-  border: var(--csr-border-width-md) solid var(--csr-color-primary);
-  border-radius: var(--csr-radius-sm);
-  text-decoration: none;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.button--secondary {
-  color: var(--csr-color-primary);
-  background: var(--csr-color-surface);
-}
-
 .step-nav {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -110,27 +87,7 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
-.form-field {
-  display: grid;
-  gap: var(--csr-space-1);
-  margin: 0 0 var(--csr-space-4);
-}
-
-.form-field label {
-  font-weight: 700;
-}
-
-.form-field input {
-  width: 100%;
-  max-width: var(--csr-control-max-width);
-  box-sizing: border-box;
-  padding: var(--csr-control-padding);
-  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
-  border-radius: var(--csr-radius-sm);
-}
-
-.field-error,
-.alert {
+.field-error {
   color: var(--csr-color-error);
   font-weight: 700;
 }
@@ -207,22 +164,6 @@ td {
   }
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
-
-.form-field select {
-  width: 100%;
-  max-width: var(--csr-control-max-width);
-  box-sizing: border-box;
-  padding: var(--csr-control-padding);
-  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
-  border-radius: var(--csr-radius-sm);
-  background: var(--csr-color-surface);
-}
-
 .helper-text {
   margin: 0;
   color: var(--csr-color-muted);
@@ -243,16 +184,6 @@ select {
   .filter-panel {
     grid-template-columns: 1fr;
   }
-}
-
-.form-field textarea {
-  width: 100%;
-  max-width: var(--csr-control-max-width);
-  box-sizing: border-box;
-  padding: var(--csr-control-padding);
-  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
-  border-radius: var(--csr-radius-sm);
-  font: inherit;
 }
 
 .empty-state {

@@ -5,7 +5,9 @@
     "paths": {
       "@/*": ["src/*"],
       "@se/ui-library": ["../../packages/ui-library/src/index.ts"],
-      "@se/ui-library/*": ["../../packages/ui-library/src/*"]
+      "@se/ui-library/*": ["../../packages/ui-library/src/*"],
+      "@se/utils": ["../../packages/utils/src/index.ts"],
+      "@se/utils/*": ["../../packages/utils/src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.d.ts", "../../packages/**/*.ts", "../../packages/**/*.vue"]

@@ -1,16 +1,15 @@
+import {
+  SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES,
+  SUPPORTING_DOCUMENT_ACCEPTED_TYPES_LABEL,
+  SUPPORTING_DOCUMENT_MAX_FILES,
+  SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES,
+  SUPPORTING_DOCUMENT_MAX_FILE_SIZE_LABEL,
+} from '@se/utils';
 import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@/features/service-records/types/serviceRecord';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[0-9 +().-]{8,20}$/;
-const acceptedDocumentTypes = new Set([
-  'application/pdf',
-  'image/png',
-  'image/jpeg',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-]);
-const maxDocumentSizeBytes = 10 * 1024 * 1024;
-const maxSupportingDocuments = 5;
+const acceptedDocumentTypes = new Set(SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES);
 
 export const serviceRecordWizardSteps = [
   'applicant',
@@ -63,8 +62,8 @@ function validateRelatedParties(draft: ServiceRecordDraft, errors: Record<string
 }
 
 function validateSupportingDocuments(draft: ServiceRecordDraft, errors: Record<string, string>) {
-  if (draft.supportingDocuments.length > maxSupportingDocuments) {
-    errors.supportingDocuments = `Upload no more than ${maxSupportingDocuments} supporting documents.`;
+  if (draft.supportingDocuments.length > SUPPORTING_DOCUMENT_MAX_FILES) {
+    errors.supportingDocuments = `Upload no more than ${SUPPORTING_DOCUMENT_MAX_FILES} supporting documents.`;
   }
 
   draft.supportingDocuments.forEach((document, index) => {
@@ -84,12 +83,12 @@ function validateSupportingDocuments(draft: ServiceRecordDraft, errors: Record<s
       errors[`supportingDocuments.${index}.category`] = 'Select a document category.';
     }
 
-    if (document.fileSize && document.fileSize > maxDocumentSizeBytes) {
-      errors[`supportingDocuments.${index}.fileName`] = 'Choose a file smaller than 10 MB.';
+    if (document.fileSize && document.fileSize > SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES) {
+      errors[`supportingDocuments.${index}.fileName`] = `Choose a file smaller than ${SUPPORTING_DOCUMENT_MAX_FILE_SIZE_LABEL}.`;
     }
 
     if (document.fileType && !acceptedDocumentTypes.has(document.fileType)) {
-      errors[`supportingDocuments.${index}.fileName`] = 'Choose a PDF, PNG, JPG, DOC or DOCX file.';
+      errors[`supportingDocuments.${index}.fileName`] = `Choose a ${SUPPORTING_DOCUMENT_ACCEPTED_TYPES_LABEL} file.`;
     }
   });
 }
