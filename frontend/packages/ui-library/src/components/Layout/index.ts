@@ -1,2 +1,1 @@
-export {};
-
+export { default } from './Layout.vue';

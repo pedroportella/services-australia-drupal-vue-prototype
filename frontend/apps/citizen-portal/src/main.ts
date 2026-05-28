@@ -2,6 +2,7 @@ import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import App from './app/App.vue';
 import { router } from './router';
+import '@se/ui-library/theme';
 import './styles/main.scss';
 
 const app = createApp(App);

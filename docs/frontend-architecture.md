@@ -69,14 +69,19 @@ The frontend will use Agriculture Design System Next (`agriculturegovau/agds-nex
 
 AgDS is React and Emotion based. In this Vue prototype, AgDS should inform Vue-native adapters rather than being mounted directly as React components inside Vue screens.
 
+The installed frontend dependencies include `@ag.ds-next/react`, `@emotion/react` and `@emotion/cache` so the package and source patterns remain available while the runtime components stay Vue-native.
+
 Reusable design-system components should live in `frontend/packages/ui-library` using Vue Single File Components with a folder per component:
 
 ```txt
 frontend/packages/ui-library/src/components/AgdsButton/
   AgdsButton.vue
+  AgdsButton.scss
   AgdsButton.test.ts
   index.ts
 ```
+
+Each component owns its own `.scss` file. Component styles should start from one root class, such as `.se-button` or `.se-alert`, with BEM-style descendants and modifiers. The package theme entrypoint imports those component styles rather than becoming a large specificity-heavy stylesheet.
 
 Layout should be a first-class reusable component group:
 
@@ -90,6 +95,14 @@ frontend/packages/ui-library/src/components/Layout/
 The app should consume `Layout` for skip link, header region, main landmark, footer region, responsive page width and vertical spacing instead of scattering app-shell styles through routed pages.
 
 Shared design values should live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
+
+Current `ui-library` adapter spike components:
+
+- `Layout`
+- `AgdsAlert`
+- `AgdsButton`
+- `AgdsField`
+- `AgdsTextInput`
 
 ## Application Responsibilities
 

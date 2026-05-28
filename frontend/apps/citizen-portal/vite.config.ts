@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@se/ui-library/theme': fileURLToPath(new URL('../../packages/ui-library/src/theme/styles.scss', import.meta.url)),
+      '@se/ui-library': fileURLToPath(new URL('../../packages/ui-library/src/index.ts', import.meta.url)),
     },
   },
   server: {
@@ -30,7 +32,8 @@ export default defineConfig({
       'src/tests/e2e/**'
     ],
     include: [
-      'src/tests/unit/**/*.test.ts'
+      'src/tests/unit/**/*.test.ts',
+      '../../packages/**/*.test.ts'
     ]
   }
 });

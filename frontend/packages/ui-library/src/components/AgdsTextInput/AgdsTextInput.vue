@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import AgdsField from '../AgdsField/AgdsField.vue';
+
+const props = withDefaults(
+  defineProps<{
+    id: string;
+    label: string;
+    modelValue: string;
+    type?: string;
+    hint?: string;
+    error?: string;
+    required?: boolean;
+  }>(),
+  {
+    type: 'text',
+    hint: undefined,
+    error: undefined,
+    required: false,
+  },
+);
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string];
+}>();
+
+const describedBy = computed(() =>
+  [props.hint ? `${props.id}-hint` : null, props.error ? `${props.id}-error` : null].filter(Boolean).join(' ') || undefined,
+);
+</script>
+
+<template>
+  <AgdsField
+    :id="id"
+    :label="label"
+    :hint="hint"
+    :error="error"
+    :required="required"
+  >
+    <input
+      :id="id"
+      class="se-text-input"
+      :type="type"
+      :value="modelValue"
+      :aria-describedby="describedBy"
+      :aria-invalid="Boolean(error)"
+      :required="required"
+      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+    >
+  </AgdsField>
+</template>

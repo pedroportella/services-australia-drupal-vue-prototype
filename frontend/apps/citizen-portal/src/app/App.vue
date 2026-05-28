@@ -1,16 +1,18 @@
-<template>
-  <div class="app-shell">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="app-header">
-      <RouterLink class="brand" to="/">Citizen Service Record</RouterLink>
-      <nav aria-label="Primary navigation">
-        <RouterLink to="/records">Records</RouterLink>
-        <RouterLink to="/records/new">Create record</RouterLink>
-      </nav>
-    </header>
+<script setup lang="ts">
+import { Layout } from '@se/ui-library';
+</script>
 
-    <main id="main-content" class="app-main">
-      <RouterView />
-    </main>
-  </div>
+<template>
+  <Layout>
+    <template #brand>
+      <RouterLink class="se-layout__brand" to="/">Citizen Service Record</RouterLink>
+    </template>
+
+    <template #nav>
+      <RouterLink to="/records">Records</RouterLink>
+      <RouterLink to="/records/new">Create record</RouterLink>
+    </template>
+
+    <RouterView />
+  </Layout>
 </template>

@@ -25,6 +25,7 @@ Frontend rules:
 - Use Vue 3 Composition API and TypeScript.
 - Keep Vue implementation idiomatic: reusable components should be Single File Components, with folder-per-component structure when tests, exports, types or helpers are needed.
 - Use `frontend/packages/ui-library/src/components` for reusable Vue-native design-system components once the frontend monorepo structure exists.
+- Each `ui-library` component should own a colocated `.scss` file with a single clear root class and BEM-style descendants/modifiers to avoid specificity traps.
 - Use `frontend/packages/ui-library/src/theme` for the component-library theme entrypoint.
 - Keep app shell primitives in `frontend/packages/ui-library/src/components/Layout`; routed app pages should consume Layout instead of scattering skip-link, header, main, footer, container and vertical spacing rules locally.
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, focus widths, radii and form-control sizing once the frontend monorepo structure exists.

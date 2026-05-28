@@ -8,6 +8,7 @@ declare module '*.vue' {
 }
 
 declare module '*.scss';
+declare module '@se/ui-library/theme';
 
 interface ImportMetaEnv {
   readonly VITE_API_BASE_URL?: string;

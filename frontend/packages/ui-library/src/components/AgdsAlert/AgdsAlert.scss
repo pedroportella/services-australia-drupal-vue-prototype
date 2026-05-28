@@ -1,0 +1,27 @@
+.se-alert {
+  padding: var(--csr-space-4, 1rem);
+  margin: var(--csr-space-4, 1rem) 0;
+  border-left: 4px solid var(--csr-color-primary, #005eb8);
+  background: var(--csr-color-surface-muted, #fbfcfe);
+
+  &--error {
+    border-left-color: var(--csr-color-error, #8a1f11);
+  }
+
+  &--success {
+    border-left-color: var(--csr-color-success, #0f7b3a);
+  }
+
+  &__title {
+    margin: 0 0 var(--csr-space-2, 0.5rem);
+    font-weight: 700;
+  }
+
+  &__body > :first-child {
+    margin-top: 0;
+  }
+
+  &__body > :last-child {
+    margin-bottom: 0;
+  }
+}

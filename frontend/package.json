@@ -30,6 +30,9 @@
     "test:e2e:real:keep-records": "pnpm ports:clean && SE_FRONTEND_MOCK_API=false SE_FRONTEND_API_BASE_URL=http://localhost:8080/api SE_FRONTEND_ENVIRONMENT_LABEL='Docker API mode' node scripts/write-runtime-config.mjs && E2E_USE_MOCK=false E2E_CLEANUP_RECORDS=false E2E_API_BASE_PATH=http://localhost:8080/api playwright test --config apps/citizen-portal/playwright.config.ts --project=chromium --workers=1"
   },
   "dependencies": {
+    "@ag.ds-next/react": "^1.33.0",
+    "@emotion/cache": "^11.14.0",
+    "@emotion/react": "^11.14.0",
     "@vitejs/plugin-vue": "^5.2.4",
     "pinia": "^2.3.1",
     "sass": "^1.83.4",
