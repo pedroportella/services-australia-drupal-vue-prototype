@@ -112,6 +112,7 @@ Shared frontend constants live in `frontend/packages/utils`. Repeated workflow o
 
 Current `ui-library` adapter spike components:
 
+- `AgdsActionCard`
 - `Layout`
 - `AgdsAlert`
 - `AgdsButton`

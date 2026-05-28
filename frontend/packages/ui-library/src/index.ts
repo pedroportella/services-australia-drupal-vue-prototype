@@ -1,3 +1,4 @@
+export { default as AgdsActionCard } from './components/AgdsActionCard/AgdsActionCard.vue';
 export { default as AgdsAlert } from './components/AgdsAlert/AgdsAlert.vue';
 export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
 export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsDocumentList.vue';
