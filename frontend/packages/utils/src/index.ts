@@ -1,4 +1,14 @@
 export {
+  DASHBOARD_ACCOUNT,
+  DASHBOARD_ACTION_CARDS,
+  DASHBOARD_NAVIGATION_ITEMS,
+  DASHBOARD_SERVICE_CARDS,
+  DASHBOARD_SUPPORT_LINKS,
+  type DashboardActionCard,
+  type DashboardServiceCard,
+  type DashboardSupportLink,
+} from './dashboardConstants';
+export {
   SERVICE_RECORD_STATUS_FILTER_ALL,
   SERVICE_RECORD_STATUS_LABELS,
   SERVICE_RECORD_STATUS_OPTIONS,

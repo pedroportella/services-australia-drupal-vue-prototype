@@ -110,6 +110,8 @@ Shared design values live in `frontend/packages/ui-tokens`. Feature pages should
 
 Shared frontend constants live in `frontend/packages/utils`. Repeated workflow option lists, labels and document-policy display values should be exported from that package and consumed by pages, components and validation.
 
+Application landing/dashboard display constants also live in `frontend/packages/utils`. Route pages should consume the shared dashboard account, navigation, action-card, service-card and support-link fixtures rather than hardcoding the landing page model locally.
+
 Current `ui-library` adapter spike components:
 
 - `AgdsActionCard`
