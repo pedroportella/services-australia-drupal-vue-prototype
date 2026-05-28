@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AgdsHeader from '../AgdsHeader/AgdsHeader.vue';
+
 withDefaults(
   defineProps<{
     heading: string;
@@ -7,6 +9,8 @@ withDefaults(
     skipLinkLabel?: string;
     sidebarLabel?: string;
     focusMode?: boolean;
+    headerBadgeLabel?: string;
+    headerSize?: 'md' | 'sm';
   }>(),
   {
     subline: undefined,
@@ -14,6 +18,8 @@ withDefaults(
     skipLinkLabel: 'Skip to main content',
     sidebarLabel: 'Application navigation',
     focusMode: false,
+    headerBadgeLabel: undefined,
+    headerSize: 'sm',
   },
 );
 </script>
@@ -22,20 +28,20 @@ withDefaults(
   <div class="se-app-layout" :class="{ 'se-app-layout--focus-mode': focusMode }">
     <a class="se-app-layout__skip-link" :href="`#${mainId}`">{{ skipLinkLabel }}</a>
 
-    <header class="se-app-layout__header">
-      <div class="se-app-layout__header-inner">
-        <div class="se-app-layout__brand">
-          <slot name="brand">
-            <p class="se-app-layout__heading">{{ heading }}</p>
-            <p v-if="subline" class="se-app-layout__subline">{{ subline }}</p>
-          </slot>
-        </div>
+    <AgdsHeader
+      :heading="heading"
+      :subline="subline"
+      :badge-label="headerBadgeLabel"
+      :size="headerSize"
+    >
+      <template v-if="$slots.brand" #brand>
+        <slot name="brand" />
+      </template>
 
-        <div v-if="$slots.account" class="se-app-layout__account">
-          <slot name="account" />
-        </div>
-      </div>
-    </header>
+      <template v-if="$slots.account" #account>
+        <slot name="account" />
+      </template>
+    </AgdsHeader>
 
     <div class="se-app-layout__body">
       <aside
@@ -51,8 +57,8 @@ withDefaults(
       </main>
     </div>
 
-    <footer v-if="$slots.footer" class="se-app-layout__footer">
+    <div v-if="$slots.footer" class="se-app-layout__footer">
       <slot name="footer" />
-    </footer>
+    </div>
   </div>
 </template>

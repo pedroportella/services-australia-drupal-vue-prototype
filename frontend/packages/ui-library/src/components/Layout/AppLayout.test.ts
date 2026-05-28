@@ -25,9 +25,9 @@ describe('AppLayout', () => {
       `,
     }).mount(root);
 
-    expect(root.querySelector('.se-app-layout__heading')?.textContent).toBe('Citizen Service Record');
-    expect(root.querySelector('.se-app-layout__subline')?.textContent).toBe('Service portal');
-    expect(root.querySelector('.se-app-layout__account')?.textContent).toContain('Alex Citizen');
+    expect(root.querySelector('.se-header__heading')?.textContent?.trim()).toBe('Citizen Service Record');
+    expect(root.querySelector('.se-header__subline')?.textContent).toBe('Service portal');
+    expect(root.querySelector('.se-header__account')?.textContent).toContain('Alex Citizen');
     expect(root.querySelector('.se-app-layout__sidebar')?.textContent).toContain('Records');
     expect(root.querySelector('main h1')?.textContent).toBe('My account');
     expect(root.querySelector('.se-app-layout__footer')?.textContent).toContain('Help');
@@ -50,9 +50,9 @@ describe('AppLayout', () => {
       `,
     }).mount(root);
 
-    expect(root.querySelector('.se-app-layout__brand')?.textContent).toContain('Custom brand');
-    expect(root.querySelector('.se-app-layout__heading')).toBeNull();
-    expect(root.querySelector('.se-app-layout__subline')).toBeNull();
+    expect(root.querySelector('.se-header__inner')?.textContent).toContain('Custom brand');
+    expect(root.querySelector('.se-header__heading')).toBeNull();
+    expect(root.querySelector('.se-header__subline')).toBeNull();
   });
 
   it('does not render optional account, sidebar or footer regions when slots are absent', () => {

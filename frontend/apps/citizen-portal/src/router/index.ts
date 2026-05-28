@@ -9,7 +9,7 @@ export const router = createRouter({
   routes: [
     { path: '/', name: 'home', component: HomePage },
     { path: '/records', name: 'records', component: RecordListPage },
-    { path: '/records/new', name: 'record-create', component: RecordCreatePage },
+    { path: '/records/new', name: 'record-create', component: RecordCreatePage, meta: { focusMode: true } },
     { path: '/records/:id', name: 'record-view', component: RecordViewPage, props: true },
   ],
 });

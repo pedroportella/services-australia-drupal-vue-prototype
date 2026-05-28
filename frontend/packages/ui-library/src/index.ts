@@ -5,6 +5,9 @@ export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsD
 export { default as AgdsEmptyState } from './components/AgdsEmptyState/AgdsEmptyState.vue';
 export { default as AgdsField } from './components/AgdsField/AgdsField.vue';
 export { default as AgdsFileInput } from './components/AgdsFileInput/AgdsFileInput.vue';
+export { default as AgdsFooter } from './components/AgdsFooter/AgdsFooter.vue';
+export type { AgdsFooterLink } from './components/AgdsFooter/AgdsFooter.vue';
+export { default as AgdsHeader } from './components/AgdsHeader/AgdsHeader.vue';
 export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
 export { default as AgdsProgressIndicator } from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
 export type {

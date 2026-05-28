@@ -80,3 +80,9 @@ export const DASHBOARD_NAVIGATION_ITEMS = [
   { label: 'Records', href: '/records' },
   { label: 'Create record', href: '/records/new' },
 ];
+
+export const DASHBOARD_FOOTER_LINKS = [
+  { label: 'Accessibility', href: '/records' },
+  { label: 'Disclaimer', href: '/records' },
+  { label: 'Privacy', href: '/records' },
+];

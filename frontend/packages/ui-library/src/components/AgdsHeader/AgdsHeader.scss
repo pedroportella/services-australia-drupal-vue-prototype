@@ -1,0 +1,114 @@
+.se-header {
+  --agds-foreground-text: var(--agds-dark-foreground-text);
+  --agds-foreground-action: var(--agds-dark-foreground-action);
+  --agds-foreground-muted: var(--agds-dark-foreground-muted);
+  --agds-background-body: var(--agds-dark-background-body);
+  --agds-background-body-alt: var(--agds-dark-background-body-alt);
+  --agds-border: var(--agds-dark-border);
+  --agds-accent: var(--agds-dark-accent);
+
+  color: var(--agds-foreground-text);
+  background: var(--agds-background-body-alt);
+  border-bottom: var(--csr-border-width-lg) solid var(--agds-accent);
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--csr-space-5);
+    width: 100%;
+    max-width: var(--agds-container-max-width);
+    margin: 0 auto;
+    padding: var(--agds-header-padding-y) var(--csr-space-6);
+  }
+
+  &--sm &__inner {
+    padding-top: var(--agds-header-padding-y-sm);
+    padding-bottom: var(--agds-header-padding-y-sm);
+  }
+
+  &__brand {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: var(--csr-space-4);
+    color: var(--agds-foreground-text);
+    text-decoration: none;
+  }
+
+  a.se-header__brand:hover {
+    text-decoration: underline;
+    text-decoration-skip-ink: auto;
+  }
+
+  &__logo,
+  &__logo-mark {
+    flex: 0 0 auto;
+  }
+
+  &__logo-mark {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    place-items: center;
+    border: var(--csr-border-width-sm) solid currentcolor;
+    border-radius: var(--csr-radius-pill);
+    font-weight: 700;
+  }
+
+  &__text {
+    display: grid;
+    min-width: 0;
+    gap: var(--csr-space-1);
+  }
+
+  &__heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--csr-space-2);
+    align-items: center;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__subline {
+    color: var(--agds-foreground-muted);
+    font-size: 0.95rem;
+  }
+
+  &__badge {
+    padding: 0 var(--csr-space-2);
+    color: var(--agds-background-body);
+    background: var(--agds-accent);
+    border-radius: var(--csr-radius-sm);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  &__account {
+    flex: 0 0 auto;
+    color: var(--agds-foreground-text);
+    text-align: right;
+  }
+}
+
+@media (max-width: 768px) {
+  .se-header {
+    &__inner {
+      align-items: flex-start;
+      flex-direction: column;
+      padding: var(--csr-space-5) var(--csr-space-4);
+    }
+
+    &__account {
+      text-align: left;
+    }
+  }
+}

@@ -63,6 +63,8 @@ frontend/packages/ui-library/src/
 
 `components` owns Vue-native reusable components. `theme` owns the component-library stylesheet entrypoint that joins AgDS-aligned base styles, token package outputs and Services Australia prototype adjustments.
 
+The token package layers AgDS palette variables first, then Services Australia prototype overrides, then the existing `--csr-*` aliases consumed by components. New components should prefer the AgDS variables where they are directly implementing AgDS patterns and keep `--csr-*` aliases for existing prototype surfaces.
+
 ## AgDS And Vue Component Strategy
 
 The frontend will use Agriculture Design System Next (`agriculturegovau/agds-next`) as the real design-system dependency and reference source for markup, visual rules, accessibility behaviour and interaction patterns.
@@ -104,6 +106,8 @@ The app should consume `Layout` for skip link, header region, main landmark, foo
 
 Authenticated application-style pages can consume `AppLayout` for the AgDS-style app shell: header, account area, optional sidebar navigation, main landmark, footer and focus mode. Use focus mode when a route should hide sidebar navigation to support task completion.
 
+The citizen portal app shell now uses `AppLayout`. Dashboard, list and detail routes show the app sidebar on desktop; the sidebar is hidden on mobile to follow the AgDS app-layout behaviour. The create-record route marks itself as focus mode so the service-record form keeps progress navigation as its only left-column navigation, hides account/sidebar chrome, uses the light body background and uses a streamlined light footer.
+
 Multi-step form pages should consume `FormPageLayout` for the AgDS-style page structure: optional progress aside, optional back slot, H1 and lead text, content slot and action area. The create-record wizard uses this layout with `AgdsProgressIndicator` in the progress slot.
 
 Shared design values live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
@@ -115,6 +119,8 @@ Application landing/dashboard display constants also live in `frontend/packages/
 Current `ui-library` adapter spike components:
 
 - `AgdsActionCard`
+- `AgdsHeader`
+- `AgdsFooter`
 - `Layout`
 - `AgdsAlert`
 - `AgdsButton`
