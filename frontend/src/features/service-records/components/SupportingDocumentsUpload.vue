@@ -121,8 +121,8 @@ function formatFileSize(size?: number) {
 <template>
   <div class="supporting-documents">
     <p>
-      Upload supporting documents for the application. Files are persisted immediately to Drupal as file entities,
-      with media metadata returned to the Vue wizard before final submission.
+      Upload supporting documents for the application. Files are stored before final submission so the review step can
+      include document metadata.
     </p>
 
     <p v-if="showErrors && errors?.supportingDocuments" class="field-error">{{ errors.supportingDocuments }}</p>
@@ -158,7 +158,7 @@ function formatFileSize(size?: number) {
           <span>Uploading {{ document.uploadProgress ?? 0 }}%</span>
         </div>
         <p v-else-if="document.uploadStatus === 'uploaded'" class="upload-status upload-status--success">
-          Uploaded to Drupal<span v-if="document.fileId"> as file {{ document.fileId }}</span><span v-if="document.mediaId"> and media {{ document.mediaId }}</span>.
+          Uploaded<span v-if="document.fileId"> as file {{ document.fileId }}</span><span v-if="document.mediaId"> and media {{ document.mediaId }}</span>.
         </p>
         <p v-else-if="document.uploadStatus === 'error'" class="field-error" role="alert">
           {{ document.uploadError }}

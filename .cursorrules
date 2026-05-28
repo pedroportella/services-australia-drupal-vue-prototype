@@ -13,6 +13,7 @@ Repo shape:
 
 - The git repo root is `services-australia-drupal-vue-prototype/`.
 - `frontend/` owns Vue, Vite, Pinia, Vue Router, Sass, TypeScript, Vitest and Playwright.
+- Planned FE-only work should evolve `frontend/` into a workspace layout with `apps/citizen-portal` and packages named `ui-library`, `ui-tokens`, `ui-assets`, `services` and `utils`.
 - `backend/` owns Drupal, Composer dependencies, custom modules and Drupal runtime files.
 - `backend/web/modules/custom/citizen_service_record/` owns the custom service record module.
 - `docker/` owns local Nginx and PHP image configuration.
@@ -22,11 +23,21 @@ Repo shape:
 Frontend rules:
 
 - Use Vue 3 Composition API and TypeScript.
+- Keep Vue implementation idiomatic: reusable components should be Single File Components, with folder-per-component structure when tests, exports, types or helpers are needed.
+- Use `frontend/packages/ui-library/src/components` for reusable Vue-native design-system components once the frontend monorepo structure exists.
+- Use `frontend/packages/ui-library/src/theme` for the component-library theme entrypoint.
+- Keep app shell primitives in `frontend/packages/ui-library/src/components/Layout`; routed app pages should consume Layout instead of scattering skip-link, header, main, footer, container and vertical spacing rules locally.
+- Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, focus widths, radii and form-control sizing once the frontend monorepo structure exists.
+- Use Agriculture Design System Next (`agriculturegovau/agds-next`) as the frontend design-system dependency and implementation reference where relevant.
+- AgDS is React and Emotion based; do not mount React components directly inside Vue routes unless a deliberate bridge is designed and documented. Prefer Vue-native adapters that follow AgDS markup, styles, tokens, accessibility behaviour and interaction patterns.
 - Keep service-record feature code under `frontend/src/features/service-records`.
 - Keep API communication in `frontend/src/services`.
 - Keep Pinia state in `frontend/src/stores`.
 - Keep reusable route components small and accessible.
 - Components should not hardcode backend URLs. Use the API service boundary and Vite environment config.
+- Browser-facing frontend runtime config should be generated through `pnpm --dir frontend config:local` and `frontend/public/assets/runtime-config.js`.
+- Use `SE_FRONTEND_*` variables for frontend runtime configuration intended for local `.env.local`, Docker and future GitLab CI/CD.
+- Do not put secrets in `SE_FRONTEND_*` variables because runtime config is served to the browser.
 - Keep DTOs in `frontend/src/features/service-records/types/serviceRecord.ts` aligned with Drupal API responses.
 - Keep frontend validation user-focused. Do not treat it as security.
 - Preserve form state on recoverable errors.
@@ -77,6 +88,9 @@ AI and automation:
 
 Quality gates:
 
+- FE-only mock development:
+  - `pnpm --dir frontend config:local`
+  - `pnpm --dir frontend dev:mock`
 - Standard frontend checks:
   - `pnpm --dir frontend lint`
   - `pnpm --dir frontend test`

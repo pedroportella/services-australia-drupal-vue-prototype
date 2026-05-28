@@ -275,6 +275,12 @@ pnpm --dir frontend test:e2e
 # Install dependencies.
 pnpm --dir frontend install
 
+# Generate browser runtime config from .env.local and environment variables.
+pnpm --dir frontend config:local
+
+# Run the Vite dev server against the mock frontend API.
+pnpm --dir frontend dev:mock
+
 # Run the Vite dev server.
 pnpm --dir frontend dev
 
@@ -296,6 +302,41 @@ pnpm --dir frontend test:e2e:headed
 # Run the Playwright UI runner.
 pnpm --dir frontend test:e2e:ui
 ```
+
+Use `dev:mock` for fast frontend-only work. It avoids Docker and the Drupal backend by generating runtime config with `SE_FRONTEND_MOCK_API=true`, while preserving the normal `dev` command for environment-driven development.
+
+## Frontend Runtime Config
+
+The frontend reads browser runtime configuration from:
+
+```txt
+frontend/public/assets/runtime-config.js
+```
+
+Generate it locally from `.env.local` with:
+
+```bash
+pnpm --dir frontend config:local
+```
+
+Start from the tracked example:
+
+```bash
+cp .env.local.example .env.local
+```
+
+Runtime config values can come from the repository root `.env.local`, `frontend/.env.local`, or environment variables. Environment variables win, which keeps the same setup usable in future GitLab CI/CD jobs.
+
+Planned frontend CI/CD variables:
+
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `SE_FRONTEND_API_BASE_URL` | Browser-facing API base URL or `mock` | `http://localhost:8080/api` |
+| `SE_FRONTEND_MOCK_API` | Use the frontend mock API | `true` or `false` |
+| `SE_FRONTEND_ENVIRONMENT_LABEL` | Human-readable runtime label | `Frontend mock mode` |
+| `SE_FRONTEND_PORT` | Local/frontend service port convention | `5173` |
+
+Only browser-safe values belong in `SE_FRONTEND_*` variables because they are written to `runtime-config.js`.
 
 ## Backend Commands
 

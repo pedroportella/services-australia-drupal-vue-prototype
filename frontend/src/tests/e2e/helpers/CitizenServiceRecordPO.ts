@@ -45,7 +45,7 @@ export class CitizenServiceRecordPO {
       await this.page.getByRole('button', { name: 'Add supporting document' }).click();
       const documentCard = this.page.locator('.supporting-document-card').nth(index);
       await this.page.locator(`#document-file-${index}`).setInputFiles(document.file);
-      await expect(documentCard.locator('.upload-status--success').filter({ hasText: 'Uploaded to Drupal' })).toBeVisible();
+      await expect(documentCard.locator('.upload-status--success').filter({ hasText: 'Uploaded' })).toBeVisible();
       await this.page.locator(`#document-category-${index}`).selectOption(document.category);
       await this.page.locator(`#document-notes-${index}`).fill(document.notes);
     }

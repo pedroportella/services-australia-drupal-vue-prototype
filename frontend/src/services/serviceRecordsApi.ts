@@ -1,6 +1,8 @@
 import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from '@/features/service-records/types/serviceRecord';
+import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@/services/mockServiceRecordsApi';
+import { getRuntimeConfig } from '@/services/runtimeConfig';
 
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? '/api';
+const runtimeConfig = getRuntimeConfig();
 
 export class ServiceRecordApiError extends Error {
   constructor(
@@ -42,17 +44,29 @@ function readUploadError(xhr: XMLHttpRequest, fallbackMessage: string) {
 }
 
 export async function getServiceRecords(): Promise<ServiceRecordSummary[]> {
-  const response = await fetch(`${apiBaseUrl}/service-records`);
+  if (runtimeConfig.mockApi) {
+    return getMockServiceRecords();
+  }
+
+  const response = await fetch(`${runtimeConfig.apiBaseUrl}/service-records`);
   return readJsonResponse<ServiceRecordSummary[]>(response, 'Unable to load service records.');
 }
 
 export async function getServiceRecord(id: string): Promise<ServiceRecord> {
-  const response = await fetch(`${apiBaseUrl}/service-records/${id}`);
+  if (runtimeConfig.mockApi) {
+    return getMockServiceRecord(id);
+  }
+
+  const response = await fetch(`${runtimeConfig.apiBaseUrl}/service-records/${id}`);
   return readJsonResponse<ServiceRecord>(response, 'Unable to load service record.');
 }
 
 export async function createServiceRecord(payload: ServiceRecordDraft): Promise<ServiceRecord> {
-  const response = await fetch(`${apiBaseUrl}/service-records`, {
+  if (runtimeConfig.mockApi) {
+    return createMockServiceRecord(payload);
+  }
+
+  const response = await fetch(`${runtimeConfig.apiBaseUrl}/service-records`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -64,6 +78,10 @@ export async function createServiceRecord(payload: ServiceRecordDraft): Promise<
 }
 
 export function uploadSupportingDocument(file: File, onProgress: (progress: number) => void): Promise<SupportingDocument> {
+  if (runtimeConfig.mockApi) {
+    return uploadMockSupportingDocument(file, onProgress);
+  }
+
   const formData = new FormData();
   formData.append('file', file);
 
@@ -87,7 +105,7 @@ export function uploadSupportingDocument(file: File, onProgress: (progress: numb
 
     xhr.addEventListener('error', () => reject(new Error('Unable to upload supporting document.')));
     xhr.addEventListener('abort', () => reject(new Error('Supporting document upload was cancelled.')));
-    xhr.open('POST', `${apiBaseUrl}/service-records/documents`);
+    xhr.open('POST', `${runtimeConfig.apiBaseUrl}/service-records/documents`);
     xhr.send(formData);
   });
 }

@@ -27,6 +27,70 @@ It is responsible for guiding users through data entry, validation, document sel
 - Vitest.
 - Playwright.
 
+## Planned Workspace Shape
+
+The current frontend is a single Vue app under `frontend/src`. The next frontend-focused implementation stages should migrate it toward an app-versus-package workspace shape.
+
+Target shape:
+
+```txt
+frontend/
+  apps/
+    citizen-portal/
+  packages/
+    ui-library/
+      src/
+        components/
+        theme/
+    ui-tokens/
+    ui-assets/
+    services/
+    utils/
+```
+
+`apps/citizen-portal` will own routed workflow composition. Reusable UI, design tokens, assets, API/mock services and utilities should live in packages.
+
+The reusable UI package should be named `ui-library` to keep the workspace package naming clear and stable.
+
+Inside `ui-library`, use a clear component-library shape:
+
+```txt
+frontend/packages/ui-library/src/
+  components/
+  theme/
+  index.ts
+```
+
+`components` owns Vue-native reusable components. `theme` owns the component-library stylesheet entrypoint that joins AgDS-aligned base styles, token package outputs and Services Australia prototype adjustments.
+
+## AgDS And Vue Component Strategy
+
+The frontend will use Agriculture Design System Next (`agriculturegovau/agds-next`) as the real design-system dependency and reference source for markup, visual rules, accessibility behaviour and interaction patterns.
+
+AgDS is React and Emotion based. In this Vue prototype, AgDS should inform Vue-native adapters rather than being mounted directly as React components inside Vue screens.
+
+Reusable design-system components should live in `frontend/packages/ui-library` using Vue Single File Components with a folder per component:
+
+```txt
+frontend/packages/ui-library/src/components/AgdsButton/
+  AgdsButton.vue
+  AgdsButton.test.ts
+  index.ts
+```
+
+Layout should be a first-class reusable component group:
+
+```txt
+frontend/packages/ui-library/src/components/Layout/
+  Layout.vue
+  Layout.test.ts
+  index.ts
+```
+
+The app should consume `Layout` for skip link, header region, main landmark, footer region, responsive page width and vertical spacing instead of scattering app-shell styles through routed pages.
+
+Shared design values should live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
+
 ## Application Responsibilities
 
 The frontend manages the interactive user experience.
@@ -82,6 +146,49 @@ Password: admin
 ```
 
 Frontend routes do not implement citizen authentication. The current local API access exists for prototype review and automated tests; production would need identity, ownership checks and role-based API authorization before handling real citizen data.
+
+## Mock-Only Frontend Mode
+
+Frontend-only work can run without Docker or the Drupal backend.
+
+Command:
+
+```bash
+pnpm --dir frontend dev:mock
+```
+
+This command generates runtime config with `SE_FRONTEND_MOCK_API=true`. In that mode the service record API boundary uses `frontend/src/services/mockServiceRecordsApi.ts` for in-browser record creation, record retrieval and supporting document upload simulation. Mock records are kept in session storage for the current browser session.
+
+The default `dev` command regenerates runtime config from local or process environment values before starting Vite. Set `SE_FRONTEND_MOCK_API=false` and `SE_FRONTEND_API_BASE_URL=http://localhost:8080/api` when using it for Drupal-backed development.
+
+## Runtime Configuration
+
+The frontend loads browser-readable runtime configuration before the Vue application starts:
+
+```html
+<script src="/assets/runtime-config.js"></script>
+```
+
+The generated file sets `window.seRuntimeConfig`, which is read by `frontend/src/services/runtimeConfig.ts`.
+
+Local generation:
+
+```bash
+pnpm --dir frontend config:local
+```
+
+The generation script reads the repository root `.env.local`, `frontend/.env.local`, then process environment variables. Later values override earlier values, so GitLab CI/CD can provide the same `SE_FRONTEND_*` variables without committing environment-specific files.
+
+Frontend runtime variables:
+
+| Variable | Description |
+| --- | --- |
+| `SE_FRONTEND_API_BASE_URL` | Browser-facing API base URL, or `mock` for frontend mock mode |
+| `SE_FRONTEND_MOCK_API` | Boolean flag for frontend mock mode |
+| `SE_FRONTEND_ENVIRONMENT_LABEL` | Human-readable environment label |
+| `SE_FRONTEND_PORT` | Frontend port convention for local and CI scripts |
+
+Do not put secrets or server-only values in frontend runtime variables. The generated runtime config is served to the browser.
 
 ## Error Handling
 

@@ -23,6 +23,8 @@ Coverage is focused on frontend behaviour that can be validated without a browse
 
 Current frontend unit coverage includes service record validation and API error mapping for backend validation responses.
 
+It also covers the frontend mock API used for fast FE-only development.
+
 Command:
 
 ```bash
@@ -45,7 +47,17 @@ Playwright validates complete user journeys in the browser.
 
 By default the Playwright suite uses a mocked API for fast, repeatable browser coverage. Set `E2E_USE_MOCK=false` to exercise the Drupal-backed prototype stack; in that mode successful submissions are cleaned up through the real `DELETE /api/service-records/{id}` endpoint.
 
+For manual frontend-only development, use:
+
+```bash
+pnpm --dir frontend dev:mock
+```
+
+This generates runtime config with `SE_FRONTEND_MOCK_API=true` and starts Vite, so routed pages use the frontend mock service instead of Docker or Drupal.
+
 The real E2E script sets `E2E_API_BASE_PATH=http://localhost:8080/api` so cleanup calls go directly to Drupal rather than the Vite frontend origin. Real upload fixtures must contain bytes that match their declared extension and MIME type because the Drupal backend applies server-side document policy checks.
+
+The E2E scripts generate the browser runtime config before Playwright starts. Mock E2E writes `SE_FRONTEND_MOCK_API=true`; real E2E writes `SE_FRONTEND_MOCK_API=false` and `SE_FRONTEND_API_BASE_URL=http://localhost:8080/api`.
 
 Covered behaviours include:
 
@@ -60,6 +72,12 @@ Covered behaviours include:
 Commands:
 
 ```bash
+# Generate frontend runtime config from local or CI environment values.
+pnpm --dir frontend config:local
+
+# Run the frontend app against the mock API.
+pnpm --dir frontend dev:mock
+
 # Run all E2E tests headless.
 pnpm --dir frontend test:e2e
 
