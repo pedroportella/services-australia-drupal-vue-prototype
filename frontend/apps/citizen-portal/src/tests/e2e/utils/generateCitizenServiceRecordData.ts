@@ -1,4 +1,4 @@
-import type { ServiceRecordDraft, SupportingDocument } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecordDraft, SupportingDocument } from '@se/services';
 import { e2eEnvironment } from '../helpers/e2eEnvironment';
 
 export interface TestUploadDocument {

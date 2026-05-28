@@ -1,4 +1,4 @@
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from './serviceRecordTypes';
 
 const mockRecordsStorageKey = 'citizen-service-record-mock-records';
 
@@ -118,4 +118,3 @@ export async function uploadMockSupportingDocument(file: File, onProgress: (prog
 
   return createMockDocument(file);
 }
-

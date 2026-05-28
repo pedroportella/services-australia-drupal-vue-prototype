@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@/services/mockServiceRecordsApi';
+import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@se/services';
 import { emptyDraft } from '@/stores/serviceRecordStore';
 
 describe('mock service records API', () => {

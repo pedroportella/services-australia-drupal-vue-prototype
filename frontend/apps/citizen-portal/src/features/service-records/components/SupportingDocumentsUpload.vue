@@ -6,8 +6,7 @@ import {
   SUPPORTING_DOCUMENT_CATEGORY_OPTIONS,
   SUPPORTING_DOCUMENT_HINT,
 } from '@se/utils';
-import { uploadSupportingDocument } from '@/services/serviceRecordsApi';
-import type { SupportingDocument } from '@/features/service-records/types/serviceRecord';
+import { uploadSupportingDocument, type SupportingDocument } from '@se/services';
 
 const props = defineProps<{
   documents: SupportingDocument[];

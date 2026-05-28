@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@se/services": "workspace:*",
     "@se/ui-library": "workspace:*",
     "@se/utils": "workspace:*"
   }

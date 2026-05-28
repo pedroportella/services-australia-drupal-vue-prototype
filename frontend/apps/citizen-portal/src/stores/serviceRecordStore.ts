@@ -1,6 +1,13 @@
 import { defineStore } from 'pinia';
-import { ServiceRecordApiError, createServiceRecord, getServiceRecord, getServiceRecords } from '@/services/serviceRecordsApi';
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@/features/service-records/types/serviceRecord';
+import {
+  ServiceRecordApiError,
+  createServiceRecord,
+  getServiceRecord,
+  getServiceRecords,
+  type ServiceRecord,
+  type ServiceRecordDraft,
+  type ServiceRecordSummary,
+} from '@se/services';
 
 const draftStorageKey = 'citizen-service-record-draft';
 

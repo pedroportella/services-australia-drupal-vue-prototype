@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ServiceRecordApiError, createServiceRecord } from '@/services/serviceRecordsApi';
+import { ServiceRecordApiError, createServiceRecord } from '@se/services';
 import { emptyDraft } from '@/stores/serviceRecordStore';
 
 describe('service records API', () => {

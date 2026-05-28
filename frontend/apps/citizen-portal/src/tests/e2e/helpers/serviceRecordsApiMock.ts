@@ -1,5 +1,5 @@
 import type { Page, Route } from '@playwright/test';
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@se/services';
 import { buildUploadedDocument } from '../utils/generateCitizenServiceRecordData';
 
 interface MockApiState {

@@ -5,7 +5,7 @@ import {
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES,
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_LABEL,
 } from '@se/utils';
-import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@se/services';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[0-9 +().-]{8,20}$/;

@@ -1,8 +1,6 @@
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from '@/features/service-records/types/serviceRecord';
-import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@/services/mockServiceRecordsApi';
-import { getRuntimeConfig } from '@/services/runtimeConfig';
-
-const runtimeConfig = getRuntimeConfig();
+import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from './serviceRecordTypes';
+import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from './mockServiceRecordsApi';
+import { getRuntimeConfig } from './runtimeConfig';
 
 export class ServiceRecordApiError extends Error {
   constructor(
@@ -44,6 +42,8 @@ function readUploadError(xhr: XMLHttpRequest, fallbackMessage: string) {
 }
 
 export async function getServiceRecords(): Promise<ServiceRecordSummary[]> {
+  const runtimeConfig = getRuntimeConfig();
+
   if (runtimeConfig.mockApi) {
     return getMockServiceRecords();
   }
@@ -53,6 +53,8 @@ export async function getServiceRecords(): Promise<ServiceRecordSummary[]> {
 }
 
 export async function getServiceRecord(id: string): Promise<ServiceRecord> {
+  const runtimeConfig = getRuntimeConfig();
+
   if (runtimeConfig.mockApi) {
     return getMockServiceRecord(id);
   }
@@ -62,6 +64,8 @@ export async function getServiceRecord(id: string): Promise<ServiceRecord> {
 }
 
 export async function createServiceRecord(payload: ServiceRecordDraft): Promise<ServiceRecord> {
+  const runtimeConfig = getRuntimeConfig();
+
   if (runtimeConfig.mockApi) {
     return createMockServiceRecord(payload);
   }
@@ -78,6 +82,8 @@ export async function createServiceRecord(payload: ServiceRecordDraft): Promise<
 }
 
 export function uploadSupportingDocument(file: File, onProgress: (progress: number) => void): Promise<SupportingDocument> {
+  const runtimeConfig = getRuntimeConfig();
+
   if (runtimeConfig.mockApi) {
     return uploadMockSupportingDocument(file, onProgress);
   }

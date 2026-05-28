@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { AgdsDocumentList, AgdsEmptyState, AgdsPanel, AgdsReviewGrid, AgdsSummaryList } from '@se/ui-library';
 import { formatFileSize } from '@se/utils';
-import type { ServiceRecordDraft } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecordDraft } from '@se/services';
 
 const props = defineProps<{
   draft: ServiceRecordDraft;

@@ -3,7 +3,7 @@ import { onMounted, watch } from 'vue';
 import { AgdsAlert, AgdsSummaryList } from '@se/ui-library';
 import { formatServiceRecordStatus } from '@se/utils';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
-import type { ServiceRecord } from '@/features/service-records/types/serviceRecord';
+import type { ServiceRecord } from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const props = defineProps<{

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { getRuntimeConfig } from '@/services/runtimeConfig';
+import { getRuntimeConfig } from '@se/services';
 
 describe('runtime config', () => {
   afterEach(() => {

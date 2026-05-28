@@ -48,7 +48,7 @@ frontend/
     utils/
 ```
 
-`apps/citizen-portal` will own routed workflow composition. Reusable UI, design tokens, assets, API/mock services and utilities should live in packages.
+`apps/citizen-portal` owns routed workflow composition. Reusable UI, design tokens, assets, API/mock services and utilities live in packages.
 
 The reusable UI package should be named `ui-library` to keep the workspace package naming clear and stable.
 
@@ -156,6 +156,15 @@ The routing layer keeps the frontend focused on user flow while the backend rema
 
 The frontend communicates with the Drupal backend through REST APIs.
 
+The API boundary lives in `frontend/packages/services` and is consumed through `@se/services`. That package owns:
+
+- service record API DTOs;
+- runtime config reading;
+- real service record API calls;
+- mock service record API calls for frontend-only development;
+- upload progress handling;
+- API error mapping.
+
 Primary integration target:
 
 ```txt
@@ -187,7 +196,7 @@ Command:
 pnpm --dir frontend dev:mock
 ```
 
-This command generates runtime config with `SE_FRONTEND_MOCK_API=true`. In that mode the service record API boundary uses `frontend/apps/citizen-portal/src/services/mockServiceRecordsApi.ts` for in-browser record creation, record retrieval and supporting document upload simulation. Mock records are kept in session storage for the current browser session.
+This command generates runtime config with `SE_FRONTEND_MOCK_API=true`. In that mode the service record API boundary uses `frontend/packages/services/src/mockServiceRecordsApi.ts` for in-browser record creation, record retrieval and supporting document upload simulation. Mock records are kept in session storage for the current browser session.
 
 The default `dev` command regenerates runtime config from local or process environment values before starting Vite. Set `SE_FRONTEND_MOCK_API=false` and `SE_FRONTEND_API_BASE_URL=http://localhost:8080/api` when using it for Drupal-backed development.
 
@@ -199,7 +208,7 @@ The frontend loads browser-readable runtime configuration before the Vue applica
 <script src="/assets/runtime-config.js"></script>
 ```
 
-The generated file sets `window.seRuntimeConfig`, which is read by `frontend/apps/citizen-portal/src/services/runtimeConfig.ts`.
+The generated file sets `window.seRuntimeConfig`, which is read by `frontend/packages/services/src/runtimeConfig.ts`.
 
 Local generation:
 

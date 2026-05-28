@@ -72,6 +72,9 @@ importers:
 
   apps/citizen-portal:
     dependencies:
+      '@se/services':
+        specifier: workspace:*
+        version: link:../../packages/services
       '@se/ui-library':
         specifier: workspace:*
         version: link:../../packages/ui-library
