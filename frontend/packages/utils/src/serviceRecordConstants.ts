@@ -31,6 +31,9 @@ export const SERVICE_RECORD_WIZARD_STEP_LABELS = [
   'Review and submit',
 ];
 
+export const SERVICE_RECORD_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const SERVICE_RECORD_PHONE_PATTERN = /^[0-9 +().-]{8,20}$/;
+
 export const SUPPORTING_DOCUMENT_CATEGORY_OPTIONS = [
   { value: '', label: 'Select a category' },
   { value: 'identity', label: 'Identity document' },

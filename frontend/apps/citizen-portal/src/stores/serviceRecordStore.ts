@@ -2,29 +2,16 @@ import { defineStore } from 'pinia';
 import {
   ServiceRecordApiError,
   createServiceRecord,
+  emptyServiceRecordDraft,
   getServiceRecord,
   getServiceRecords,
+  normaliseServiceRecordDraft,
   type ServiceRecord,
   type ServiceRecordDraft,
   type ServiceRecordSummary,
 } from '@se/services';
 
 const draftStorageKey = 'citizen-service-record-draft';
-
-export const emptyDraft = (): ServiceRecordDraft => ({
-  applicant: {
-    firstName: '',
-    lastName: '',
-    dateOfBirth: '',
-  },
-  contact: {
-    email: '',
-    phone: '',
-    residentialAddress: '',
-  },
-  relatedParties: [],
-  supportingDocuments: [],
-});
 
 interface ServiceRecordState {
   records: ServiceRecordSummary[];
@@ -40,28 +27,11 @@ function isBrowser() {
   return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
 }
 
-function normaliseDraft(value: Partial<ServiceRecordDraft>): ServiceRecordDraft {
-  return {
-    applicant: {
-      firstName: value.applicant?.firstName ?? '',
-      lastName: value.applicant?.lastName ?? '',
-      dateOfBirth: value.applicant?.dateOfBirth ?? '',
-    },
-    contact: {
-      email: value.contact?.email ?? '',
-      phone: value.contact?.phone ?? '',
-      residentialAddress: value.contact?.residentialAddress ?? '',
-    },
-    relatedParties: Array.isArray(value.relatedParties) ? value.relatedParties : [],
-    supportingDocuments: Array.isArray(value.supportingDocuments) ? value.supportingDocuments : [],
-  };
-}
-
 export const useServiceRecordStore = defineStore('service-records', {
   state: (): ServiceRecordState => ({
     records: [],
     selectedRecord: null,
-    draft: emptyDraft(),
+    draft: emptyServiceRecordDraft(),
     loading: false,
     submitting: false,
     error: null,
@@ -80,7 +50,7 @@ export const useServiceRecordStore = defineStore('service-records', {
       }
 
       try {
-        this.draft = normaliseDraft(JSON.parse(savedDraft) as Partial<ServiceRecordDraft>);
+        this.draft = normaliseServiceRecordDraft(JSON.parse(savedDraft) as Partial<ServiceRecordDraft>);
       } catch {
         window.sessionStorage.removeItem(draftStorageKey);
       }
@@ -93,7 +63,7 @@ export const useServiceRecordStore = defineStore('service-records', {
       window.sessionStorage.setItem(draftStorageKey, JSON.stringify(this.draft));
     },
     resetDraft() {
-      this.draft = emptyDraft();
+      this.draft = emptyServiceRecordDraft();
       this.error = null;
       this.fieldErrors = {};
 

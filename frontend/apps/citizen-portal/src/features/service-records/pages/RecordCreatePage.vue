@@ -3,13 +3,13 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { AgdsAlert, AgdsButton, AgdsPanel, AgdsProgressNav, AgdsTextInput } from '@se/ui-library';
 import { SERVICE_RECORD_WIZARD_STEP_LABELS } from '@se/utils';
-import RecordReview from '@/features/service-records/components/RecordReview.vue';
-import SupportingDocumentsUpload from '@/features/service-records/components/SupportingDocumentsUpload.vue';
 import {
   serviceRecordWizardSteps,
   validateServiceRecordDraft,
   validateServiceRecordStep,
-} from '@/features/service-records/validation/serviceRecordValidation';
+} from '@se/services';
+import RecordReview from '@/features/service-records/components/RecordReview.vue';
+import SupportingDocumentsUpload from '@/features/service-records/components/SupportingDocumentsUpload.vue';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const router = useRouter();

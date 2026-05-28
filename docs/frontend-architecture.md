@@ -121,6 +121,8 @@ Routed pages should consume these components for repeated controls, messaging, t
 
 Workflow display primitives such as review grids, document lists and status badges also live in `ui-library`. Service-record-specific formatting helpers, status labels and status tone mappings live in `@se/utils` so pages and tests do not need to duplicate display logic.
 
+Service-record DTOs, draft factories, draft normalisation and frontend validation live in `@se/services`. The app store should consume those helpers rather than owning its own copies.
+
 ## Application Responsibilities
 
 The frontend manages the interactive user experience.
@@ -159,6 +161,8 @@ The frontend communicates with the Drupal backend through REST APIs.
 The API boundary lives in `frontend/packages/services` and is consumed through `@se/services`. That package owns:
 
 - service record API DTOs;
+- service record draft factory and normalisation helpers;
+- service record frontend validation and wizard step keys;
 - runtime config reading;
 - real service record API calls;
 - mock service record API calls for frontend-only development;

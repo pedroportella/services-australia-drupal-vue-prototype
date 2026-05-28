@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ServiceRecordApiError, createServiceRecord } from '@se/services';
-import { emptyDraft } from '@/stores/serviceRecordStore';
+import { ServiceRecordApiError, createServiceRecord, emptyServiceRecordDraft } from '@se/services';
 
 describe('service records API', () => {
   afterEach(() => {
@@ -28,7 +27,7 @@ describe('service records API', () => {
       ),
     );
 
-    await expect(createServiceRecord(emptyDraft())).rejects.toMatchObject({
+    await expect(createServiceRecord(emptyServiceRecordDraft())).rejects.toMatchObject({
       name: 'ServiceRecordApiError',
       message: 'Validation failed.',
       status: 422,
@@ -44,7 +43,7 @@ describe('service records API', () => {
       vi.fn().mockResolvedValue(new Response('Service unavailable', { status: 503 })),
     );
 
-    await expect(createServiceRecord(emptyDraft())).rejects.toMatchObject({
+    await expect(createServiceRecord(emptyServiceRecordDraft())).rejects.toMatchObject({
       name: 'ServiceRecordApiError',
       message: 'Unable to create service record.',
       status: 503,

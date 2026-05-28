@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  emptyServiceRecordDraft,
   validateServiceRecordDraft,
   validateServiceRecordStep,
-} from '@/features/service-records/validation/serviceRecordValidation';
-import { emptyDraft } from '@/stores/serviceRecordStore';
+} from '@se/services';
 
 describe('service record validation', () => {
   it('requires mandatory applicant and contact fields', () => {
-    const result = validateServiceRecordDraft(emptyDraft());
+    const result = validateServiceRecordDraft(emptyServiceRecordDraft());
 
     expect(result.valid).toBe(false);
     expect(result.errors['applicant.firstName']).toBe('Enter the applicant first name.');
@@ -15,7 +15,7 @@ describe('service record validation', () => {
   });
 
   it('validates the active wizard step only', () => {
-    const result = validateServiceRecordStep(emptyDraft(), 'applicant');
+    const result = validateServiceRecordStep(emptyServiceRecordDraft(), 'applicant');
 
     expect(result.valid).toBe(false);
     expect(result.errors['applicant.firstName']).toBe('Enter the applicant first name.');
@@ -23,7 +23,7 @@ describe('service record validation', () => {
   });
 
   it('validates supporting document file metadata and category', () => {
-    const draft = emptyDraft();
+    const draft = emptyServiceRecordDraft();
     draft.supportingDocuments.push({ fileName: '', category: '' });
 
     const result = validateServiceRecordStep(draft, 'supportingDocuments');
@@ -34,7 +34,7 @@ describe('service record validation', () => {
   });
 
   it('validates email and phone formats', () => {
-    const draft = emptyDraft();
+    const draft = emptyServiceRecordDraft();
     draft.applicant.firstName = 'Maria';
     draft.applicant.lastName = 'da Silva';
     draft.applicant.dateOfBirth = '1999-12-31';
@@ -49,7 +49,7 @@ describe('service record validation', () => {
   });
 
   it('accepts a complete draft', () => {
-    const draft = emptyDraft();
+    const draft = emptyServiceRecordDraft();
     draft.applicant.firstName = 'Alex';
     draft.applicant.lastName = 'Citizen';
     draft.applicant.dateOfBirth = '1980-01-01';

@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@se/services';
-import { emptyDraft } from '@/stores/serviceRecordStore';
+import { createMockServiceRecord, emptyServiceRecordDraft, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@se/services';
 
 describe('mock service records API', () => {
   it('creates and returns service records without a backend', async () => {
-    const draft = emptyDraft();
+    const draft = emptyServiceRecordDraft();
     draft.applicant.firstName = 'Alex';
     draft.applicant.lastName = 'Citizen';
     draft.applicant.dateOfBirth = '1990-01-01';

@@ -1,14 +1,14 @@
 import {
   SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES,
   SUPPORTING_DOCUMENT_ACCEPTED_TYPES_LABEL,
+  SERVICE_RECORD_EMAIL_PATTERN,
+  SERVICE_RECORD_PHONE_PATTERN,
   SUPPORTING_DOCUMENT_MAX_FILES,
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES,
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_LABEL,
 } from '@se/utils';
-import type { ServiceRecordDraft, ServiceRecordValidationResult } from '@se/services';
+import type { ServiceRecordDraft, ServiceRecordValidationResult } from './serviceRecordTypes';
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^[0-9 +().-]{8,20}$/;
 const acceptedDocumentTypes = new Set(SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES);
 
 export const serviceRecordWizardSteps = [
@@ -38,13 +38,13 @@ function validateApplicant(draft: ServiceRecordDraft, errors: Record<string, str
 function validateContact(draft: ServiceRecordDraft, errors: Record<string, string>) {
   if (!draft.contact.email.trim()) {
     errors['contact.email'] = 'Enter the applicant email address.';
-  } else if (!emailPattern.test(draft.contact.email)) {
+  } else if (!SERVICE_RECORD_EMAIL_PATTERN.test(draft.contact.email)) {
     errors['contact.email'] = 'Enter a valid email address.';
   }
 
   if (!draft.contact.phone.trim()) {
     errors['contact.phone'] = 'Enter the applicant phone number.';
-  } else if (!phonePattern.test(draft.contact.phone)) {
+  } else if (!SERVICE_RECORD_PHONE_PATTERN.test(draft.contact.phone)) {
     errors['contact.phone'] = 'Enter a valid phone number.';
   }
 

@@ -12,6 +12,13 @@ export {
   uploadMockSupportingDocument,
 } from './mockServiceRecordsApi';
 export { getRuntimeConfig, type RuntimeConfig } from './runtimeConfig';
+export { emptyServiceRecordDraft, normaliseServiceRecordDraft } from './serviceRecordDraft';
+export {
+  serviceRecordWizardSteps,
+  validateServiceRecordDraft,
+  validateServiceRecordStep,
+  type ServiceRecordWizardStep,
+} from './serviceRecordValidation';
 export type {
   ApplicantDetails,
   ContactDetails,

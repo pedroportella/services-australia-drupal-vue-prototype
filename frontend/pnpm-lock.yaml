@@ -82,7 +82,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/utils
 
-  packages/services: {}
+  packages/services:
+    dependencies:
+      '@se/utils':
+        specifier: workspace:*
+        version: link:../utils
 
   packages/ui-assets: {}
 

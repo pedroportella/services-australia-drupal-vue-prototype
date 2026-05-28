@@ -37,6 +37,7 @@ Frontend rules:
 - Keep service-record feature code under `frontend/apps/citizen-portal/src/features/service-records` until it is deliberately extracted into packages.
 - Keep frontend API clients, mock API clients, runtime config access and API DTOs in `frontend/packages/services`; app routes and stores should consume them through `@se/services`.
 - Keep Pinia state in `frontend/apps/citizen-portal/src/stores`.
+- Keep service-record draft factories, draft normalisation and frontend validation in `@se/services`; the app store should consume these helpers rather than duplicating domain defaults.
 - Keep reusable route components small and accessible.
 - Components should not hardcode backend URLs. Use the API service boundary and Vite environment config.
 - Browser-facing frontend runtime config should be generated through `pnpm --dir frontend config:local` and `frontend/apps/citizen-portal/public/assets/runtime-config.js`.
@@ -45,6 +46,7 @@ Frontend rules:
 - Keep DTOs in `frontend/packages/services/src/serviceRecordTypes.ts` aligned with Drupal API responses.
 - Keep frontend validation user-focused. Do not treat it as security.
 - Keep repeated frontend option lists, labels and validation policy values in shared constants under `frontend/packages/utils` rather than redefining them in route pages or components.
+- Keep reusable frontend validation patterns such as email and phone regexes in `@se/utils`; validation services should import named patterns instead of declaring local regex constants.
 - Preserve form state on recoverable errors.
 - Prevent duplicate submissions where practical.
 - Use semantic forms: labels, fieldsets, legends, clear errors and keyboard-operable controls.
