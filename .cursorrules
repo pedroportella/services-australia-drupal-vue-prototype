@@ -51,6 +51,7 @@ Frontend rules:
 - Prevent duplicate submissions where practical.
 - Use semantic forms: labels, fieldsets, legends, clear errors and keyboard-operable controls.
 - Every routed page should preserve one `h1`, landmarks where appropriate, visible focus, readable contrast and no text overflow.
+- Frontend visual polish should preserve usable mobile widths for validation states, filters, tables and summary/detail views; add Playwright no-overflow coverage when changing those surfaces.
 - Avoid marketing-page composition. The UI should feel like a clear public-service workflow.
 - Do not scatter colors, shadows, radii or focus styles through route pages when a shared style or CSS variable is more appropriate.
 

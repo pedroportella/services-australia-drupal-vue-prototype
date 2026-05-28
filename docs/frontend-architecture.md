@@ -243,6 +243,8 @@ The create-record workflow also guards duplicate submissions in the submit handl
 
 The app shell includes a skip link for keyboard users, shared visible focus styles, semantic form labels and field-level validation messages. Form controls use responsive width constraints so narrow viewports do not force horizontal page overflow.
 
+Mobile visual QA covers the create-record validation flow, record-list filters, tabular record links and summary/detail views. Changes to those surfaces should preserve no horizontal overflow and keep controls comfortably tappable at narrow viewport widths.
+
 ## UI Token Foundation
 
 The frontend uses `--csr-*` CSS custom properties from `frontend/packages/ui-tokens/src/styles/tokens.scss` for shared colours, spacing, border widths, radii, focus styles, typography and form-control sizing.
@@ -258,4 +260,4 @@ The frontend is covered by:
 - Vitest for unit-level validation.
 - Playwright for full browser workflow coverage.
 
-The Playwright suite validates the delivered user journeys and supports review of generated application data through the Drupal administration page.
+The Playwright suite validates the delivered user journeys, keyboard and validation feedback, mobile no-overflow checks and review of generated application data through the Drupal administration page.

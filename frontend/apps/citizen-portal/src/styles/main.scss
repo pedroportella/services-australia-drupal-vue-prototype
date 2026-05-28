@@ -65,6 +65,14 @@ textarea:focus-visible {
 }
 
 @media (max-width: 768px) {
+  .page-section {
+    padding: var(--csr-space-4);
+  }
+
+  .wizard-form fieldset {
+    padding: var(--csr-space-4);
+  }
+
   .wizard-actions {
     align-items: flex-start;
     flex-direction: column;
@@ -90,6 +98,7 @@ textarea:focus-visible {
 @media (max-width: 768px) {
   .filter-panel {
     grid-template-columns: 1fr;
+    padding: var(--csr-space-3);
   }
 }
 

@@ -4,3 +4,9 @@
   border-radius: var(--csr-radius-md);
   background: var(--csr-color-surface-muted);
 }
+
+@media (max-width: 768px) {
+  .se-empty-state {
+    padding: var(--csr-space-3);
+  }
+}

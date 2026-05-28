@@ -12,3 +12,10 @@
     overflow-wrap: anywhere;
   }
 }
+
+@media (max-width: 768px) {
+  .se-summary-list {
+    grid-template-columns: 1fr;
+    gap: var(--csr-space-1);
+  }
+}

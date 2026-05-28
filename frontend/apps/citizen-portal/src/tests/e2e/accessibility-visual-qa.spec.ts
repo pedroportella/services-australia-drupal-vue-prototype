@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { attachE2EDiagnostics, gotoAppPage } from './helpers/e2ePage';
 import { mockServiceRecordsApi } from './helpers/serviceRecordsApiMock';
+import { CitizenServiceRecordPO } from './helpers/CitizenServiceRecordPO';
+import { generateCitizenServiceRecordData } from './utils/generateCitizenServiceRecordData';
 
 async function expectNoHorizontalOverflow(page: import('@playwright/test').Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -38,5 +40,25 @@ test('does not overflow on mobile create-record and validation views', async ({ 
 
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Enter the applicant first name.')).toBeVisible();
+  await expect(page.getByLabel('First name')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
+  await expectNoHorizontalOverflow(page);
+});
+
+test('keeps mobile record filters, tables and summaries within the viewport', async ({ page }) => {
+  attachE2EDiagnostics(page);
+  const scenario = generateCitizenServiceRecordData({ scenarioName: 'visual-qa-mobile-record-list' });
+  const record = new CitizenServiceRecordPO(page);
+  await record.completeAndSubmitScenario(scenario);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoAppPage(page, '/records');
+  await expect(page.getByLabel('Search records')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
+  const recordLink = page.locator('.se-table a').first();
+  await expect(recordLink).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await recordLink.click();
+  await expect(page.getByRole('heading', { name: /Record/i })).toBeVisible();
+  await expect(page.locator('dd.se-summary-list__description').filter({ hasText: /^Submitted$/ })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });

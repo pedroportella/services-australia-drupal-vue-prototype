@@ -59,10 +59,19 @@
     &__header-inner {
       align-items: flex-start;
       flex-direction: column;
+      padding: var(--csr-space-4);
     }
 
     &__nav {
       flex-wrap: wrap;
+    }
+
+    &__main {
+      padding: var(--csr-space-4);
+    }
+
+    &__footer {
+      padding: var(--csr-space-4);
     }
   }
 }
