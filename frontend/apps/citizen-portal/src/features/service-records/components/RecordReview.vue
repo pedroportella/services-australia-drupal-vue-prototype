@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { AgdsEmptyState, AgdsPanel, AgdsSummaryList } from '@se/ui-library';
+import { AgdsDocumentList, AgdsEmptyState, AgdsPanel, AgdsReviewGrid, AgdsSummaryList } from '@se/ui-library';
+import { formatFileSize } from '@se/utils';
 import type { ServiceRecordDraft } from '@/features/service-records/types/serviceRecord';
 
 const props = defineProps<{
@@ -17,22 +18,10 @@ const contactSummary = computed(() => [
   { term: 'Phone', description: props.draft.contact.phone },
   { term: 'Residential address', description: props.draft.contact.residentialAddress },
 ]);
-
-function formatFileSize(size?: number) {
-  if (!size) {
-    return 'Size not available';
-  }
-
-  if (size < 1024 * 1024) {
-    return `${Math.ceil(size / 1024)} KB`;
-  }
-
-  return `${(size / 1024 / 1024).toFixed(1)} MB`;
-}
 </script>
 
 <template>
-  <div class="record-review-grid">
+  <AgdsReviewGrid>
     <AgdsPanel title="Applicant">
       <AgdsSummaryList :items="applicantSummary" />
     </AgdsPanel>
@@ -53,7 +42,7 @@ function formatFileSize(size?: number) {
     </AgdsPanel>
 
     <AgdsPanel title="Supporting documents">
-      <ul v-if="draft.supportingDocuments.length" class="document-review-list">
+      <AgdsDocumentList v-if="draft.supportingDocuments.length">
         <li v-for="(document, index) in draft.supportingDocuments" :key="index">
           <strong>{{ document.category }}</strong> -
           <a
@@ -69,10 +58,10 @@ function formatFileSize(size?: number) {
           <span v-if="document.mediaId"> - media {{ document.mediaId }}</span>
           <span v-if="document.notes"> - {{ document.notes }}</span>
         </li>
-      </ul>
+      </AgdsDocumentList>
       <AgdsEmptyState v-else>
         <p>No documents added for this prototype submission.</p>
       </AgdsEmptyState>
     </AgdsPanel>
-  </div>
+  </AgdsReviewGrid>
 </template>

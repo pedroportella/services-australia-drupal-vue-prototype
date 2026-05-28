@@ -108,13 +108,18 @@ Current `ui-library` adapter spike components:
 - `AgdsField`
 - `AgdsPanel`
 - `AgdsProgressNav`
+- `AgdsReviewGrid`
 - `AgdsSelect`
+- `AgdsStatusBadge`
 - `AgdsTextInput`
+- `AgdsDocumentList`
 - `AgdsSummaryList`
 - `AgdsTable`
 - `AgdsTextarea`
 
 Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
+
+Workflow display primitives such as review grids, document lists and status badges also live in `ui-library`. Service-record-specific formatting helpers, status labels and status tone mappings live in `@se/utils` so pages and tests do not need to duplicate display logic.
 
 ## Application Responsibilities
 

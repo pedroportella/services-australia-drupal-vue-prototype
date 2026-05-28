@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AgdsButton, AgdsEmptyState, AgdsFileInput, AgdsPanel, AgdsSelect, AgdsTextarea } from '@se/ui-library';
 import {
+  formatFileSize,
   SUPPORTING_DOCUMENT_ACCEPT_ATTRIBUTE,
   SUPPORTING_DOCUMENT_CATEGORY_OPTIONS,
   SUPPORTING_DOCUMENT_HINT,
@@ -92,17 +93,6 @@ async function handleDocumentFileChange(event: Event, index: number) {
   }
 }
 
-function formatFileSize(size?: number) {
-  if (!size) {
-    return 'Size not available';
-  }
-
-  if (size < 1024 * 1024) {
-    return `${Math.ceil(size / 1024)} KB`;
-  }
-
-  return `${(size / 1024 / 1024).toFixed(1)} MB`;
-}
 </script>
 
 <template>

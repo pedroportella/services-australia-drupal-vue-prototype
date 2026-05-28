@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { AgdsAlert, AgdsEmptyState, AgdsSelect, AgdsTable, AgdsTextInput } from '@se/ui-library';
-import { SERVICE_RECORD_STATUS_FILTER_ALL, SERVICE_RECORD_STATUS_OPTIONS } from '@se/utils';
+import { AgdsAlert, AgdsEmptyState, AgdsSelect, AgdsStatusBadge, AgdsTable, AgdsTextInput } from '@se/ui-library';
+import {
+  formatServiceRecordStatus,
+  getServiceRecordStatusTone,
+  SERVICE_RECORD_STATUS_FILTER_ALL,
+  SERVICE_RECORD_STATUS_OPTIONS,
+} from '@se/utils';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 const store = useServiceRecordStore();
@@ -66,7 +71,11 @@ onMounted(() => {
         <tr v-for="record in filteredRecords" :key="record.id">
           <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
           <td>{{ record.applicantName }}</td>
-          <td>{{ record.status }}</td>
+          <td>
+            <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
+              {{ formatServiceRecordStatus(record.status) }}
+            </AgdsStatusBadge>
+          </td>
           <td>{{ record.submittedAt ?? 'Not available' }}</td>
         </tr>
       </tbody>

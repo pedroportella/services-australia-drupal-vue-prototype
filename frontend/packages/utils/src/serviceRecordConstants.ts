@@ -1,10 +1,26 @@
 export const SERVICE_RECORD_STATUS_FILTER_ALL = 'ALL';
 
+export const SERVICE_RECORD_STATUS_LABELS = {
+  DRAFT: 'Draft',
+  SUBMITTED: 'Submitted',
+  UNDER_REVIEW: 'Under review',
+  COMPLETED: 'Completed',
+};
+
+export const SERVICE_RECORD_STATUS_TONES = {
+  DRAFT: 'neutral',
+  SUBMITTED: 'info',
+  UNDER_REVIEW: 'warning',
+  COMPLETED: 'success',
+} as const;
+
+export type ServiceRecordStatusTone = (typeof SERVICE_RECORD_STATUS_TONES)[keyof typeof SERVICE_RECORD_STATUS_TONES];
+
 export const SERVICE_RECORD_STATUS_OPTIONS = [
   { value: SERVICE_RECORD_STATUS_FILTER_ALL, label: 'All statuses' },
-  { value: 'SUBMITTED', label: 'Submitted' },
-  { value: 'UNDER_REVIEW', label: 'Under review' },
-  { value: 'COMPLETED', label: 'Completed' },
+  { value: 'SUBMITTED', label: SERVICE_RECORD_STATUS_LABELS.SUBMITTED },
+  { value: 'UNDER_REVIEW', label: SERVICE_RECORD_STATUS_LABELS.UNDER_REVIEW },
+  { value: 'COMPLETED', label: SERVICE_RECORD_STATUS_LABELS.COMPLETED },
 ];
 
 export const SERVICE_RECORD_WIZARD_STEP_LABELS = [
@@ -38,3 +54,23 @@ export const SUPPORTING_DOCUMENT_ACCEPTED_MIME_TYPES = [
   'application/msword',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
+
+export function formatFileSize(size?: number) {
+  if (!size) {
+    return 'Size not available';
+  }
+
+  if (size < 1024 * 1024) {
+    return `${Math.ceil(size / 1024)} KB`;
+  }
+
+  return `${(size / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export function formatServiceRecordStatus(status: string) {
+  return SERVICE_RECORD_STATUS_LABELS[status as keyof typeof SERVICE_RECORD_STATUS_LABELS] ?? status;
+}
+
+export function getServiceRecordStatusTone(status: string): ServiceRecordStatusTone {
+  return SERVICE_RECORD_STATUS_TONES[status as keyof typeof SERVICE_RECORD_STATUS_TONES] ?? 'neutral';
+}

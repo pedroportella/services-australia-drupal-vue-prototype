@@ -23,7 +23,7 @@ export class ReviewAssertionsPO {
   }
 
   async expectRecordStatus(status: string) {
-    await expect(this.page.locator('dl.se-summary-list').locator('dd').filter({ hasText: new RegExp(`^${status}$`) })).toBeVisible();
+    await expect(this.page.locator('dl.se-summary-list dd, .se-status-badge').filter({ hasText: new RegExp(`^${this.formatStatus(status)}$`) })).toBeVisible();
   }
 
   private async expectApplicantDetails(scenario: CitizenServiceRecordScenario) {
@@ -59,10 +59,18 @@ export class ReviewAssertionsPO {
   }
 
   private documentReviewItem(fileName: string): Locator {
-    return this.page.locator('.document-review-list li').filter({ has: this.page.getByRole('link', { name: fileName }) });
+    return this.page.locator('.se-document-list li').filter({ has: this.page.getByRole('link', { name: fileName }) });
   }
 
   private fullName(scenario: CitizenServiceRecordScenario) {
     return `${scenario.draft.applicant.firstName} ${scenario.draft.applicant.lastName}`;
+  }
+
+  private formatStatus(status: string) {
+    return status
+      .toLowerCase()
+      .split('_')
+      .map((part, index) => (index === 0 ? part.charAt(0).toUpperCase() + part.slice(1) : part))
+      .join(' ');
   }
 }

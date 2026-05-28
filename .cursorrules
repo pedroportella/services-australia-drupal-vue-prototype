@@ -28,6 +28,7 @@ Frontend rules:
 - Each `ui-library` component should own a colocated `.scss` file with a single clear root class and BEM-style descendants/modifiers to avoid specificity traps.
 - Use `ui-library` components for repeated buttons, alerts, text inputs, select controls, file inputs and textarea controls before adding app-local markup or styles.
 - Use `ui-library` components for repeated tables, summary lists, panels, progress indicators and empty states before adding app-local reusable styling.
+- Use `ui-library` and `@se/utils` for repeated workflow display primitives such as review grids, document lists, status labels, status tones and file-size formatting.
 - Use `frontend/packages/ui-library/src/theme` for the component-library theme entrypoint.
 - Keep app shell primitives in `frontend/packages/ui-library/src/components/Layout`; routed app pages should consume Layout instead of scattering skip-link, header, main, footer, container and vertical spacing rules locally.
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, border widths, focus widths, radii and form-control sizing.
