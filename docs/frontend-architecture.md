@@ -91,6 +91,8 @@ Layout should be a first-class reusable component group:
 
 ```txt
 frontend/packages/ui-library/src/components/Layout/
+  AppLayout.vue
+  AppLayout.test.ts
   Layout.vue
   FormPageLayout.vue
   Layout.test.ts
@@ -99,6 +101,8 @@ frontend/packages/ui-library/src/components/Layout/
 ```
 
 The app should consume `Layout` for skip link, header region, main landmark, footer region, responsive page width and vertical spacing instead of scattering app-shell styles through routed pages.
+
+Authenticated application-style pages can consume `AppLayout` for the AgDS-style app shell: header, account area, optional sidebar navigation, main landmark, footer and focus mode. Use focus mode when a route should hide sidebar navigation to support task completion.
 
 Multi-step form pages should consume `FormPageLayout` for the AgDS-style page structure: optional progress aside, optional back slot, H1 and lead text, content slot and action area. The create-record wizard uses this layout with `AgdsProgressIndicator` in the progress slot.
 
@@ -125,6 +129,7 @@ Current `ui-library` adapter spike components:
 - `AgdsSummaryList`
 - `AgdsTable`
 - `AgdsTextarea`
+- `AppLayout`
 - `FormPageLayout`
 
 Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.

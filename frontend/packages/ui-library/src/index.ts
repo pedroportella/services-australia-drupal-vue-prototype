@@ -18,5 +18,6 @@ export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSum
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export { default as AgdsTextInput } from './components/AgdsTextInput/AgdsTextInput.vue';
 export { default as AgdsTextarea } from './components/AgdsTextarea/AgdsTextarea.vue';
+export { default as AppLayout } from './components/Layout/AppLayout.vue';
 export { default as FormPageLayout } from './components/Layout/FormPageLayout.vue';
 export { default as Layout } from './components/Layout/Layout.vue';
