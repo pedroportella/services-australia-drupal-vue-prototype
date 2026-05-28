@@ -50,6 +50,8 @@ Username: admin
 Password: admin
 ```
 
+The admin pages require the custom Drupal permission `administer citizen service records`. The local public API access is a prototype and testability boundary, not a production authorization model. See `docs/auth-permissions-boundary.md`.
+
 ## Data Layer
 
 MariaDB stores the service record data managed by Drupal. The custom module owns the `citizen_service_record_application` table for submitted prototype applications.

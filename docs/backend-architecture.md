@@ -58,6 +58,16 @@ The backend exposes service record endpoints consumed by the frontend and automa
 | Delete service record | `DELETE /api/service-records/{id}` |
 | Application administration | `/admin/citizen-service-records` |
 
+## Auth And Permissions Boundary
+
+The local API routes are intentionally open to the Vue frontend for prototype review and automated test cleanup. This includes `DELETE /api/service-records/{id}`, which is a local E2E cleanup convenience rather than a production access model.
+
+The Drupal administration register and detail pages require the module-specific `administer citizen service records` permission. The local `admin` / `admin` account is prototype-only.
+
+Production would need authenticated API access, ownership checks, least-privilege service-officer roles, private file access and auditable workflow permissions before any real citizen data could be handled.
+
+See `docs/auth-permissions-boundary.md` for the full boundary.
+
 ## Validation Contract
 
 Drupal is authoritative for service record payload validation. The Vue frontend validates for user experience, but `POST /api/service-records` still validates the submitted payload before persistence.
@@ -96,7 +106,7 @@ The administration page is available after Drupal installation and module enable
 http://localhost:8080/admin/citizen-service-records
 ```
 
-Local administrator credentials:
+Local prototype administrator credentials:
 
 ```txt
 Username: admin

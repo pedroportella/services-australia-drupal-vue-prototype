@@ -81,6 +81,8 @@ Username: admin
 Password: admin
 ```
 
+Frontend routes do not implement citizen authentication. The current local API access exists for prototype review and automated tests; production would need identity, ownership checks and role-based API authorization before handling real citizen data.
+
 ## Error Handling
 
 The frontend preserves backend validation errors as field-keyed errors instead of flattening them into one message. The service record store keeps page-level errors separate from field-level errors so failed submissions can display clear feedback while preserving the draft.

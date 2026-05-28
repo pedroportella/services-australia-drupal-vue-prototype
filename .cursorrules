@@ -49,6 +49,8 @@ Backend rules:
 - Escape admin-rendered output.
 - Treat local `admin` / `admin` credentials as prototype-only.
 - Do not imply myGov, PRODA, SSO, enterprise IAM, row-level security or production authorization exists unless implemented.
+- Use module-specific Drupal permissions for admin surfaces instead of broad admin permissions where practical.
+- Document any public API route that exists for prototype review, local demo use or E2E cleanup so it is not mistaken for production authorization.
 - Do not imply uploaded files are virus-scanned, privately stored or retention-governed unless implemented.
 
 Document upload rules:

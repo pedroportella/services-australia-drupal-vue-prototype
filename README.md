@@ -370,6 +370,7 @@ docker compose logs -f php nginx
 - The frontend communicates with Drupal through REST endpoints.
 - The Drupal backend owns service record persistence and document storage. Submitted records are stored in the module-managed MariaDB table `citizen_service_record_application`.
 - The local administrator account is intended for prototype review and demonstration only.
+- Drupal admin review routes require the custom `administer citizen service records` permission. The local API remains open for prototype review and E2E cleanup; this is not a production authorization model.
 - Playwright tests validate the primary user journeys and can be followed by admin review at `http://localhost:8080/admin/citizen-service-records`.
 - Local Docker volumes may be reset with `docker compose down -v` when a clean database state is required.
 - Future production work should prioritise backend-authoritative validation, identity and permission boundaries, document upload hardening, privacy-safe audit logging, observability, Drupal configuration management and deployment runbooks.

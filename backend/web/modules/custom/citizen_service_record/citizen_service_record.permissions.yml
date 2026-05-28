@@ -1,0 +1,4 @@
+administer citizen service records:
+  title: 'Administer citizen service records'
+  description: 'Review submitted prototype citizen service applications and uploaded file metadata.'
+  restrict access: true
