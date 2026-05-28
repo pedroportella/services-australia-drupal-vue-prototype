@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { AgdsAlert, AgdsButton, AgdsPanel, AgdsProgressNav, AgdsTextInput } from '@se/ui-library';
+import {
+  AgdsAlert,
+  AgdsButton,
+  AgdsPanel,
+  AgdsProgressIndicator,
+  AgdsTextInput,
+  FormPageLayout,
+} from '@se/ui-library';
+import type { AgdsProgressIndicatorItem, AgdsProgressIndicatorStatus } from '@se/ui-library';
 import { SERVICE_RECORD_WIZARD_STEP_LABELS } from '@se/utils';
 import {
   serviceRecordWizardSteps,
@@ -24,6 +32,13 @@ const displayErrors = computed(() => ({
   ...validation.value.errors,
   ...store.fieldErrors,
 }));
+const currentStepLabel = computed(() => SERVICE_RECORD_WIZARD_STEP_LABELS[currentStep.value]);
+const progressItems = computed<AgdsProgressIndicatorItem[]>(() =>
+  SERVICE_RECORD_WIZARD_STEP_LABELS.map((label, index) => ({
+    label,
+    status: getProgressStatus(index),
+  })),
+);
 
 onMounted(() => {
   store.restoreDraft();
@@ -63,6 +78,36 @@ function previousStep() {
   }
 }
 
+function goToStep(item: AgdsProgressIndicatorItem) {
+  const targetStep = SERVICE_RECORD_WIZARD_STEP_LABELS.indexOf(item.label);
+
+  if (targetStep >= 0) {
+    currentStep.value = targetStep;
+  }
+}
+
+function getProgressStatus(step: number): AgdsProgressIndicatorStatus {
+  const stepValidation = validateServiceRecordStep(store.draft, serviceRecordWizardSteps[step]);
+
+  if (hasAttemptedStep(step) && !stepValidation.valid) {
+    return 'error';
+  }
+
+  if (step < currentStep.value && stepValidation.valid) {
+    return 'done';
+  }
+
+  if (step === currentStep.value) {
+    return 'started';
+  }
+
+  if (serviceRecordWizardSteps[step] === 'review' && !validation.value.valid) {
+    return 'blocked';
+  }
+
+  return 'todo';
+}
+
 function addRelatedParty() {
   store.draft.relatedParties.push({ relationship: '', firstName: '', lastName: '' });
 }
@@ -93,18 +138,21 @@ async function submitRecord() {
 </script>
 
 <template>
-  <section class="page-section">
-    <p class="eyebrow">Phase 3 frontend hardening</p>
-    <h1>Create service record</h1>
-    <p>Complete the wizard, review the payload, then submit the record to the Drupal API.</p>
+  <form class="wizard-form" @submit.prevent="submitRecord">
+    <FormPageLayout
+      title="Create service record"
+      :context-label="currentStepLabel"
+      lead="Complete the wizard, review the payload, then submit the record to the Drupal API."
+    >
+      <template #progress>
+        <AgdsProgressIndicator
+          :items="progressItems"
+          :active-path="currentStepLabel"
+          label="Create service record progress"
+          @item-click="goToStep"
+        />
+      </template>
 
-    <AgdsProgressNav
-      :steps="SERVICE_RECORD_WIZARD_STEP_LABELS"
-      :current-step="currentStep"
-      label="Create service record progress"
-    />
-
-    <form class="wizard-form" @submit.prevent="submitRecord">
       <fieldset v-if="currentStep === 0">
         <legend>Applicant details</legend>
         <AgdsTextInput
@@ -195,7 +243,7 @@ async function submitRecord() {
         <p>{{ store.error }}</p>
       </AgdsAlert>
 
-      <div class="wizard-actions">
+      <template #actions>
         <AgdsButton
           variant="secondary"
           type="button"
@@ -218,7 +266,7 @@ async function submitRecord() {
         >
           {{ store.submitting ? 'Submitting...' : 'Submit record' }}
         </AgdsButton>
-      </div>
-    </form>
-  </section>
+      </template>
+    </FormPageLayout>
+  </form>
 </template>

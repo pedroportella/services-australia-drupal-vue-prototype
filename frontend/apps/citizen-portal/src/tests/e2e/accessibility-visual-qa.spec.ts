@@ -35,7 +35,7 @@ test('does not overflow on mobile create-record and validation views', async ({ 
   await mockServiceRecordsApi(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppPage(page, '/records/new');
-  await expect(page.getByRole('heading', { name: 'Create service record' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create service record', exact: true })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
   await page.getByRole('button', { name: 'Next' }).click();

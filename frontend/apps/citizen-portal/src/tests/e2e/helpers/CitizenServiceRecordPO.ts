@@ -12,7 +12,9 @@ export class CitizenServiceRecordPO {
 
   async gotoCreateRecord() {
     await gotoAppPage(this.page, '/records/new');
-    await expect(this.page.getByRole('heading', { name: 'Create service record' })).toBeVisible({ timeout: 15_000 });
+    await expect(this.page.getByRole('heading', { name: 'Create service record', exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
   }
 
   async completeApplicantDetails(scenario: CitizenServiceRecordScenario) {

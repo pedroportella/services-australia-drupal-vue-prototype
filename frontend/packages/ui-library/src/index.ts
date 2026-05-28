@@ -5,6 +5,11 @@ export { default as AgdsEmptyState } from './components/AgdsEmptyState/AgdsEmpty
 export { default as AgdsField } from './components/AgdsField/AgdsField.vue';
 export { default as AgdsFileInput } from './components/AgdsFileInput/AgdsFileInput.vue';
 export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
+export { default as AgdsProgressIndicator } from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
+export type {
+  AgdsProgressIndicatorItem,
+  AgdsProgressIndicatorStatus,
+} from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
 export { default as AgdsProgressNav } from './components/AgdsProgressNav/AgdsProgressNav.vue';
 export { default as AgdsReviewGrid } from './components/AgdsReviewGrid/AgdsReviewGrid.vue';
 export { default as AgdsSelect } from './components/AgdsSelect/AgdsSelect.vue';
@@ -13,4 +18,5 @@ export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSum
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export { default as AgdsTextInput } from './components/AgdsTextInput/AgdsTextInput.vue';
 export { default as AgdsTextarea } from './components/AgdsTextarea/AgdsTextarea.vue';
+export { default as FormPageLayout } from './components/Layout/FormPageLayout.vue';
 export { default as Layout } from './components/Layout/Layout.vue';

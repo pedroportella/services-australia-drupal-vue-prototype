@@ -92,11 +92,15 @@ Layout should be a first-class reusable component group:
 ```txt
 frontend/packages/ui-library/src/components/Layout/
   Layout.vue
+  FormPageLayout.vue
   Layout.test.ts
+  FormPageLayout.test.ts
   index.ts
 ```
 
 The app should consume `Layout` for skip link, header region, main landmark, footer region, responsive page width and vertical spacing instead of scattering app-shell styles through routed pages.
+
+Multi-step form pages should consume `FormPageLayout` for the AgDS-style page structure: optional progress aside, optional back slot, H1 and lead text, content slot and action area. The create-record wizard uses this layout with `AgdsProgressIndicator` in the progress slot.
 
 Shared design values live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
 
@@ -111,6 +115,7 @@ Current `ui-library` adapter spike components:
 - `AgdsFileInput`
 - `AgdsField`
 - `AgdsPanel`
+- `AgdsProgressIndicator`
 - `AgdsProgressNav`
 - `AgdsReviewGrid`
 - `AgdsSelect`
@@ -120,8 +125,11 @@ Current `ui-library` adapter spike components:
 - `AgdsSummaryList`
 - `AgdsTable`
 - `AgdsTextarea`
+- `FormPageLayout`
 
 Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
+
+Use `AgdsProgressIndicator` for AgDS-style multi-step form navigation. The older `AgdsProgressNav` is a simple horizontal progress display and should not be the default for production-shaped multi-page form layouts. The proposed next layout is documented in `docs/frontend-page-layout-proposal.md`.
 
 Workflow display primitives such as review grids, document lists and status badges also live in `ui-library`. Service-record-specific formatting helpers, status labels and status tone mappings live in `@se/utils` so pages and tests do not need to duplicate display logic.
 
