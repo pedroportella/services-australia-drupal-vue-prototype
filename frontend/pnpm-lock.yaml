@@ -61,6 +61,18 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  apps/citizen-portal: {}
+
+  packages/services: {}
+
+  packages/ui-assets: {}
+
+  packages/ui-library: {}
+
+  packages/ui-tokens: {}
+
+  packages/utils: {}
+
 packages:
 
   '@asamuzakjp/css-color@3.2.0':

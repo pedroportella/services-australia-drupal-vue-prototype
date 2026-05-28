@@ -13,7 +13,7 @@ Repo shape:
 
 - The git repo root is `services-australia-drupal-vue-prototype/`.
 - `frontend/` owns Vue, Vite, Pinia, Vue Router, Sass, TypeScript, Vitest and Playwright.
-- Planned FE-only work should evolve `frontend/` into a workspace layout with `apps/citizen-portal` and packages named `ui-library`, `ui-tokens`, `ui-assets`, `services` and `utils`.
+- `frontend/` is a pnpm workspace with `apps/citizen-portal` and packages named `ui-library`, `ui-tokens`, `ui-assets`, `services` and `utils`.
 - `backend/` owns Drupal, Composer dependencies, custom modules and Drupal runtime files.
 - `backend/web/modules/custom/citizen_service_record/` owns the custom service record module.
 - `docker/` owns local Nginx and PHP image configuration.
@@ -30,15 +30,15 @@ Frontend rules:
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, focus widths, radii and form-control sizing once the frontend monorepo structure exists.
 - Use Agriculture Design System Next (`agriculturegovau/agds-next`) as the frontend design-system dependency and implementation reference where relevant.
 - AgDS is React and Emotion based; do not mount React components directly inside Vue routes unless a deliberate bridge is designed and documented. Prefer Vue-native adapters that follow AgDS markup, styles, tokens, accessibility behaviour and interaction patterns.
-- Keep service-record feature code under `frontend/src/features/service-records`.
-- Keep API communication in `frontend/src/services`.
-- Keep Pinia state in `frontend/src/stores`.
+- Keep service-record feature code under `frontend/apps/citizen-portal/src/features/service-records` until it is deliberately extracted into packages.
+- Keep app-local API communication in `frontend/apps/citizen-portal/src/services` until the services package extraction stage.
+- Keep Pinia state in `frontend/apps/citizen-portal/src/stores`.
 - Keep reusable route components small and accessible.
 - Components should not hardcode backend URLs. Use the API service boundary and Vite environment config.
-- Browser-facing frontend runtime config should be generated through `pnpm --dir frontend config:local` and `frontend/public/assets/runtime-config.js`.
+- Browser-facing frontend runtime config should be generated through `pnpm --dir frontend config:local` and `frontend/apps/citizen-portal/public/assets/runtime-config.js`.
 - Use `SE_FRONTEND_*` variables for frontend runtime configuration intended for local `.env.local`, Docker and future GitLab CI/CD.
 - Do not put secrets in `SE_FRONTEND_*` variables because runtime config is served to the browser.
-- Keep DTOs in `frontend/src/features/service-records/types/serviceRecord.ts` aligned with Drupal API responses.
+- Keep DTOs in `frontend/apps/citizen-portal/src/features/service-records/types/serviceRecord.ts` aligned with Drupal API responses.
 - Keep frontend validation user-focused. Do not treat it as security.
 - Preserve form state on recoverable errors.
 - Prevent duplicate submissions where practical.
@@ -89,6 +89,7 @@ AI and automation:
 Quality gates:
 
 - FE-only mock development:
+  - `pnpm --dir frontend dev:stop`
   - `pnpm --dir frontend config:local`
   - `pnpm --dir frontend dev:mock`
 - Standard frontend checks:

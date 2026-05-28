@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const frontendRoot = resolve(scriptDir, '..');
 const repoRoot = resolve(frontendRoot, '..');
-const runtimeConfigPath = resolve(frontendRoot, 'public/assets/runtime-config.js');
+const runtimeConfigPath = resolve(frontendRoot, 'apps/citizen-portal/public/assets/runtime-config.js');
 
 const env = {
   ...(await readEnvFile(resolve(repoRoot, '.env.local'))),
@@ -94,4 +94,3 @@ function escapeJsString(value) {
 function relativePath(path) {
   return path.replace(`${repoRoot}/`, '');
 }
-

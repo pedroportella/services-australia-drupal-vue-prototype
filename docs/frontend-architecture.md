@@ -29,7 +29,7 @@ It is responsible for guiding users through data entry, validation, document sel
 
 ## Planned Workspace Shape
 
-The current frontend is a single Vue app under `frontend/src`. The next frontend-focused implementation stages should migrate it toward an app-versus-package workspace shape.
+The frontend is organised as a pnpm workspace. The runnable Vue app lives under `frontend/apps/citizen-portal`, while reusable frontend boundaries live under `frontend/packages`.
 
 Target shape:
 
@@ -157,7 +157,7 @@ Command:
 pnpm --dir frontend dev:mock
 ```
 
-This command generates runtime config with `SE_FRONTEND_MOCK_API=true`. In that mode the service record API boundary uses `frontend/src/services/mockServiceRecordsApi.ts` for in-browser record creation, record retrieval and supporting document upload simulation. Mock records are kept in session storage for the current browser session.
+This command generates runtime config with `SE_FRONTEND_MOCK_API=true`. In that mode the service record API boundary uses `frontend/apps/citizen-portal/src/services/mockServiceRecordsApi.ts` for in-browser record creation, record retrieval and supporting document upload simulation. Mock records are kept in session storage for the current browser session.
 
 The default `dev` command regenerates runtime config from local or process environment values before starting Vite. Set `SE_FRONTEND_MOCK_API=false` and `SE_FRONTEND_API_BASE_URL=http://localhost:8080/api` when using it for Drupal-backed development.
 
@@ -169,7 +169,7 @@ The frontend loads browser-readable runtime configuration before the Vue applica
 <script src="/assets/runtime-config.js"></script>
 ```
 
-The generated file sets `window.seRuntimeConfig`, which is read by `frontend/src/services/runtimeConfig.ts`.
+The generated file sets `window.seRuntimeConfig`, which is read by `frontend/apps/citizen-portal/src/services/runtimeConfig.ts`.
 
 Local generation:
 
@@ -202,7 +202,7 @@ The app shell includes a skip link for keyboard users, shared visible focus styl
 
 ## UI Token Foundation
 
-The frontend uses `--csr-*` CSS custom properties in `frontend/src/styles/main.scss` for shared colors, spacing, radii, focus styles and form-control sizing. New visual work should reuse those tokens or add a token before using a new repeated value.
+The frontend currently uses `--csr-*` CSS custom properties in `frontend/apps/citizen-portal/src/styles/main.scss` for shared colors, spacing, radii, focus styles and form-control sizing. New visual work should reuse those tokens or add a token before using a new repeated value. The next token stage should move shared values into `frontend/packages/ui-tokens`.
 
 ## Testing Alignment
 

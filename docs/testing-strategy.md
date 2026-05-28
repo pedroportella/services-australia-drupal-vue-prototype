@@ -72,6 +72,9 @@ Covered behaviours include:
 Commands:
 
 ```bash
+# Stop local frontend dev servers on known prototype ports.
+pnpm --dir frontend dev:stop
+
 # Generate frontend runtime config from local or CI environment values.
 pnpm --dir frontend config:local
 
@@ -97,7 +100,7 @@ pnpm --dir frontend test:e2e:debug -- service-record-full-related-party-yes.spec
 ## Test Structure
 
 ```txt
-frontend/src/tests/e2e/
+frontend/apps/citizen-portal/src/tests/e2e/
   helpers/    Page objects, test harness utilities and API mocks
   utils/      Dynamic scenario data generators
   *.spec.ts   Scenario specifications

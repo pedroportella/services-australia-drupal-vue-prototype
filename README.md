@@ -81,7 +81,7 @@ Intentionally simulated or production-next:
 ## Repository Structure
 
 ```txt
-frontend/   Vue application, frontend tests, Playwright configuration
+frontend/   Vue workspace with apps, packages, frontend tests and Playwright configuration
 backend/    Drupal application, custom module, Composer dependencies
 docker/     Local infrastructure configuration for Nginx and PHP
 docs/       Architecture, backend, frontend, testing, and CI/CD handover notes
@@ -278,6 +278,9 @@ pnpm --dir frontend install
 # Generate browser runtime config from .env.local and environment variables.
 pnpm --dir frontend config:local
 
+# Stop local frontend dev servers on known prototype ports.
+pnpm --dir frontend dev:stop
+
 # Run the Vite dev server against the mock frontend API.
 pnpm --dir frontend dev:mock
 
@@ -310,7 +313,7 @@ Use `dev:mock` for fast frontend-only work. It avoids Docker and the Drupal back
 The frontend reads browser runtime configuration from:
 
 ```txt
-frontend/public/assets/runtime-config.js
+frontend/apps/citizen-portal/public/assets/runtime-config.js
 ```
 
 Generate it locally from `.env.local` with:
@@ -372,7 +375,7 @@ docker compose exec mariadb mariadb -ucitizen_service -pcitizen_service citizen_
 The end-to-end test structure is organised for maintainability and scenario coverage.
 
 ```txt
-frontend/src/tests/e2e/
+frontend/apps/citizen-portal/src/tests/e2e/
   helpers/    Page objects, test harness utilities and API mocks
   utils/      Dynamic scenario data generators
   *.spec.ts   Scenario specifications
