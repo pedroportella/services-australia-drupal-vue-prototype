@@ -119,6 +119,16 @@ Username: admin
 Password: admin
 ```
 
+## Reviewer Handover
+
+For the shortest reviewer path, use:
+
+```txt
+docs/reviewer-handover.md
+```
+
+That document summarises the run commands, verification commands, real capabilities, simulated boundaries and production-next priorities.
+
 ## Full Local Verification
 
 Run these commands from the repository root for a clean local verification.

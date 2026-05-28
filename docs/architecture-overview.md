@@ -97,3 +97,5 @@ Automated testing validates the primary application behaviour.
 - Backend ownership of stored service record data.
 - Automated tests aligned to delivered user journeys.
 - Documentation focused on handover, operation, and delivered capability.
+
+For a concise reviewer walkthrough, see `docs/reviewer-handover.md`.

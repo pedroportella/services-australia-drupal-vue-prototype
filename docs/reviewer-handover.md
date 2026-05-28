@@ -1,0 +1,111 @@
+# Reviewer Handover
+
+## What This Is
+
+This is a local full-stack Citizen Service Record prototype for a government-style digital service.
+
+It demonstrates a decoupled Vue frontend, Drupal backend, MariaDB persistence, supporting document upload, Drupal administration visibility and automated verification.
+
+It is not an official Services Australia system.
+
+## Fast Review Path
+
+1. Start the Docker stack and install Drupal.
+2. Open the Vue frontend at `http://localhost:5173`.
+3. Create a service record, optionally with related parties and supporting documents.
+4. Submit the record.
+5. Log in to Drupal at `http://localhost:8080/user/login`.
+6. Review submitted applications at `http://localhost:8080/admin/citizen-service-records`.
+
+Local prototype administrator:
+
+```txt
+Username: admin
+Password: admin
+```
+
+## Minimal Run Commands
+
+From the repository root:
+
+```bash
+docker compose build
+docker compose run --rm php composer install
+docker compose up -d mariadb php nginx frontend
+docker compose exec php vendor/bin/drush site:install minimal \
+  --site-name="Citizen Service Record" \
+  --account-name=admin \
+  --account-pass=admin \
+  -y
+docker compose exec php vendor/bin/drush pm:enable citizen_service_record -y
+docker compose exec php vendor/bin/drush updatedb -y
+docker compose exec php vendor/bin/drush cache:rebuild
+```
+
+Quick smoke:
+
+```bash
+curl -i http://localhost:8080/api/service-records
+curl -i http://localhost:5173
+```
+
+## Verification Commands
+
+Fast local checks:
+
+```bash
+composer --working-dir=backend test:unit
+pnpm --dir frontend lint
+pnpm --dir frontend test
+pnpm --dir frontend build
+pnpm --dir frontend test:e2e
+```
+
+Real Docker-backed browser check:
+
+```bash
+pnpm --dir frontend test:e2e:real
+```
+
+The real browser check talks to the Drupal API at `http://localhost:8080/api` and cleans up created service records after the run.
+
+## What Is Real
+
+- Vue multi-step service record workflow.
+- Drupal custom module and routes.
+- Backend-authoritative validation.
+- Supporting document upload policy and Drupal file writes.
+- MariaDB persistence in `citizen_service_record_application`.
+- Drupal admin register and detail pages.
+- Focused backend PHPUnit coverage.
+- Frontend unit tests and Playwright browser coverage.
+- Local Docker runtime.
+
+## What Is Simulated Or Prototype-Only
+
+- The service is not an official government system.
+- No real citizen data should be used.
+- Local `admin` / `admin` credentials are for review only.
+- Public API access exists for local prototype review and E2E cleanup.
+- No myGov, PRODA, SSO or enterprise IAM integration exists.
+- No production authorization, ownership checks or audit trail exists.
+- Uploaded files are not malware scanned, privately stored or retention governed.
+- Later workflow states are shown as intended production lifecycle states, not persisted case-management transitions.
+
+## Production-Next Priorities
+
+1. Identity and role model for citizens, service officers, leads, administrators and auditors.
+2. Authenticated API access, ownership checks and least-privilege admin permissions.
+3. Private file storage, access-controlled downloads, malware scanning and retention rules.
+4. Audit trail, structured logging, redaction and operational monitoring.
+5. Drupal configuration export/import and deployment runbooks.
+6. Kernel/browser coverage for route wiring, admin pages and file handling.
+
+## Useful Docs
+
+- `docs/architecture-overview.md`
+- `docs/backend-architecture.md`
+- `docs/frontend-architecture.md`
+- `docs/testing-strategy.md`
+- `docs/auth-permissions-boundary.md`
+- `docs/ci-cd.md`
