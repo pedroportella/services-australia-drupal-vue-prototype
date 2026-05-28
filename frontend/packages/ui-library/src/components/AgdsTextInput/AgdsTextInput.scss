@@ -1,13 +1,13 @@
 .se-text-input {
   width: 100%;
-  max-width: var(--csr-control-max-width, 32rem);
+  max-width: var(--csr-control-max-width);
   box-sizing: border-box;
-  padding: var(--csr-control-padding, 0.7rem);
-  border: 1px solid var(--csr-color-input-border, #9aa5b1);
-  border-radius: var(--csr-radius-sm, 0.375rem);
+  padding: var(--csr-control-padding);
+  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
+  border-radius: var(--csr-radius-sm);
   font: inherit;
 
   &[aria-invalid="true"] {
-    border-color: var(--csr-color-error, #8a1f11);
+    border-color: var(--csr-color-error);
   }
 }

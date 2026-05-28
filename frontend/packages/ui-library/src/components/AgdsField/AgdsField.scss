@@ -1,7 +1,7 @@
 .se-field {
   display: grid;
-  gap: var(--csr-space-1, 0.35rem);
-  margin: 0 0 var(--csr-space-4, 1rem);
+  gap: var(--csr-space-1);
+  margin: 0 0 var(--csr-space-4);
 
   &__label {
     font-weight: 700;
@@ -13,12 +13,12 @@
 
   &__hint {
     margin: 0;
-    color: var(--csr-color-muted, #52606d);
+    color: var(--csr-color-muted);
   }
 
   &__error {
     margin: 0;
-    color: var(--csr-color-error, #8a1f11);
+    color: var(--csr-color-error);
     font-weight: 700;
   }
 }

@@ -94,7 +94,7 @@ frontend/packages/ui-library/src/components/Layout/
 
 The app should consume `Layout` for skip link, header region, main landmark, footer region, responsive page width and vertical spacing instead of scattering app-shell styles through routed pages.
 
-Shared design values should live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
+Shared design values live in `frontend/packages/ui-tokens`. Feature pages should consume `@se/ui-library` components and tokenized styles instead of hardcoding design-system details.
 
 Current `ui-library` adapter spike components:
 
@@ -215,7 +215,11 @@ The app shell includes a skip link for keyboard users, shared visible focus styl
 
 ## UI Token Foundation
 
-The frontend currently uses `--csr-*` CSS custom properties in `frontend/apps/citizen-portal/src/styles/main.scss` for shared colors, spacing, radii, focus styles and form-control sizing. New visual work should reuse those tokens or add a token before using a new repeated value. The next token stage should move shared values into `frontend/packages/ui-tokens`.
+The frontend uses `--csr-*` CSS custom properties from `frontend/packages/ui-tokens/src/styles/tokens.scss` for shared colours, spacing, border widths, radii, focus styles, typography and form-control sizing.
+
+The app imports `@se/ui-library/theme`, and the UI library theme imports the token package before component styles. App-local styles should reference those tokens instead of redefining values.
+
+New repeated visual values should be added to `ui-tokens` first, then consumed from app or component styles.
 
 ## Testing Alignment
 

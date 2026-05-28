@@ -3,12 +3,12 @@
 
   &__skip-link {
     position: absolute;
-    left: var(--csr-space-4, 1rem);
-    top: var(--csr-space-3, 0.75rem);
+    left: var(--csr-space-4);
+    top: var(--csr-space-3);
     z-index: 10;
-    padding: var(--csr-space-3, 0.75rem) var(--csr-space-4, 1rem);
-    color: var(--csr-color-surface, #fff);
-    background: var(--csr-color-text, #1f2933);
+    padding: var(--csr-space-3) var(--csr-space-4);
+    color: var(--csr-color-surface);
+    background: var(--csr-color-text);
     transform: translateY(-150%);
   }
 
@@ -17,18 +17,18 @@
   }
 
   &__header {
-    background: var(--csr-color-surface, #fff);
-    border-bottom: 1px solid var(--csr-color-border, #d7dde5);
+    background: var(--csr-color-surface);
+    border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
   }
 
   &__header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--csr-space-4, 1rem);
-    max-width: var(--csr-layout-max-width, 72rem);
+    gap: var(--csr-space-4);
+    max-width: var(--csr-layout-max-width);
     margin: 0 auto;
-    padding: var(--csr-space-4, 1rem) var(--csr-space-6, 2rem);
+    padding: var(--csr-space-4) var(--csr-space-6);
   }
 
   &__brand {
@@ -38,19 +38,19 @@
 
   &__nav {
     display: flex;
-    gap: var(--csr-space-4, 1rem);
+    gap: var(--csr-space-4);
   }
 
   &__main {
-    max-width: var(--csr-layout-max-width, 72rem);
+    max-width: var(--csr-layout-max-width);
     margin: 0 auto;
-    padding: var(--csr-space-6, 2rem);
+    padding: var(--csr-space-6);
   }
 
   &__footer {
-    max-width: var(--csr-layout-max-width, 72rem);
+    max-width: var(--csr-layout-max-width);
     margin: 0 auto;
-    padding: var(--csr-space-5, 1.5rem) var(--csr-space-6, 2rem);
+    padding: var(--csr-space-5) var(--csr-space-6);
   }
 }
 

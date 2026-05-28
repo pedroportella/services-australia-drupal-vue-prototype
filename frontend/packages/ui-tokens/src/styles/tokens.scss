@@ -1,2 +1,38 @@
-/* Token package placeholder. Shared visual values move here in S17. */
-
+:root {
+  color-scheme: light;
+  --csr-font-family: Arial, Helvetica, sans-serif;
+  --csr-line-height: 1.5;
+  --csr-color-text: #1f2933;
+  --csr-color-muted: #52606d;
+  --csr-color-surface: #ffffff;
+  --csr-color-surface-muted: #fbfcfe;
+  --csr-color-page: #f5f7fa;
+  --csr-color-primary: #005eb8;
+  --csr-color-primary-soft: #e8f2ff;
+  --csr-color-border: #d7dde5;
+  --csr-color-input-border: #9aa5b1;
+  --csr-color-focus: #ffbf47;
+  --csr-color-error: #8a1f11;
+  --csr-color-success: #0f7b3a;
+  --csr-space-1: 0.35rem;
+  --csr-space-2: 0.5rem;
+  --csr-space-3: 0.75rem;
+  --csr-space-4: 1rem;
+  --csr-space-5: 1.5rem;
+  --csr-space-6: 2rem;
+  --csr-border-width-sm: 1px;
+  --csr-border-width-md: 2px;
+  --csr-border-width-lg: 4px;
+  --csr-radius-sm: 0.375rem;
+  --csr-radius-md: 0.5rem;
+  --csr-radius-lg: 0.75rem;
+  --csr-radius-pill: 999px;
+  --csr-focus-width: 3px;
+  --csr-control-max-width: 32rem;
+  --csr-control-padding: 0.7rem;
+  --csr-layout-max-width: 72rem;
+  --csr-step-number-size: 1.5rem;
+  --csr-upload-progress-max-width: 18rem;
+  --csr-summary-label-width: 12rem;
+  --csr-document-list-padding: 1.25rem;
+}
