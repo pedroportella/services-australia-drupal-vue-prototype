@@ -31,6 +31,7 @@ Frontend rules:
 - Use `ui-library` and `@se/utils` for repeated workflow display primitives such as review grids, document lists, status labels, status tones and file-size formatting.
 - Prefer `AgdsProgressIndicator` over the older `AgdsProgressNav` for production-shaped multi-step forms. Keep the progress indicator as the only left-column navigation, make it closed by default on mobile, and do not mix it with side nav or unrelated sidebar content.
 - Use `frontend/packages/ui-library/src/theme` for the component-library theme entrypoint.
+- Keep reusable icon source and base icon styling in `frontend/packages/ui-assets`. Components may pass icon names and add local layout/positioning classes, but they should not reimplement SVG paths, stroke/fill defaults, sizing primitives or base `.se-icon` styling locally.
 - Keep app shell primitives in `frontend/packages/ui-library/src/components/Layout`; routed app pages should consume Layout instead of scattering skip-link, header, main, footer, container and vertical spacing rules locally.
 - Use `frontend/packages/ui-tokens` for shared colours, spacing, typography, border widths, focus widths, radii and form-control sizing.
 - Use Agriculture Design System Next (`agriculturegovau/agds-next`) as the frontend design-system dependency and implementation reference where relevant.

@@ -1,3 +1,7 @@
+import type { AgdsIconName } from '@se/ui-assets';
+
+export type DashboardNavigationIcon = Exclude<AgdsIconName, 'chevron-right'>;
+
 export type DashboardActionCard = {
   id: string;
   title: string;
@@ -32,8 +36,10 @@ export type DashboardNavigationItem = {
   label: string;
   secondaryLabel?: string;
   href?: string;
+  icon?: DashboardNavigationIcon;
   endLabel?: string;
   endAriaLabel?: string;
+  endTone?: 'badge' | 'default';
   items?: DashboardNavigationItem[];
 };
 
@@ -116,7 +122,7 @@ export const DASHBOARD_SUPPORT_LINKS: DashboardSupportLink[] = [
 export const DASHBOARD_NAVIGATION_GROUPS: DashboardNavigationGroup[] = [
   {
     disableGroupPadding: true,
-    items: [{ label: 'Back to account dashboard', href: '/' }],
+    items: [{ label: 'Back to account dashboard', href: '/account', icon: 'back' }],
   },
   {
     disableGroupPadding: true,
@@ -129,10 +135,11 @@ export const DASHBOARD_NAVIGATION_GROUPS: DashboardNavigationGroup[] = [
   },
   {
     items: [
-      { label: 'Service dashboard', href: '/' },
+      { label: 'Service dashboard', href: '/', icon: 'dashboard' },
       {
         label: 'Service records',
         href: '/records',
+        icon: 'records',
         items: [
           { label: 'Submitted records', href: '/records' },
           { label: 'Create service record', href: '/records/new' },
@@ -144,16 +151,18 @@ export const DASHBOARD_NAVIGATION_GROUPS: DashboardNavigationGroup[] = [
     items: [
       {
         label: 'Messages',
-        href: '/records',
+        href: '/messages',
+        icon: 'messages',
         endLabel: '3',
         endAriaLabel: '3 unread messages',
+        endTone: 'badge',
       },
-      { label: 'Account settings', href: '/' },
-      { label: 'Help', href: '/records' },
+      { label: 'Account settings', href: '/account-settings', icon: 'settings' },
+      { label: 'Help', href: '/help', icon: 'help' },
     ],
   },
   {
-    items: [{ label: 'Sign out', href: '/' }],
+    items: [{ label: 'Sign out', href: '/sign-out', icon: 'sign-out' }],
   },
 ];
 

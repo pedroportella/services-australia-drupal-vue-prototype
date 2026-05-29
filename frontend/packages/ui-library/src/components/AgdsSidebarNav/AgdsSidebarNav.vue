@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { AgdsIcon, type AgdsIconName } from '@se/ui-assets';
 
 export type AgdsSidebarNavItem = {
   label: string;
   secondaryLabel?: string;
   href?: string;
+  icon?: AgdsSidebarNavIconName;
   endLabel?: string;
   endAriaLabel?: string;
+  endTone?: 'badge' | 'default';
   items?: AgdsSidebarNavItem[];
 };
+
+export type AgdsSidebarNavIconName = Exclude<AgdsIconName, 'chevron-right'>;
 
 export type AgdsSidebarNavGroup = {
   items: AgdsSidebarNavItem[];
@@ -94,6 +99,14 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
 
   return props.subLevelVisible === 'always' || isActiveItem(item);
 }
+
+function getExpandedLabel(item: AgdsSidebarNavItem) {
+  if (!item.items?.length || props.subLevelVisible === 'always') {
+    return undefined;
+  }
+
+  return `${item.label}, has ${shouldShowSubItems(item) ? 'expanded sub links' : 'sub links'}`;
+}
 </script>
 
 <template>
@@ -118,7 +131,9 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
               :class="{ 'se-sidebar-nav__link--current': isCurrentItem(item) }"
               :href="item.href"
               :aria-current="isCurrentItem(item) ? 'page' : undefined"
+              :aria-label="getExpandedLabel(item)"
             >
+              <AgdsIcon v-if="item.icon" class="se-sidebar-nav__icon" :name="item.icon" />
               <span class="se-sidebar-nav__label">
                 <span>{{ item.label }}</span>
                 <span v-if="item.secondaryLabel" class="se-sidebar-nav__secondary-label">
@@ -128,13 +143,21 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
               <span
                 v-if="item.endLabel"
                 class="se-sidebar-nav__end"
+                :class="{ 'se-sidebar-nav__end--badge': item.endTone === 'badge' }"
                 :aria-label="item.endAriaLabel"
               >
                 {{ item.endLabel }}
               </span>
+              <AgdsIcon
+                v-if="item.items?.length && subLevelVisible !== 'always'"
+                class="se-sidebar-nav__chevron"
+                name="chevron-right"
+                size="sm"
+              />
             </a>
 
             <span v-else class="se-sidebar-nav__text">
+              <AgdsIcon v-if="item.icon" class="se-sidebar-nav__icon" :name="item.icon" />
               <span class="se-sidebar-nav__label">
                 <span>{{ item.label }}</span>
                 <span v-if="item.secondaryLabel" class="se-sidebar-nav__secondary-label">
@@ -144,6 +167,7 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
               <span
                 v-if="item.endLabel"
                 class="se-sidebar-nav__end"
+                :class="{ 'se-sidebar-nav__end--badge': item.endTone === 'badge' }"
                 :aria-label="item.endAriaLabel"
               >
                 {{ item.endLabel }}
@@ -173,6 +197,7 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
                   <span
                     v-if="child.endLabel"
                     class="se-sidebar-nav__end"
+                    :class="{ 'se-sidebar-nav__end--badge': child.endTone === 'badge' }"
                     :aria-label="child.endAriaLabel"
                   >
                     {{ child.endLabel }}
@@ -190,6 +215,7 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
                   <span
                     v-if="child.endLabel"
                     class="se-sidebar-nav__end"
+                    :class="{ 'se-sidebar-nav__end--badge': child.endTone === 'badge' }"
                     :aria-label="child.endAriaLabel"
                   >
                     {{ child.endLabel }}

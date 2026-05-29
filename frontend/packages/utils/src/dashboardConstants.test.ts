@@ -29,7 +29,7 @@ describe('dashboard constants', () => {
 
     expect(DASHBOARD_NAVIGATION_GROUPS).toHaveLength(5);
     expect(navLinks).toEqual(
-      expect.arrayContaining(['/', '/records', '/records/new']),
+      expect.arrayContaining(['/', '/records', '/records/new', '/messages', '/sign-out']),
     );
     expect(navLinks.every((href) => href.startsWith('/'))).toBe(true);
     expect(DASHBOARD_SUPPORT_LINKS.length).toBeGreaterThanOrEqual(2);
@@ -40,6 +40,7 @@ describe('dashboard constants', () => {
 
   it('models the contextual app sidebar groups', () => {
     expect(DASHBOARD_NAVIGATION_GROUPS[0]?.items[0]?.label).toBe('Back to account dashboard');
+    expect(DASHBOARD_NAVIGATION_GROUPS[0]?.items[0]?.icon).toBe('back');
     expect(DASHBOARD_NAVIGATION_GROUPS[1]?.items[0]).toMatchObject({
       label: 'Citizen Service Record',
       secondaryLabel: 'Profile ID: CSR-1024',
@@ -48,6 +49,7 @@ describe('dashboard constants', () => {
     const serviceRecordsItem = DASHBOARD_NAVIGATION_GROUPS[2]?.items.find(
       (item) => item.label === 'Service records',
     );
+    expect(serviceRecordsItem?.icon).toBe('records');
     expect(serviceRecordsItem?.items?.map((item) => item.label)).toEqual([
       'Submitted records',
       'Create service record',
@@ -57,7 +59,12 @@ describe('dashboard constants', () => {
     expect(messagesItem).toMatchObject({
       endLabel: '3',
       endAriaLabel: '3 unread messages',
+      endTone: 'badge',
+      icon: 'messages',
     });
-    expect(DASHBOARD_NAVIGATION_GROUPS[4]?.items[0]?.label).toBe('Sign out');
+    expect(DASHBOARD_NAVIGATION_GROUPS[4]?.items[0]).toMatchObject({
+      label: 'Sign out',
+      icon: 'sign-out',
+    });
   });
 });

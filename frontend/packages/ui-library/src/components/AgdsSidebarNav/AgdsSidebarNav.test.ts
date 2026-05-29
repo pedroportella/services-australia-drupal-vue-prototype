@@ -6,10 +6,11 @@ import AgdsSidebarNav, { type AgdsSidebarNavGroup } from './AgdsSidebarNav.vue';
 const items: AgdsSidebarNavGroup[] = [
   {
     items: [
-      { label: 'My account', href: '/' },
+      { label: 'My account', href: '/', icon: 'dashboard' },
       {
         label: 'Records',
         href: '/records',
+        icon: 'records',
         items: [
           { label: 'Submitted records', href: '/records' },
           { label: 'Create record', href: '/records/new' },
@@ -19,7 +20,14 @@ const items: AgdsSidebarNavGroup[] = [
   },
   {
     items: [
-      { label: 'Messages', href: '/messages', endLabel: '3', endAriaLabel: '3 unread messages' },
+      {
+        label: 'Messages',
+        href: '/messages',
+        icon: 'messages',
+        endLabel: '3',
+        endAriaLabel: '3 unread messages',
+        endTone: 'badge',
+      },
       { label: 'Alex Citizen', secondaryLabel: 'Signed in account' },
     ],
   },
@@ -42,6 +50,8 @@ describe('AgdsSidebarNav', () => {
     expect(current?.textContent).toContain('Messages');
     expect(current?.textContent).toContain('3');
     expect(current?.querySelector('.se-sidebar-nav__end')?.getAttribute('aria-label')).toBe('3 unread messages');
+    expect(current?.querySelector('.se-sidebar-nav__end--badge')?.textContent).toContain('3');
+    expect(current?.querySelector('.se-sidebar-nav__icon.se-icon')).not.toBeNull();
     expect(root.querySelector('.se-sidebar-nav__text')?.textContent).toContain('Alex Citizen');
     expect(root.querySelector('.se-sidebar-nav__secondary-label')?.textContent).toBe('Signed in account');
   });
@@ -58,6 +68,10 @@ describe('AgdsSidebarNav', () => {
     expect(root.querySelectorAll('.se-sidebar-nav__sub-item')).toHaveLength(2);
     expect(root.querySelector('.se-sidebar-nav__link--sub[aria-current="page"]')?.textContent).toContain(
       'Create record',
+    );
+    expect(root.querySelector('.se-sidebar-nav__chevron')).not.toBeNull();
+    expect(root.querySelector('.se-sidebar-nav__item--active > .se-sidebar-nav__link')?.getAttribute('aria-label')).toBe(
+      'Records, has expanded sub links',
     );
   });
 

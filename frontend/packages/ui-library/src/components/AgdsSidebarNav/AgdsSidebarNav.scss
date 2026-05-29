@@ -52,6 +52,19 @@
     overflow-wrap: anywhere;
   }
 
+  &__icon,
+  &__chevron {
+    flex: 0 0 auto;
+  }
+
+  &__chevron {
+    transition: transform 0.16s ease-in-out;
+  }
+
+  &__item--active > .se-sidebar-nav__link .se-sidebar-nav__chevron {
+    transform: rotate(90deg);
+  }
+
   &__text {
     color: var(--csr-color-muted);
     font-weight: 400;
@@ -112,5 +125,18 @@
     border-radius: var(--csr-radius-sm);
     font-size: 0.875rem;
     line-height: 1;
+  }
+
+  &__end--badge {
+    display: inline-grid;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    place-items: center;
+    padding: 0 var(--csr-space-2);
+    color: var(--csr-color-surface);
+    background: var(--csr-color-primary);
+    border-color: var(--csr-color-primary);
+    border-radius: var(--csr-radius-pill);
+    font-weight: 700;
   }
 }

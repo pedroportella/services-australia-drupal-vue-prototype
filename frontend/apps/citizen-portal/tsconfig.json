@@ -6,6 +6,8 @@
       "@/*": ["src/*"],
       "@se/services": ["../../packages/services/src/index.ts"],
       "@se/services/*": ["../../packages/services/src/*"],
+      "@se/ui-assets": ["../../packages/ui-assets/src/index.ts"],
+      "@se/ui-assets/*": ["../../packages/ui-assets/src/*"],
       "@se/ui-library": ["../../packages/ui-library/src/index.ts"],
       "@se/ui-library/*": ["../../packages/ui-library/src/*"],
       "@se/utils": ["../../packages/utils/src/index.ts"],
