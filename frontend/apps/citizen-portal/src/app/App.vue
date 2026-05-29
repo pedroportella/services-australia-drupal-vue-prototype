@@ -47,7 +47,7 @@ const focusMode = computed(() => route.meta.focusMode === true);
     <RouterView />
 
     <template #footer>
-      <AgdsFooter :links="DASHBOARD_FOOTER_LINKS" :tone="focusMode ? 'light' : 'dark'" />
+      <AgdsFooter variant="app" :links="DASHBOARD_FOOTER_LINKS" />
     </template>
   </AppLayout>
 </template>
