@@ -19,11 +19,13 @@ const props = withDefaults(
     activePath?: string;
     hideSubtitle?: boolean;
     label?: string;
+    title?: string;
   }>(),
   {
     activePath: undefined,
     hideSubtitle: false,
     label: 'Progress',
+    title: 'Progress',
   },
 );
 
@@ -69,7 +71,7 @@ function onButtonClick(item: AgdsProgressIndicatorItem) {
     <details class="se-progress-indicator__mobile">
       <summary class="se-progress-indicator__summary">
         <span class="se-progress-indicator__summary-text">
-          <span class="se-progress-indicator__title">{{ label }}</span>
+          <span class="se-progress-indicator__title">{{ title }}</span>
           <span v-if="subtitle" class="se-progress-indicator__subtitle">{{ subtitle }}</span>
         </span>
         <svg
@@ -124,7 +126,7 @@ function onButtonClick(item: AgdsProgressIndicatorItem) {
     </details>
 
     <div class="se-progress-indicator__desktop">
-      <h2 class="se-progress-indicator__title">{{ label }}</h2>
+      <h2 class="se-progress-indicator__title">{{ title }}</h2>
       <p v-if="subtitle" class="se-progress-indicator__subtitle">{{ subtitle }}</p>
       <ol class="se-progress-indicator__list">
         <li

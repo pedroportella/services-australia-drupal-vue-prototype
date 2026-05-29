@@ -65,14 +65,25 @@ textarea:focus-visible {
 }
 
 .wizard-form fieldset {
-  padding: var(--csr-space-5);
-  border: var(--csr-border-width-sm) solid var(--csr-color-border);
-  border-radius: var(--csr-radius-lg);
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--csr-space-6);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .wizard-form legend {
-  padding: 0 var(--csr-space-2);
+  padding: 0;
+  font-size: var(--csr-heading-font-size-lg);
   font-weight: 700;
+  line-height: var(--csr-heading-line-height-lg);
+}
+
+.wizard-form fieldset > .se-field {
+  margin-bottom: 0;
 }
 
 .field-error {
@@ -93,7 +104,7 @@ textarea:focus-visible {
   }
 
   .wizard-form fieldset {
-    padding: var(--csr-space-4);
+    gap: var(--csr-space-5);
   }
 
   .wizard-actions {

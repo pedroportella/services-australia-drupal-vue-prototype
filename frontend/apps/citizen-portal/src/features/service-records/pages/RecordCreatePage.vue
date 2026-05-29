@@ -72,10 +72,8 @@ function nextStep() {
   }
 }
 
-function previousStep() {
-  if (currentStep.value > 0) {
-    currentStep.value -= 1;
-  }
+async function exitWizard() {
+  await router.push('/');
 }
 
 function goToStep(item: AgdsProgressIndicatorItem) {
@@ -245,19 +243,11 @@ async function submitRecord() {
 
       <template #actions>
         <AgdsButton
-          variant="secondary"
-          type="button"
-          :disabled="currentStep === 0"
-          @click="previousStep"
-        >
-          Back
-        </AgdsButton>
-        <AgdsButton
           v-if="currentStep < SERVICE_RECORD_WIZARD_STEP_LABELS.length - 1"
           type="button"
           @click="nextStep"
         >
-          Next
+          Save and continue
         </AgdsButton>
         <AgdsButton
           v-else
@@ -265,6 +255,20 @@ async function submitRecord() {
           :disabled="store.submitting"
         >
           {{ store.submitting ? 'Submitting...' : 'Submit record' }}
+        </AgdsButton>
+        <AgdsButton
+          variant="secondary"
+          type="button"
+          @click="exitWizard"
+        >
+          Save and exit
+        </AgdsButton>
+        <AgdsButton
+          variant="tertiary"
+          type="button"
+          @click="exitWizard"
+        >
+          Cancel
         </AgdsButton>
       </template>
     </FormPageLayout>

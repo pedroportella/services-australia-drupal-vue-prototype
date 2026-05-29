@@ -75,6 +75,6 @@ export class CitizenServiceRecordPO {
   }
 
   private async next() {
-    await this.page.getByRole('button', { name: 'Next' }).click();
+    await this.page.getByRole('button', { name: 'Save and continue' }).click();
   }
 }

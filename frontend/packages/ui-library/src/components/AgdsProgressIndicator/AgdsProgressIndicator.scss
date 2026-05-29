@@ -80,6 +80,11 @@
     list-style: none;
   }
 
+  &__list {
+    border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
+    border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
+  }
+
   &__item {
     position: relative;
 
@@ -227,7 +232,7 @@
   &__status {
     color: var(--csr-color-muted);
     font-size: 0.875rem;
-    line-height: 1;
+    line-height: 1rem;
   }
 
   &__sub-list {

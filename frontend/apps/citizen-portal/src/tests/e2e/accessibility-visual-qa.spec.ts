@@ -21,7 +21,7 @@ test('supports keyboard access, visible focus and validation feedback', async ({
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Citizen Service Record' })).toBeFocused();
 
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click();
 
   const firstName = page.getByLabel('First name');
   await expect(firstName).toHaveAttribute('aria-invalid', 'true');
@@ -38,7 +38,7 @@ test('does not overflow on mobile create-record and validation views', async ({ 
   await expect(page.getByRole('heading', { name: 'Create service record', exact: true })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click();
   await expect(page.getByText('Enter the applicant first name.')).toBeVisible();
   await expect(page.getByLabel('First name')).toHaveCSS('width', /20\dpx|21\dpx/);
   await expectNoHorizontalOverflow(page);

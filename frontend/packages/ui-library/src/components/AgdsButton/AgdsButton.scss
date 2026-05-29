@@ -7,15 +7,15 @@
   gap: var(--csr-space-2);
   min-height: var(--csr-agds-control-height-md);
   margin: 0;
-  padding: var(--csr-space-3) var(--csr-space-5);
+  padding: 0 var(--csr-space-5);
   color: var(--csr-color-surface);
   background: var(--csr-color-primary);
-  border: var(--csr-border-width-lg) solid var(--csr-color-primary);
+  border: var(--csr-agds-control-border-width) solid var(--csr-color-primary);
   border-radius: var(--csr-agds-control-radius);
   text-decoration: none;
   font: inherit;
-  font-weight: 700;
-  line-height: var(--csr-line-height-tight);
+  font-weight: var(--csr-font-weight-normal);
+  line-height: var(--csr-line-height);
   text-align: center;
   cursor: pointer;
   appearance: none;
@@ -78,7 +78,7 @@
 
   &--sm {
     min-height: 2.5rem;
-    padding: var(--csr-space-2) var(--csr-space-3);
+    padding: 0 var(--csr-space-3);
   }
 
   &--block {
