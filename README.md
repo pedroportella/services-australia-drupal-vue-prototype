@@ -91,7 +91,7 @@ Planning and delivery notes for future sessions sit beside this repository at th
 
 ```txt
 ../implementation-planning/
-../prototype-delivery-notes/
+../ai-notes/
 ```
 
 These notes capture prototype positioning, delivery stages, quality gates, production-readiness gaps, backend hardening batches and AI/automation guardrails.

@@ -167,7 +167,8 @@ export const DASHBOARD_NAVIGATION_GROUPS: DashboardNavigationGroup[] = [
 ];
 
 export const DASHBOARD_FOOTER_LINKS = [
+  { label: 'About', href: '/records' },
+  { label: 'Help', href: '/help' },
   { label: 'Accessibility', href: '/records' },
   { label: 'Disclaimer', href: '/records' },
-  { label: 'Privacy', href: '/records' },
 ];
