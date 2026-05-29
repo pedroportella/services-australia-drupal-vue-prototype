@@ -1,0 +1,25 @@
+.se-stack {
+  display: grid;
+  margin: 0;
+}
+
+.se-stack--sm {
+  gap: var(--csr-space-2);
+}
+
+.se-stack--md {
+  gap: var(--csr-space-4);
+}
+
+.se-stack--lg {
+  gap: var(--csr-space-5);
+}
+
+.se-stack--xl {
+  gap: var(--csr-space-6);
+}
+
+ul.se-stack {
+  padding: 0;
+  list-style: none;
+}

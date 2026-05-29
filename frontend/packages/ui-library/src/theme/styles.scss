@@ -3,6 +3,7 @@
 @use "../components/AgdsAlert/AgdsAlert.scss";
 @use "../components/AgdsAvatar/AgdsAvatar.scss";
 @use "../components/AgdsButton/AgdsButton.scss";
+@use "../components/AgdsCardGrid/AgdsCardGrid.scss";
 @use "../components/AgdsDivider/AgdsDivider.scss";
 @use "../components/AgdsDocumentList/AgdsDocumentList.scss";
 @use "../components/AgdsEmptyState/AgdsEmptyState.scss";
@@ -11,6 +12,7 @@
 @use "../components/AgdsFileInput/AgdsFileInput.scss";
 @use "../components/AgdsFooter/AgdsFooter.scss";
 @use "../components/AgdsHeader/AgdsHeader.scss";
+@use "../components/AgdsPageContent/AgdsPageContent.scss";
 @use "../components/AgdsPanel/AgdsPanel.scss";
 @use "../components/AgdsProgressIndicator/AgdsProgressIndicator.scss";
 @use "../components/AgdsProgressNav/AgdsProgressNav.scss";
@@ -23,5 +25,6 @@
 @use "../components/AgdsTextInput/AgdsTextInput.scss";
 @use "../components/AgdsTextarea/AgdsTextarea.scss";
 @use "../components/AgdsSidebarNav/AgdsSidebarNav.scss";
+@use "../components/AgdsStack/AgdsStack.scss";
 @use "../components/Layout/AppLayout.scss";
 @use "../components/Layout/Layout.scss";

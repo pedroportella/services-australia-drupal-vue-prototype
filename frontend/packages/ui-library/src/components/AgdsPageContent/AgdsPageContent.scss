@@ -1,0 +1,15 @@
+.se-page-content {
+  width: 100%;
+}
+
+.se-page-content--container {
+  max-width: var(--csr-layout-max-width);
+}
+
+.se-page-content--bodyText {
+  max-width: 48rem;
+}
+
+.se-page-content--none {
+  max-width: none;
+}

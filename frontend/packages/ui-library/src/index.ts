@@ -2,6 +2,7 @@ export { default as AgdsActionCard } from './components/AgdsActionCard/AgdsActio
 export { default as AgdsAlert } from './components/AgdsAlert/AgdsAlert.vue';
 export { default as AgdsAvatar } from './components/AgdsAvatar/AgdsAvatar.vue';
 export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
+export { default as AgdsCardGrid } from './components/AgdsCardGrid/AgdsCardGrid.vue';
 export { default as AgdsDivider } from './components/AgdsDivider/AgdsDivider.vue';
 export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsDocumentList.vue';
 export { default as AgdsEmptyState } from './components/AgdsEmptyState/AgdsEmptyState.vue';
@@ -12,6 +13,7 @@ export { default as AgdsFileInput } from './components/AgdsFileInput/AgdsFileInp
 export { default as AgdsFooter } from './components/AgdsFooter/AgdsFooter.vue';
 export type { AgdsFooterLink } from './components/AgdsFooter/AgdsFooter.vue';
 export { default as AgdsHeader } from './components/AgdsHeader/AgdsHeader.vue';
+export { default as AgdsPageContent } from './components/AgdsPageContent/AgdsPageContent.vue';
 export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
 export { default as AgdsProgressIndicator } from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
 export type {
@@ -22,6 +24,7 @@ export { default as AgdsProgressNav } from './components/AgdsProgressNav/AgdsPro
 export { default as AgdsReviewGrid } from './components/AgdsReviewGrid/AgdsReviewGrid.vue';
 export { default as AgdsSelect } from './components/AgdsSelect/AgdsSelect.vue';
 export { default as AgdsStatusBadge } from './components/AgdsStatusBadge/AgdsStatusBadge.vue';
+export { default as AgdsStack } from './components/AgdsStack/AgdsStack.vue';
 export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSummaryList.vue';
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export { default as AgdsTag } from './components/AgdsTag/AgdsTag.vue';

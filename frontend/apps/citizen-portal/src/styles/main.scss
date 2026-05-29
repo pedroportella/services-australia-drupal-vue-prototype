@@ -85,10 +85,6 @@ textarea:focus-visible {
 }
 
 .dashboard-page {
-  display: grid;
-  max-width: var(--csr-layout-max-width);
-  gap: var(--csr-space-5);
-
   &__profile-header {
     display: grid;
     justify-items: start;
@@ -96,7 +92,7 @@ textarea:focus-visible {
   }
 
   &__profile-header h1,
-  &__section h2 {
+  h2 {
     margin: 0;
   }
 
@@ -106,29 +102,6 @@ textarea:focus-visible {
     align-items: center;
     gap: var(--csr-space-2);
     color: var(--csr-color-text);
-  }
-
-  &__card-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--csr-space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__card-grid > li {
-    display: flex;
-    min-width: 0;
-  }
-
-  &__card-grid .se-action-card {
-    width: 100%;
-  }
-
-  &__section {
-    display: grid;
-    gap: var(--csr-space-4);
   }
 
   &__feature-links {
@@ -158,14 +131,6 @@ textarea:focus-visible {
   .filter-panel {
     grid-template-columns: 1fr;
     padding: var(--csr-space-3);
-  }
-
-  .dashboard-page {
-    gap: var(--csr-space-5);
-
-    &__card-grid {
-      grid-template-columns: 1fr;
-    }
   }
 }
 
