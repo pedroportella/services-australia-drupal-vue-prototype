@@ -1,7 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { AgdsFooter, AppLayout, AgdsSidebarNav } from '@se/ui-library';
+import {
+  AgdsAvatar,
+  AgdsDropdownMenu,
+  AgdsDropdownMenuButton,
+  AgdsDropdownMenuDivider,
+  AgdsDropdownMenuGroup,
+  AgdsDropdownMenuItemLink,
+  AgdsDropdownMenuPanel,
+  AgdsFooter,
+  AppLayout,
+  AgdsSidebarNav,
+} from '@se/ui-library';
+import { ServicesAustraliaLogo } from '@se/ui-assets';
 import { DASHBOARD_ACCOUNT, DASHBOARD_FOOTER_LINKS, DASHBOARD_NAVIGATION_GROUPS } from '@se/utils';
 
 const route = useRoute();
@@ -16,28 +28,71 @@ const focusMode = computed(() => route.meta.focusMode === true);
   >
     <template #brand>
       <RouterLink class="se-app-layout__brand-link" to="/">
-        <span class="se-app-layout__brand-mark" aria-hidden="true">SA</span>
+        <ServicesAustraliaLogo class="se-app-layout__brand-logo" />
+        <span class="se-app-layout__brand-divider" aria-hidden="true" />
         <span class="se-app-layout__brand-text">
           <span class="se-app-layout__brand-heading">Citizen Service Record</span>
-          <span class="se-app-layout__brand-subline">Service portal</span>
+          <span class="se-app-layout__brand-subline">Access service records from one place</span>
         </span>
       </RouterLink>
     </template>
 
     <template v-if="!focusMode" #account>
-      <button
-        class="se-app-layout__account-button"
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded="false"
-        :aria-label="`Account menu for ${DASHBOARD_ACCOUNT.displayName}. Account switching is not available in this prototype.`"
-      >
-        <span class="se-app-layout__account-summary">
-          <span class="se-app-layout__account-name">{{ DASHBOARD_ACCOUNT.displayName }}</span>
-          <span class="se-app-layout__account-label">{{ DASHBOARD_ACCOUNT.contextLabel }}</span>
-        </span>
-        <span class="se-app-layout__account-avatar" aria-hidden="true">{{ DASHBOARD_ACCOUNT.initials }}</span>
-      </button>
+      <AgdsDropdownMenu placement="bottom-end">
+        <AgdsDropdownMenuButton
+          class="se-app-layout__account-button"
+          :aria-label="`Account menu for ${DASHBOARD_ACCOUNT.displayName}`"
+        >
+          <AgdsAvatar
+            class="se-app-layout__account-avatar"
+            :name="DASHBOARD_ACCOUNT.displayName"
+            tone="action"
+            size="lg"
+            :aria-hidden="true"
+          />
+          <span class="se-app-layout__account-summary">
+            <span class="se-app-layout__account-name">{{ DASHBOARD_ACCOUNT.displayName }}</span>
+            <span class="se-app-layout__account-label">{{ DASHBOARD_ACCOUNT.serviceProfileName }}</span>
+          </span>
+        </AgdsDropdownMenuButton>
+
+        <AgdsDropdownMenuPanel>
+          <AgdsDropdownMenuGroup label="Service profile">
+            <AgdsDropdownMenuItemLink href="/" icon="dashboard">
+              {{ DASHBOARD_ACCOUNT.serviceProfileName }}
+              <template #end>
+                <span class="se-app-layout__account-menu-meta">{{ DASHBOARD_ACCOUNT.serviceProfileId }}</span>
+              </template>
+            </AgdsDropdownMenuItemLink>
+            <AgdsDropdownMenuItemLink href="/account" icon="account">
+              Switch profile
+            </AgdsDropdownMenuItemLink>
+          </AgdsDropdownMenuGroup>
+
+          <AgdsDropdownMenuDivider />
+
+          <AgdsDropdownMenuGroup label="Account">
+            <AgdsDropdownMenuItemLink href="/messages" icon="messages">
+              Messages
+              <template #end>
+                <span class="se-app-layout__account-menu-badge" aria-label="3 unread messages">3</span>
+              </template>
+            </AgdsDropdownMenuItemLink>
+            <AgdsDropdownMenuItemLink href="/account-settings" icon="settings">
+              Account settings
+            </AgdsDropdownMenuItemLink>
+            <AgdsDropdownMenuItemLink href="/help" icon="help">
+              Help
+            </AgdsDropdownMenuItemLink>
+          </AgdsDropdownMenuGroup>
+
+          <AgdsDropdownMenuDivider />
+
+          <AgdsDropdownMenuItemLink href="/sign-out" icon="sign-out">
+            Sign out
+          </AgdsDropdownMenuItemLink>
+        </AgdsDropdownMenuPanel>
+      </AgdsDropdownMenu>
     </template>
 
     <template #sidebar>

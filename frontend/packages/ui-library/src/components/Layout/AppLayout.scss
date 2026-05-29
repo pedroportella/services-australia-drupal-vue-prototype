@@ -24,7 +24,8 @@
     display: inline-flex;
     align-items: center;
     min-width: 0;
-    gap: var(--csr-space-3);
+    gap: 0;
+    padding: var(--csr-space-2) 0;
     color: var(--agds-dark-foreground-text);
     text-decoration: none;
   }
@@ -34,33 +35,40 @@
     text-decoration-skip-ink: auto;
   }
 
-  &__brand-mark {
-    display: grid;
+  &__brand-logo {
     flex: 0 0 auto;
-    width: 2.5rem;
-    height: 2.5rem;
-    place-items: center;
-    border: var(--csr-border-width-sm) solid currentcolor;
-    border-radius: var(--csr-radius-pill);
-    font-weight: 700;
+    width: 13rem;
+    color: currentcolor;
+  }
+
+  &__brand-logo .se-services-australia-symbol,
+  &__brand-logo .se-services-australia-wordmark {
+    height: 3.75rem;
+  }
+
+  &__brand-divider {
+    width: var(--csr-border-width-sm);
+    height: 3.75rem;
+    margin: 0 var(--csr-space-4);
+    border-left: var(--csr-border-width-sm) solid var(--agds-dark-border);
   }
 
   &__brand-text {
     display: grid;
     min-width: 0;
-    gap: var(--csr-space-1);
+    gap: 0;
   }
 
   &__brand-heading {
-    font-size: 1.25rem;
+    font-size: 1.5rem;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 2.25rem;
   }
 
   &__brand-subline {
     color: var(--agds-dark-foreground-muted);
     font-size: 0.875rem;
-    line-height: 1.3;
+    line-height: 1.25rem;
   }
 
   &__header {
@@ -68,9 +76,17 @@
     grid-row: 1;
   }
 
+  &__header .se-header {
+    background: #182c4d;
+    border-bottom-width: 8px;
+  }
+
   &__header .se-header--sm .se-header__inner {
+    max-width: none;
     padding-top: var(--csr-space-2);
+    padding-right: var(--csr-space-6);
     padding-bottom: var(--csr-space-2);
+    padding-left: var(--csr-space-6);
   }
 
   &__mobile-nav {
@@ -80,48 +96,101 @@
   &__account-summary {
     display: grid;
     min-width: 0;
-    gap: var(--csr-space-1);
+    gap: 0;
   }
 
   &__account-name {
-    color: var(--agds-dark-foreground-text);
+    overflow: hidden;
+    color: #9ee8ff;
+    font-size: 0.875rem;
     font-weight: 700;
+    line-height: 1.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__account-label {
+    overflow: hidden;
     color: var(--agds-dark-foreground-muted);
     font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__account-button {
     display: inline-flex;
     align-items: center;
-    gap: var(--csr-space-3);
-    max-width: 20rem;
-    min-height: 3rem;
-    padding: var(--csr-space-1);
-    color: inherit;
-    text-align: right;
+    gap: var(--csr-space-4);
+    max-width: 17.625rem;
+    min-height: 5.25rem;
+    padding: var(--csr-space-4);
+    overflow: hidden;
+    color: #9ee8ff;
+    text-align: left;
     background: transparent;
     border: 0;
-    border-radius: var(--csr-radius-sm);
+    border-radius: 0;
     cursor: pointer;
   }
 
   &__account-button:hover {
-    background: rgb(255 255 255 / 12%);
+    background: var(--agds-dark-background-shade);
+  }
+
+  &__account-button.se-button {
+    color: #9ee8ff;
+    background: transparent;
+    border: 0;
+    text-decoration: none;
+  }
+
+  &__account-button.se-button:hover {
+    color: #9ee8ff;
+    background: var(--agds-dark-background-shade);
+    text-decoration: none;
+  }
+
+  &__account-button .se-button__label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: var(--csr-space-2);
+  }
+
+  &__account-button .se-button__icon {
+    flex: 0 0 auto;
+  }
+
+  &__account-button[aria-expanded="true"] {
+    background: var(--agds-dark-background-shade);
   }
 
   &__account-avatar {
-    display: grid;
-    flex: 0 0 auto;
-    width: 2.5rem;
-    height: 2.5rem;
-    place-items: center;
     color: var(--agds-dark-background-body);
-    background: var(--agds-dark-foreground-action);
+    background: #9ee8ff;
+    border-color: #9ee8ff;
+  }
+
+  &__account-menu-meta {
+    color: var(--agds-light-foreground-muted);
+    font-size: var(--csr-font-size-xs);
+    white-space: nowrap;
+  }
+
+  &__account-menu-badge {
+    display: inline-grid;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    place-items: center;
+    padding: 0 var(--csr-space-1);
+    color: var(--agds-light-background-body);
+    background: var(--agds-light-foreground-action);
     border-radius: var(--csr-radius-pill);
-    font-weight: 700;
+    font-size: var(--csr-font-size-xs);
+    font-weight: var(--csr-font-weight-bold);
+    line-height: 1;
   }
 
   &__header-actions {
@@ -271,7 +340,7 @@
 
     &__header {
       .se-header__inner {
-        padding: var(--csr-space-4);
+        padding: var(--csr-space-2) var(--csr-space-4);
       }
 
       .se-header__account {
@@ -286,9 +355,24 @@
       min-height: 5rem;
       padding-right: var(--csr-space-3);
       padding-left: var(--csr-space-3);
-      background: var(--agds-light-background-body);
+      background: var(--agds-dark-background-body);
       border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
       border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
+    }
+
+    &__brand-link {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: var(--csr-space-3);
+    }
+
+    &__brand-logo .se-services-australia-symbol,
+    &__brand-logo .se-services-australia-wordmark {
+      height: 3.25rem;
+    }
+
+    &__brand-divider {
+      display: none;
     }
 
     &__header-actions {
@@ -303,25 +387,32 @@
     &__account-button {
       max-width: calc(100vw - 7rem);
       min-height: 5rem;
-      color: var(--csr-color-primary);
+      color: #9ee8ff;
       text-align: right;
     }
 
     &__account-button:hover {
-      background: rgb(0 0 0 / 5%);
+      background: var(--agds-dark-background-shade);
+    }
+
+    &__account-button.se-button,
+    &__account-button.se-button:hover {
+      color: #9ee8ff;
+      background: transparent;
     }
 
     &__account-button .se-app-layout__account-name {
-      color: var(--csr-color-primary);
+      color: #9ee8ff;
     }
 
     &__account-button .se-app-layout__account-label {
-      color: var(--csr-color-muted);
+      color: var(--agds-dark-foreground-muted);
     }
 
     &__account-avatar {
-      color: var(--csr-color-surface);
-      background: var(--csr-color-primary);
+      color: var(--agds-dark-background-body);
+      background: #9ee8ff;
+      border-color: #9ee8ff;
     }
 
     &__mobile-account {
@@ -344,6 +435,7 @@
     &__menu-button {
       display: inline-flex;
       min-height: 5rem;
+      color: #9ee8ff;
     }
 
     &__drawer {

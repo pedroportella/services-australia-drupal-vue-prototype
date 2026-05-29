@@ -38,12 +38,13 @@ export default defineConfig({
     environment: 'jsdom',
     exclude: [
       'node_modules',
+      '**/node_modules/**',
       'dist',
       'src/tests/e2e/**'
     ],
     include: [
       'src/tests/unit/**/*.test.ts',
-      '../../packages/**/*.test.ts'
+      '../../packages/*/src/**/*.test.ts'
     ]
   }
 });
