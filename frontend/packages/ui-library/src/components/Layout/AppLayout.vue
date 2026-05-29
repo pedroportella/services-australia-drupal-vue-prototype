@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import AgdsHeader from '../AgdsHeader/AgdsHeader.vue';
 
 withDefaults(
@@ -22,6 +23,54 @@ withDefaults(
     headerSize: 'sm',
   },
 );
+
+const mobileMenuButton = ref<HTMLButtonElement | null>(null);
+const isMobileMenuOpen = ref(false);
+const mobileSidebarId = 'mobile-app-navigation';
+
+function openMobileMenu() {
+  isMobileMenuOpen.value = true;
+}
+
+function closeMobileMenu() {
+  isMobileMenuOpen.value = false;
+}
+
+function handleMobileSidebarClick(event: MouseEvent) {
+  const target = event.target;
+
+  if (target instanceof Element && target.closest('a, button')) {
+    closeMobileMenu();
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || !isMobileMenuOpen.value) {
+    return;
+  }
+
+  event.preventDefault();
+  closeMobileMenu();
+}
+
+watch(isMobileMenuOpen, async (isOpen) => {
+  document.body.classList.toggle('se-app-layout-mobile-nav-open', isOpen);
+
+  if (isOpen) {
+    window.addEventListener('keydown', handleKeydown);
+    await nextTick();
+    document.querySelector<HTMLElement>(`#${mobileSidebarId} .se-app-layout__drawer-close`)?.focus();
+    return;
+  }
+
+  window.removeEventListener('keydown', handleKeydown);
+  mobileMenuButton.value?.focus();
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown);
+  document.body.classList.remove('se-app-layout-mobile-nav-open');
+});
 </script>
 
 <template>
@@ -29,6 +78,7 @@ withDefaults(
     <a class="se-app-layout__skip-link" :href="`#${mainId}`">{{ skipLinkLabel }}</a>
 
     <AgdsHeader
+      class="se-app-layout__header"
       :heading="heading"
       :subline="subline"
       :badge-label="headerBadgeLabel"
@@ -38,27 +88,72 @@ withDefaults(
         <slot name="brand" />
       </template>
 
-      <template v-if="$slots.account" #account>
-        <slot name="account" />
+      <template v-if="$slots.account || ($slots.sidebar && !focusMode)" #account>
+        <div class="se-app-layout__header-actions">
+          <button
+            v-if="$slots.sidebar && !focusMode"
+            ref="mobileMenuButton"
+            class="se-app-layout__menu-button"
+            type="button"
+            :aria-expanded="isMobileMenuOpen"
+            :aria-controls="mobileSidebarId"
+            @click="openMobileMenu"
+          >
+            Menu
+          </button>
+
+          <slot name="account" />
+        </div>
       </template>
     </AgdsHeader>
 
-    <div class="se-app-layout__body">
+    <div
+      v-if="$slots.sidebar && !focusMode && isMobileMenuOpen"
+      class="se-app-layout__drawer"
+      role="dialog"
+      aria-modal="true"
+      :aria-labelledby="`${mobileSidebarId}-heading`"
+    >
+      <button
+        class="se-app-layout__drawer-backdrop"
+        type="button"
+        aria-label="Close menu"
+        @click="closeMobileMenu"
+      />
+
       <aside
-        v-if="$slots.sidebar && !focusMode"
-        class="se-app-layout__sidebar"
+        :id="mobileSidebarId"
+        class="se-app-layout__drawer-panel"
         :aria-label="sidebarLabel"
+        @click="handleMobileSidebarClick"
       >
+        <div class="se-app-layout__drawer-header">
+          <h2 :id="`${mobileSidebarId}-heading`" class="se-app-layout__drawer-title">Menu</h2>
+          <button class="se-app-layout__drawer-close" type="button" @click="closeMobileMenu">
+            Close
+          </button>
+        </div>
+
         <slot name="sidebar" />
       </aside>
+    </div>
 
+    <aside
+      v-if="$slots.sidebar && !focusMode"
+      class="se-app-layout__sidebar"
+      :aria-label="sidebarLabel"
+    >
+      <slot name="sidebar" />
+    </aside>
+
+    <div class="se-app-layout__content">
       <main :id="mainId" class="se-app-layout__main">
         <slot />
       </main>
-    </div>
 
-    <div v-if="$slots.footer" class="se-app-layout__footer">
-      <slot name="footer" />
+      <div v-if="$slots.footer" class="se-app-layout__footer">
+        <slot name="footer" />
+      </div>
     </div>
   </div>
 </template>

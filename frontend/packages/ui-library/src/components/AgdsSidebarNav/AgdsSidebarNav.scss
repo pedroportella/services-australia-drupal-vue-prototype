@@ -1,0 +1,107 @@
+.se-sidebar-nav {
+  position: sticky;
+  top: var(--csr-space-5);
+
+  &__groups,
+  &__list,
+  &__sub-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__groups {
+    display: grid;
+    gap: var(--csr-space-3);
+  }
+
+  &__group {
+    padding-top: var(--csr-space-3);
+    border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
+  }
+
+  &__group:first-child,
+  &__group--flush {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  &__list,
+  &__sub-list {
+    display: grid;
+    gap: var(--csr-space-1);
+  }
+
+  &__sub-list {
+    margin-top: var(--csr-space-1);
+  }
+
+  &__link,
+  &__text {
+    display: flex;
+    align-items: center;
+    gap: var(--csr-space-2);
+    min-width: 0;
+    width: 100%;
+    padding: var(--csr-space-3);
+    color: var(--csr-color-primary);
+    border-left: var(--csr-border-width-md) solid transparent;
+    border-radius: var(--csr-radius-sm);
+    font-weight: 700;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    color: var(--csr-color-muted);
+    font-weight: 400;
+  }
+
+  &__link {
+    text-decoration-thickness: var(--csr-border-width-sm);
+    text-underline-offset: 0.18em;
+  }
+
+  &__link:hover {
+    background: var(--csr-color-primary-soft);
+  }
+
+  &__link--current {
+    color: var(--csr-color-text);
+    background: var(--csr-color-primary-soft);
+    border-left-color: var(--csr-color-primary);
+    text-decoration: none;
+  }
+
+  &__item--active > .se-sidebar-nav__link:not(.se-sidebar-nav__link--current) {
+    color: var(--csr-color-text);
+    border-left-color: var(--csr-color-border);
+  }
+
+  &__link--sub,
+  &__text--sub {
+    padding-left: var(--csr-space-5);
+    font-weight: 400;
+  }
+
+  &__dash {
+    flex: 0 0 auto;
+    color: var(--csr-color-muted);
+  }
+
+  &__label {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  &__end {
+    flex: 0 0 auto;
+    padding: var(--csr-space-1) var(--csr-space-2);
+    color: var(--csr-color-text);
+    background: var(--csr-color-surface);
+    border: var(--csr-border-width-sm) solid var(--csr-color-border);
+    border-radius: var(--csr-radius-sm);
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+}

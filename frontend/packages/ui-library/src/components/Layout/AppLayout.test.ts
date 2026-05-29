@@ -1,5 +1,5 @@
 /* eslint-disable vue/one-component-per-file */
-import { createApp } from 'vue';
+import { createApp, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import AppLayout from './AppLayout.vue';
 
@@ -26,11 +26,14 @@ describe('AppLayout', () => {
     }).mount(root);
 
     expect(root.querySelector('.se-header__heading')?.textContent?.trim()).toBe('Citizen Service Record');
+    expect(root.querySelector('.se-header')?.classList.contains('se-app-layout__header')).toBe(true);
     expect(root.querySelector('.se-header__subline')?.textContent).toBe('Service portal');
     expect(root.querySelector('.se-header__account')?.textContent).toContain('Alex Citizen');
     expect(root.querySelector('.se-app-layout__sidebar')?.textContent).toContain('Records');
     expect(root.querySelector('main h1')?.textContent).toBe('My account');
     expect(root.querySelector('.se-app-layout__footer')?.textContent).toContain('Help');
+    expect(root.querySelector('.se-app-layout__content > main')?.id).toBe('dashboard-content');
+    expect(root.querySelector('.se-app-layout__content > .se-app-layout__footer')?.textContent).toContain('Help');
     expect(root.querySelector('.se-app-layout__skip-link')?.getAttribute('href')).toBe('#dashboard-content');
     expect(root.querySelector('.se-app-layout__skip-link')?.textContent).toBe('Skip to dashboard');
     expect(root.querySelector('.se-app-layout__sidebar')?.getAttribute('aria-label')).toBe('Dashboard navigation');
@@ -88,6 +91,82 @@ describe('AppLayout', () => {
 
     expect(root.querySelector('.se-app-layout')?.classList.contains('se-app-layout--focus-mode')).toBe(true);
     expect(root.querySelector('.se-app-layout__sidebar')).toBeNull();
+    expect(root.querySelector('.se-app-layout__menu-button')).toBeNull();
+    expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
     expect(root.querySelector('main h1')?.textContent).toBe('Create service record');
+  });
+
+  it('opens and closes the mobile sidebar drawer from the header menu button', async () => {
+    const root = document.createElement('div');
+    const app = createApp({
+      components: { AppLayout },
+      template: `
+        <AppLayout heading="Citizen Service Record">
+          <template #sidebar><nav><button type="button">Records</button></nav></template>
+          <h1>Dashboard</h1>
+        </AppLayout>
+      `,
+    });
+
+    app.mount(root);
+
+    const menuButton = root.querySelector<HTMLButtonElement>('.se-app-layout__menu-button');
+    expect(menuButton?.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
+
+    menuButton?.click();
+    await nextTick();
+
+    expect(menuButton?.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('.se-app-layout__drawer')).not.toBeNull();
+    expect(root.querySelector('.se-app-layout__drawer-panel')?.getAttribute('aria-label')).toBe(
+      'Application navigation',
+    );
+    expect(document.body.classList.contains('se-app-layout-mobile-nav-open')).toBe(true);
+
+    root.querySelector<HTMLButtonElement>('.se-app-layout__drawer-close')?.click();
+    await nextTick();
+
+    expect(menuButton?.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
+    expect(document.body.classList.contains('se-app-layout-mobile-nav-open')).toBe(false);
+
+    app.unmount();
+  });
+
+  it('closes the mobile sidebar drawer on Escape and sidebar link activation', async () => {
+    const root = document.createElement('div');
+    const app = createApp({
+      components: { AppLayout },
+      template: `
+        <AppLayout heading="Citizen Service Record">
+          <template #sidebar><nav><button type="button">Records</button></nav></template>
+          <h1>Dashboard</h1>
+        </AppLayout>
+      `,
+    });
+
+    app.mount(root);
+
+    const menuButton = root.querySelector<HTMLButtonElement>('.se-app-layout__menu-button');
+    menuButton?.click();
+    await nextTick();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await nextTick();
+
+    expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
+
+    menuButton?.click();
+    await nextTick();
+    const navButton = Array.from(root.querySelectorAll<HTMLButtonElement>('.se-app-layout__drawer-panel button')).find(
+      (button) => button.textContent === 'Records',
+    );
+    navButton?.click();
+    await nextTick();
+
+    expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
+
+    app.unmount();
   });
 });

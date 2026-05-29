@@ -1,6 +1,7 @@
 .se-app-layout {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 100vh;
   background: var(--csr-color-page);
 
@@ -27,6 +28,11 @@
     text-decoration: none;
   }
 
+  &__header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
   &__account-summary {
     display: grid;
     gap: var(--csr-space-1);
@@ -42,50 +48,108 @@
     font-size: 0.875rem;
   }
 
-  &__body {
-    display: grid;
-    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
-    flex: 1;
-    width: 100%;
-    max-width: var(--csr-layout-max-width);
-    margin: 0 auto;
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--csr-space-4);
+  }
+
+  &__menu-button,
+  &__drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: var(--csr-space-2) var(--csr-space-4);
+    color: var(--agds-dark-foreground-text);
+    background: transparent;
+    border: var(--csr-border-width-sm) solid currentcolor;
+    border-radius: var(--csr-radius-sm);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  &__menu-button {
+    display: none;
+  }
+
+  &__menu-button:hover,
+  &__drawer-close:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &__drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+  }
+
+  &__drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background: rgb(0 0 0 / 45%);
+    border: 0;
+    cursor: pointer;
+  }
+
+  &__drawer-panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--csr-space-4);
+    width: min(20rem, calc(100vw - var(--csr-space-6)));
+    height: 100%;
+    padding: var(--csr-space-4);
+    overflow-y: auto;
+    background: var(--csr-color-surface);
+    box-shadow: 0.25rem 0 1rem rgb(0 0 0 / 22%);
+  }
+
+  &__drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--csr-space-4);
+    padding-bottom: var(--csr-space-3);
+    border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
+  }
+
+  &__drawer-title {
+    margin: 0;
+    color: var(--csr-color-text);
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  &__drawer-close {
+    color: var(--csr-color-primary);
+    background: var(--csr-color-surface);
   }
 
   &__sidebar {
+    grid-column: 1;
+    grid-row: 2;
     min-width: 0;
     padding: var(--csr-space-5) var(--csr-space-4) var(--csr-space-6) var(--csr-space-6);
     background: var(--csr-color-surface);
     border-right: var(--csr-border-width-sm) solid var(--csr-color-border);
   }
 
-  &__sidebar-nav {
-    position: sticky;
-    top: var(--csr-space-5);
-  }
-
-  &__nav-list {
-    display: grid;
-    gap: var(--csr-space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  &__nav-link {
-    display: block;
-    padding: var(--csr-space-3);
-    color: var(--csr-color-primary);
-    border-radius: var(--csr-radius-sm);
-    font-weight: 700;
-  }
-
-  &__nav-link.router-link-active {
-    color: var(--csr-color-text);
-    background: var(--csr-color-primary-soft);
-    text-decoration: none;
+  &__content {
+    display: flex;
+    grid-column: 2;
+    grid-row: 2;
+    flex-direction: column;
+    min-width: 0;
   }
 
   &__main {
+    flex: 1 0 auto;
     min-width: 0;
     padding: var(--csr-space-6);
   }
@@ -95,30 +159,50 @@
   }
 
   &--focus-mode {
+    grid-template-columns: minmax(0, 1fr);
     background: var(--agds-light-background-body);
 
-    .se-app-layout__body {
-      grid-template-columns: 1fr;
+    .se-app-layout__content {
+      grid-column: 1;
     }
   }
 }
 
 @media (max-width: 768px) {
   .se-app-layout {
+    grid-template-columns: minmax(0, 1fr);
+
+    &__header-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+
     &__account-summary {
       text-align: left;
     }
 
-    &__body {
-      grid-template-columns: 1fr;
+    &__menu-button {
+      display: inline-flex;
+    }
+
+    &__drawer {
+      display: block;
     }
 
     &__sidebar {
       display: none;
     }
 
+    &__content {
+      grid-column: 1;
+    }
+
     &__main {
       padding: var(--csr-space-4);
     }
   }
+}
+
+.se-app-layout-mobile-nav-open {
+  overflow: hidden;
 }
