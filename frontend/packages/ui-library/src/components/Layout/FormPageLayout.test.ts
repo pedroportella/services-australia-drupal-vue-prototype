@@ -9,7 +9,12 @@ describe('FormPageLayout', () => {
     createApp({
       components: { FormPageLayout },
       template: `
-        <FormPageLayout title="Create service record" context-label="Applicant details" lead="Lead text">
+        <FormPageLayout
+          title="Create service record"
+          context-label="Applicant details"
+          lead="Lead text"
+          required-text="All fields are required unless marked optional."
+        >
           <template #progress><nav aria-label="Progress">Progress content</nav></template>
           <p>Form content</p>
           <template #actions><button type="button">Continue</button></template>
@@ -20,6 +25,9 @@ describe('FormPageLayout', () => {
     expect(root.querySelector('.se-form-page-layout__progress')?.textContent).toContain('Progress content');
     expect(root.querySelector('h1')?.textContent).toBe('Create service record');
     expect(root.querySelector('.se-form-page-layout__context')?.textContent).toBe('Applicant details');
+    expect(root.querySelector('.se-form-page-layout__required')?.textContent).toBe(
+      'All fields are required unless marked optional.',
+    );
     expect(root.querySelector('.se-form-page-layout__actions button')?.textContent).toBe('Continue');
   });
 });

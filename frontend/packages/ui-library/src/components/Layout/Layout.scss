@@ -73,7 +73,7 @@
   }
 
   &__back {
-    margin-bottom: calc(-1 * var(--csr-space-2));
+    margin-bottom: var(--csr-space-5);
   }
 
   &__header {
@@ -97,7 +97,15 @@
     max-width: 42em;
     margin: 0;
     color: var(--csr-color-muted);
-    font-size: 1.125rem;
+    font-size: 1.25rem;
+    line-height: 1.6;
+  }
+
+  &__required {
+    margin: 0;
+    color: var(--csr-color-muted);
+    font-size: 0.875rem;
+    line-height: 1.4286;
   }
 
   &__content {

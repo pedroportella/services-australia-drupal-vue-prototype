@@ -1,6 +1,7 @@
 .se-progress-indicator {
   --se-progress-indicator-hover: var(--csr-color-surface-disabled);
   --se-progress-indicator-marker-size: 1.5rem;
+  --se-progress-indicator-timeline-column-width: 2rem;
   --se-progress-indicator-timeline-width: var(--csr-border-width-md);
   --se-progress-indicator-ring-gap: 3px;
 
@@ -56,13 +57,15 @@
   &__title {
     margin: 0;
     color: var(--csr-color-text);
-    font-size: 1rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   &__summary &__title {
     color: var(--csr-color-primary);
+    font-size: 1rem;
+    line-height: 1.25;
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
@@ -71,6 +74,7 @@
     margin: 0;
     color: var(--csr-color-muted);
     font-size: 0.875rem;
+    line-height: 1.4286;
   }
 
   &__list,
@@ -103,6 +107,7 @@
     display: grid;
     width: 100%;
     box-sizing: border-box;
+    padding: 0;
     border: 0;
     background: transparent;
     color: var(--csr-color-text);
@@ -117,7 +122,7 @@
   }
 
   &__link {
-    grid-template-columns: min-content 1fr;
+    grid-template-columns: var(--se-progress-indicator-timeline-column-width) minmax(0, 1fr);
     column-gap: var(--csr-space-2);
   }
 
@@ -125,8 +130,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    width: var(--se-progress-indicator-marker-size);
+    align-items: flex-start;
+    width: var(--se-progress-indicator-timeline-column-width);
 
     &::before,
     &::after {
@@ -215,7 +220,7 @@
 
   &__content {
     display: grid;
-    gap: var(--csr-space-1);
+    gap: 0.25rem;
     min-width: 0;
     padding: var(--csr-space-4) var(--csr-space-2);
     border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
@@ -236,7 +241,7 @@
   }
 
   &__sub-list {
-    margin-left: calc(var(--se-progress-indicator-marker-size) + var(--csr-space-2));
+    margin-left: calc(var(--se-progress-indicator-timeline-column-width) + var(--csr-space-2));
   }
 
   &__sub-link {
@@ -266,6 +271,10 @@
     &__desktop {
       display: grid;
       gap: var(--csr-space-2);
+    }
+
+    &__desktop &__list {
+      margin-top: var(--csr-space-2);
     }
   }
 }

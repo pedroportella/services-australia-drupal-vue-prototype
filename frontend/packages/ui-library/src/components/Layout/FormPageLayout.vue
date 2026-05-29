@@ -4,10 +4,12 @@ withDefaults(
     title: string;
     contextLabel?: string;
     lead?: string;
+    requiredText?: string;
   }>(),
   {
     contextLabel: undefined,
     lead: undefined,
+    requiredText: undefined,
   },
 );
 </script>
@@ -27,6 +29,7 @@ withDefaults(
         <p v-if="contextLabel" class="se-form-page-layout__context">{{ contextLabel }}</p>
         <h1 class="se-form-page-layout__title">{{ title }}</h1>
         <p v-if="lead" class="se-form-page-layout__lead">{{ lead }}</p>
+        <p v-if="requiredText" class="se-form-page-layout__required">{{ requiredText }}</p>
       </header>
 
       <div class="se-form-page-layout__content">

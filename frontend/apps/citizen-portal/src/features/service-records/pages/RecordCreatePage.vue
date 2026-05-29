@@ -33,6 +33,19 @@ const displayErrors = computed(() => ({
   ...store.fieldErrors,
 }));
 const currentStepLabel = computed(() => SERVICE_RECORD_WIZARD_STEP_LABELS[currentStep.value]);
+const stepDescriptions = [
+  'Your applicant details must match the identity documents for this service record.',
+  'Your contact details must be current so we can contact you about this service record.',
+  'Add dependants, nominees or other related parties where relevant.',
+  'Upload the documents needed to support this service record.',
+  'Confirm the details before submitting to the backend API.',
+];
+const currentStepDescription = computed(() => stepDescriptions[currentStep.value]);
+const requiredText = computed(() =>
+  currentStep.value < SERVICE_RECORD_WIZARD_STEP_LABELS.length - 1
+    ? 'All fields are required unless marked optional.'
+    : undefined,
+);
 const progressItems = computed<AgdsProgressIndicatorItem[]>(() =>
   SERVICE_RECORD_WIZARD_STEP_LABELS.map((label, index) => ({
     label,
@@ -69,6 +82,12 @@ function nextStep() {
 
   if (currentStep.value < SERVICE_RECORD_WIZARD_STEP_LABELS.length - 1) {
     currentStep.value += 1;
+  }
+}
+
+function previousStep() {
+  if (currentStep.value > 0) {
+    currentStep.value -= 1;
   }
 }
 
@@ -140,7 +159,8 @@ async function submitRecord() {
     <FormPageLayout
       title="Create service record"
       :context-label="currentStepLabel"
-      lead="Complete the wizard, review the payload, then submit the record to the Drupal API."
+      :lead="currentStepDescription"
+      :required-text="requiredText"
     >
       <template #progress>
         <AgdsProgressIndicator
@@ -149,6 +169,15 @@ async function submitRecord() {
           label="Create service record progress"
           @item-click="goToStep"
         />
+      </template>
+
+      <template v-if="currentStep > 0" #back>
+        <a class="wizard-back-link" href="#" @click.prevent="previousStep">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Back</span>
+        </a>
       </template>
 
       <fieldset v-if="currentStep === 0">
@@ -206,7 +235,6 @@ async function submitRecord() {
 
       <fieldset v-else-if="currentStep === 2">
         <legend>Related parties / dependants</legend>
-        <p>Add dependants, nominees or other related parties where relevant.</p>
         <AgdsPanel v-for="(party, index) in store.draft.relatedParties" :key="index">
           <AgdsTextInput :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
           <AgdsTextInput :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
@@ -230,7 +258,6 @@ async function submitRecord() {
 
       <section v-else class="review-section" aria-labelledby="review-heading">
         <h2 id="review-heading">Review and submit</h2>
-        <p>Confirm the details before submitting to the backend API.</p>
         <AgdsAlert v-if="attemptedSubmit && !validation.valid" tone="error">
           <p>Fix validation errors before submitting.</p>
         </AgdsAlert>
