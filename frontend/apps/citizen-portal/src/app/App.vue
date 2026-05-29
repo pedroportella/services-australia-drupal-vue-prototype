@@ -8,6 +8,7 @@ import {
   AgdsDropdownMenuDivider,
   AgdsDropdownMenuGroup,
   AgdsDropdownMenuItemLink,
+  AgdsDropdownMenuItemRadio,
   AgdsDropdownMenuPanel,
   AgdsFooter,
   AppLayout,
@@ -57,32 +58,29 @@ const focusMode = computed(() => route.meta.focusMode === true);
         </AgdsDropdownMenuButton>
 
         <AgdsDropdownMenuPanel>
-          <AgdsDropdownMenuGroup label="Service profile">
-            <AgdsDropdownMenuItemLink href="/" icon="dashboard">
+          <AgdsDropdownMenuGroup label="Service profiles">
+            <AgdsDropdownMenuItemRadio
+              checked
+              :secondary-text="DASHBOARD_ACCOUNT.serviceProfileId"
+            >
               {{ DASHBOARD_ACCOUNT.serviceProfileName }}
-              <template #end>
-                <span class="se-app-layout__account-menu-meta">{{ DASHBOARD_ACCOUNT.serviceProfileId }}</span>
-              </template>
-            </AgdsDropdownMenuItemLink>
-            <AgdsDropdownMenuItemLink href="/account" icon="account">
-              Switch profile
-            </AgdsDropdownMenuItemLink>
+            </AgdsDropdownMenuItemRadio>
+            <AgdsDropdownMenuItemRadio :checked="false" secondary-text="Linked profile">
+              Personal services
+            </AgdsDropdownMenuItemRadio>
           </AgdsDropdownMenuGroup>
 
           <AgdsDropdownMenuDivider />
 
-          <AgdsDropdownMenuGroup label="Account">
+          <AgdsDropdownMenuGroup label="My account">
+            <AgdsDropdownMenuItemLink href="/account" icon="account">
+              Profile
+            </AgdsDropdownMenuItemLink>
             <AgdsDropdownMenuItemLink href="/messages" icon="messages">
               Messages
-              <template #end>
-                <span class="se-app-layout__account-menu-badge" aria-label="3 unread messages">3</span>
-              </template>
             </AgdsDropdownMenuItemLink>
             <AgdsDropdownMenuItemLink href="/account-settings" icon="settings">
               Account settings
-            </AgdsDropdownMenuItemLink>
-            <AgdsDropdownMenuItemLink href="/help" icon="help">
-              Help
             </AgdsDropdownMenuItemLink>
           </AgdsDropdownMenuGroup>
 

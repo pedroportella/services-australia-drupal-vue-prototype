@@ -49,20 +49,20 @@ onBeforeUnmount(() => {
     tabindex="-1"
     @click="handleClick"
   >
-    <span class="se-dropdown-menu__item-main">
+    <div class="se-dropdown-menu__item-content">
       <AgdsIcon
         v-if="icon"
         class="se-dropdown-menu__item-icon"
         :name="icon"
-        size="sm"
+        size="md"
       />
       <span class="se-dropdown-menu__item-label">
         <slot />
       </span>
       <span v-if="target === '_blank'" class="sr-only"> opens in a new tab</span>
-    </span>
-    <span v-if="$slots.end" class="se-dropdown-menu__item-end">
+    </div>
+    <div class="se-dropdown-menu__item-end">
       <slot name="end" />
-    </span>
+    </div>
   </a>
 </template>

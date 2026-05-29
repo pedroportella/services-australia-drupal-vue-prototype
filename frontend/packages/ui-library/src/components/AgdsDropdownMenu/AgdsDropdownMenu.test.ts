@@ -8,6 +8,7 @@ import {
   AgdsDropdownMenuGroup,
   AgdsDropdownMenuItem,
   AgdsDropdownMenuItemLink,
+  AgdsDropdownMenuItemRadio,
   AgdsDropdownMenuPanel,
 } from './index';
 
@@ -23,6 +24,7 @@ function mountDropdown(onSignOut = vi.fn()) {
       AgdsDropdownMenuGroup,
       AgdsDropdownMenuItem,
       AgdsDropdownMenuItemLink,
+      AgdsDropdownMenuItemRadio,
       AgdsDropdownMenuPanel,
     },
     methods: { onSignOut },
@@ -32,11 +34,13 @@ function mountDropdown(onSignOut = vi.fn()) {
           Account menu
         </AgdsDropdownMenuButton>
         <AgdsDropdownMenuPanel>
-          <AgdsDropdownMenuGroup label="Businesses">
-            <AgdsDropdownMenuItemLink href="#profile" icon="account">Profile</AgdsDropdownMenuItemLink>
+          <AgdsDropdownMenuGroup label="Service profiles">
+            <AgdsDropdownMenuItemRadio checked secondary-text="CSR-1024">Citizen Service Record</AgdsDropdownMenuItemRadio>
+            <AgdsDropdownMenuItemRadio :checked="false" secondary-text="Linked profile">Personal services</AgdsDropdownMenuItemRadio>
           </AgdsDropdownMenuGroup>
           <AgdsDropdownMenuDivider />
           <AgdsDropdownMenuGroup label="My account">
+            <AgdsDropdownMenuItemLink href="#profile" icon="account">Profile</AgdsDropdownMenuItemLink>
             <AgdsDropdownMenuItem icon="sign-out" @click="onSignOut">Sign out</AgdsDropdownMenuItem>
           </AgdsDropdownMenuGroup>
         </AgdsDropdownMenuPanel>
@@ -73,7 +77,8 @@ describe('AgdsDropdownMenu', () => {
 
     expect(button?.getAttribute('aria-expanded')).toBe('true');
     expect(root.querySelector('[role="menu"]')).not.toBeNull();
-    expect(root.querySelector('[role="group"]')?.textContent).toContain('Businesses');
+    expect(root.querySelector('[role="group"]')?.textContent).toContain('Service profiles');
+    expect(root.querySelector('[role="menuitemradio"]')?.getAttribute('aria-checked')).toBe('true');
     expect(root.querySelector('a[role="menuitem"]')?.getAttribute('href')).toBe('#profile');
 
     root.querySelector('a[role="menuitem"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -96,7 +101,7 @@ describe('AgdsDropdownMenu', () => {
     const menu = root.querySelector('[role="menu"]');
     expect(menu?.getAttribute('aria-activedescendant')).toContain('account-menu-item');
 
-    menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
     await nextTick();
     menu?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await nextTick();

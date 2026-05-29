@@ -50,18 +50,18 @@ onBeforeUnmount(() => {
     tabindex="-1"
     @click="handleClick"
   >
-    <span class="se-dropdown-menu__item-main">
+    <span class="se-dropdown-menu__item-content">
       <AgdsIcon
         v-if="icon"
         class="se-dropdown-menu__item-icon"
         :name="icon"
-        size="sm"
+        size="md"
       />
       <span class="se-dropdown-menu__item-label">
         <slot />
       </span>
     </span>
-    <span v-if="$slots.end" class="se-dropdown-menu__item-end">
+    <span class="se-dropdown-menu__item-end">
       <slot name="end" />
     </span>
   </button>

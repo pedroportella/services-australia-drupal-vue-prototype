@@ -12,6 +12,7 @@ export {
   AgdsDropdownMenuGroup,
   AgdsDropdownMenuItem,
   AgdsDropdownMenuItemLink,
+  AgdsDropdownMenuItemRadio,
   AgdsDropdownMenuPanel,
 } from './components/AgdsDropdownMenu';
 export type { AgdsDropdownMenuPlacement } from './components/AgdsDropdownMenu';

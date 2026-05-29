@@ -173,26 +173,6 @@
     border-color: #9ee8ff;
   }
 
-  &__account-menu-meta {
-    color: var(--agds-light-foreground-muted);
-    font-size: var(--csr-font-size-xs);
-    white-space: nowrap;
-  }
-
-  &__account-menu-badge {
-    display: inline-grid;
-    min-width: 1.5rem;
-    height: 1.5rem;
-    place-items: center;
-    padding: 0 var(--csr-space-1);
-    color: var(--agds-light-background-body);
-    background: var(--agds-light-foreground-action);
-    border-radius: var(--csr-radius-pill);
-    font-size: var(--csr-font-size-xs);
-    font-weight: var(--csr-font-weight-bold);
-    line-height: 1;
-  }
-
   &__header-actions {
     display: flex;
     align-items: center;
