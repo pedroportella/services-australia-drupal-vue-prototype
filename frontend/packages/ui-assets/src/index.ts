@@ -23,3 +23,7 @@ export const AGDS_ICON_PATHS = {
 export type AgdsIconName = keyof typeof AGDS_ICON_PATHS;
 
 export { default as AgdsIcon } from './AgdsIcon.vue';
+export { SERVICES_AUSTRALIA_ASSET_PROVENANCE } from './servicesAustraliaAssets';
+export { default as ServicesAustraliaLogo } from './ServicesAustraliaLogo.vue';
+export { default as ServicesAustraliaSymbol } from './ServicesAustraliaSymbol.vue';
+export { default as ServicesAustraliaWordmark } from './ServicesAustraliaWordmark.vue';
