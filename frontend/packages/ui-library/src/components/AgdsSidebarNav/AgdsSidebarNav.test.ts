@@ -20,7 +20,7 @@ const items: AgdsSidebarNavGroup[] = [
   {
     items: [
       { label: 'Messages', href: '/messages', endLabel: '3', endAriaLabel: '3 unread messages' },
-      { label: 'Signed in as Alex Citizen' },
+      { label: 'Alex Citizen', secondaryLabel: 'Signed in account' },
     ],
   },
 ];
@@ -42,7 +42,8 @@ describe('AgdsSidebarNav', () => {
     expect(current?.textContent).toContain('Messages');
     expect(current?.textContent).toContain('3');
     expect(current?.querySelector('.se-sidebar-nav__end')?.getAttribute('aria-label')).toBe('3 unread messages');
-    expect(root.querySelector('.se-sidebar-nav__text')?.textContent).toContain('Signed in as Alex Citizen');
+    expect(root.querySelector('.se-sidebar-nav__text')?.textContent).toContain('Alex Citizen');
+    expect(root.querySelector('.se-sidebar-nav__secondary-label')?.textContent).toBe('Signed in account');
   });
 
   it('shows sub-level links only for the active parent by default', () => {

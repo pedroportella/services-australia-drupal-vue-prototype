@@ -3,6 +3,7 @@ import { computed } from 'vue';
 
 export type AgdsSidebarNavItem = {
   label: string;
+  secondaryLabel?: string;
   href?: string;
   endLabel?: string;
   endAriaLabel?: string;
@@ -118,7 +119,12 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
               :href="item.href"
               :aria-current="isCurrentItem(item) ? 'page' : undefined"
             >
-              <span class="se-sidebar-nav__label">{{ item.label }}</span>
+              <span class="se-sidebar-nav__label">
+                <span>{{ item.label }}</span>
+                <span v-if="item.secondaryLabel" class="se-sidebar-nav__secondary-label">
+                  {{ item.secondaryLabel }}
+                </span>
+              </span>
               <span
                 v-if="item.endLabel"
                 class="se-sidebar-nav__end"
@@ -129,7 +135,12 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
             </a>
 
             <span v-else class="se-sidebar-nav__text">
-              <span class="se-sidebar-nav__label">{{ item.label }}</span>
+              <span class="se-sidebar-nav__label">
+                <span>{{ item.label }}</span>
+                <span v-if="item.secondaryLabel" class="se-sidebar-nav__secondary-label">
+                  {{ item.secondaryLabel }}
+                </span>
+              </span>
               <span
                 v-if="item.endLabel"
                 class="se-sidebar-nav__end"
@@ -153,7 +164,12 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
                   :aria-current="isCurrentItem(child) ? 'page' : undefined"
                 >
                   <span class="se-sidebar-nav__dash" aria-hidden="true">-</span>
-                  <span class="se-sidebar-nav__label">{{ child.label }}</span>
+                  <span class="se-sidebar-nav__label">
+                    <span>{{ child.label }}</span>
+                    <span v-if="child.secondaryLabel" class="se-sidebar-nav__secondary-label">
+                      {{ child.secondaryLabel }}
+                    </span>
+                  </span>
                   <span
                     v-if="child.endLabel"
                     class="se-sidebar-nav__end"
@@ -165,7 +181,12 @@ function shouldShowSubItems(item: AgdsSidebarNavItem) {
 
                 <span v-else class="se-sidebar-nav__text se-sidebar-nav__text--sub">
                   <span class="se-sidebar-nav__dash" aria-hidden="true">-</span>
-                  <span class="se-sidebar-nav__label">{{ child.label }}</span>
+                  <span class="se-sidebar-nav__label">
+                    <span>{{ child.label }}</span>
+                    <span v-if="child.secondaryLabel" class="se-sidebar-nav__secondary-label">
+                      {{ child.secondaryLabel }}
+                    </span>
+                  </span>
                   <span
                     v-if="child.endLabel"
                     class="se-sidebar-nav__end"

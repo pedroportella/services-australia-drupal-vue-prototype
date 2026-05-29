@@ -2,11 +2,10 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { AgdsFooter, AppLayout, AgdsSidebarNav } from '@se/ui-library';
-import { DASHBOARD_ACCOUNT, DASHBOARD_FOOTER_LINKS, DASHBOARD_NAVIGATION_ITEMS } from '@se/utils';
+import { DASHBOARD_ACCOUNT, DASHBOARD_FOOTER_LINKS, DASHBOARD_NAVIGATION_GROUPS } from '@se/utils';
 
 const route = useRoute();
 const focusMode = computed(() => route.meta.focusMode === true);
-const sidebarNavGroups = computed(() => [{ items: DASHBOARD_NAVIGATION_ITEMS }]);
 </script>
 
 <template>
@@ -42,7 +41,7 @@ const sidebarNavGroups = computed(() => [{ items: DASHBOARD_NAVIGATION_ITEMS }])
     </template>
 
     <template #sidebar>
-      <AgdsSidebarNav :items="sidebarNavGroups" :active-path="route.path" />
+      <AgdsSidebarNav :items="DASHBOARD_NAVIGATION_GROUPS" :active-path="route.path" />
     </template>
 
     <RouterView />

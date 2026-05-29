@@ -2,10 +2,12 @@ export {
   DASHBOARD_ACCOUNT,
   DASHBOARD_ACTION_CARDS,
   DASHBOARD_FOOTER_LINKS,
-  DASHBOARD_NAVIGATION_ITEMS,
+  DASHBOARD_NAVIGATION_GROUPS,
   DASHBOARD_SERVICE_CARDS,
   DASHBOARD_SUPPORT_LINKS,
   type DashboardActionCard,
+  type DashboardNavigationGroup,
+  type DashboardNavigationItem,
   type DashboardServiceCard,
   type DashboardSupportLink,
 } from './dashboardConstants';

@@ -21,11 +21,27 @@ export type DashboardSupportLink = {
   href: string;
 };
 
+export type DashboardNavigationItem = {
+  label: string;
+  secondaryLabel?: string;
+  href?: string;
+  endLabel?: string;
+  endAriaLabel?: string;
+  items?: DashboardNavigationItem[];
+};
+
+export type DashboardNavigationGroup = {
+  items: DashboardNavigationItem[];
+  disableGroupPadding?: boolean;
+};
+
 export const DASHBOARD_ACCOUNT = {
   contextLabel: 'My account',
   firstName: 'Alex',
   displayName: 'Alex Citizen',
   initials: 'AC',
+  serviceProfileName: 'Citizen Service Record',
+  serviceProfileId: 'CSR-1024',
 };
 
 export const DASHBOARD_ACTION_CARDS: DashboardActionCard[] = [
@@ -75,10 +91,48 @@ export const DASHBOARD_SUPPORT_LINKS: DashboardSupportLink[] = [
   },
 ];
 
-export const DASHBOARD_NAVIGATION_ITEMS = [
-  { label: 'My account', href: '/' },
-  { label: 'Records', href: '/records' },
-  { label: 'Create record', href: '/records/new' },
+export const DASHBOARD_NAVIGATION_GROUPS: DashboardNavigationGroup[] = [
+  {
+    disableGroupPadding: true,
+    items: [{ label: 'Back to account dashboard', href: '/' }],
+  },
+  {
+    disableGroupPadding: true,
+    items: [
+      {
+        label: DASHBOARD_ACCOUNT.serviceProfileName,
+        secondaryLabel: `Profile ID: ${DASHBOARD_ACCOUNT.serviceProfileId}`,
+      },
+    ],
+  },
+  {
+    items: [
+      { label: 'Service dashboard', href: '/' },
+      {
+        label: 'Service records',
+        href: '/records',
+        items: [
+          { label: 'Submitted records', href: '/records' },
+          { label: 'Create service record', href: '/records/new' },
+        ],
+      },
+    ],
+  },
+  {
+    items: [
+      {
+        label: 'Messages',
+        href: '/records',
+        endLabel: '3',
+        endAriaLabel: '3 unread messages',
+      },
+      { label: 'Account settings', href: '/' },
+      { label: 'Help', href: '/records' },
+    ],
+  },
+  {
+    items: [{ label: 'Sign out', href: '/' }],
+  },
 ];
 
 export const DASHBOARD_FOOTER_LINKS = [

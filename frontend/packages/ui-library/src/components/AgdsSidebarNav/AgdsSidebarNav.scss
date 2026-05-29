@@ -90,8 +90,17 @@
   }
 
   &__label {
+    display: grid;
+    gap: var(--csr-space-1);
     min-width: 0;
     flex: 1 1 auto;
+  }
+
+  &__secondary-label {
+    color: var(--csr-color-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.25;
   }
 
   &__end {
