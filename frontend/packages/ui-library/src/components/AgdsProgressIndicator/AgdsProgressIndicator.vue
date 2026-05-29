@@ -61,6 +61,26 @@ function statusLabel(status: AgdsProgressIndicatorStatus) {
   return statusLabels[status];
 }
 
+function iconStatus(status: AgdsProgressIndicatorStatus) {
+  if (status === 'done' || status === 'saved') {
+    return 'done';
+  }
+
+  if (status === 'started') {
+    return 'started';
+  }
+
+  if (status === 'blocked') {
+    return 'blocked';
+  }
+
+  if (status === 'error') {
+    return 'error';
+  }
+
+  return 'todo';
+}
+
 function onButtonClick(item: AgdsProgressIndicatorItem) {
   emit('itemClick', item);
 }
@@ -102,7 +122,48 @@ function onButtonClick(item: AgdsProgressIndicatorItem) {
             @click="!item.href && onButtonClick(item)"
           >
             <span class="se-progress-indicator__timeline" aria-hidden="true">
-              <span class="se-progress-indicator__marker" />
+              <span class="se-progress-indicator__marker">
+                <svg
+                  class="se-progress-indicator__icon"
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                  focusable="false"
+                  height="24"
+                  role="img"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <template v-if="iconStatus(item.status) === 'done'">
+                    <path
+                      d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11Zm5.707-13.293a1 1 0 0 0-1.414-1.414L10 14.586l-2.293-2.293a1 1 0 0 0-1.414 1.414l3 3a1 1 0 0 0 1.414 0l7-7Z"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'started'">
+                    <path
+                      d="M6.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                    <path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Z" />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'blocked'">
+                    <path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10ZM7 12h10" />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'error'">
+                    <path d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11Z" />
+                    <path d="M12 6v8M12 18h.01" />
+                  </template>
+                  <template v-else>
+                    <path
+                      d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Z"
+                      stroke-dasharray="4 4"
+                    />
+                  </template>
+                </svg>
+              </span>
             </span>
             <span class="se-progress-indicator__content">
               <span class="se-progress-indicator__label">{{ item.label }}</span>
@@ -147,7 +208,48 @@ function onButtonClick(item: AgdsProgressIndicatorItem) {
             @click="!item.href && onButtonClick(item)"
           >
             <span class="se-progress-indicator__timeline" aria-hidden="true">
-              <span class="se-progress-indicator__marker" />
+              <span class="se-progress-indicator__marker">
+                <svg
+                  class="se-progress-indicator__icon"
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                  focusable="false"
+                  height="24"
+                  role="img"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <template v-if="iconStatus(item.status) === 'done'">
+                    <path
+                      d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11Zm5.707-13.293a1 1 0 0 0-1.414-1.414L10 14.586l-2.293-2.293a1 1 0 0 0-1.414 1.414l3 3a1 1 0 0 0 1.414 0l7-7Z"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'started'">
+                    <path
+                      d="M6.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM17.5 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"
+                      fill="currentColor"
+                      stroke="none"
+                    />
+                    <path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Z" />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'blocked'">
+                    <path d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10ZM7 12h10" />
+                  </template>
+                  <template v-else-if="iconStatus(item.status) === 'error'">
+                    <path d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11Z" />
+                    <path d="M12 6v8M12 18h.01" />
+                  </template>
+                  <template v-else>
+                    <path
+                      d="M22 12c0 5.523-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2s10 4.477 10 10Z"
+                      stroke-dasharray="4 4"
+                    />
+                  </template>
+                </svg>
+              </span>
             </span>
             <span class="se-progress-indicator__content">
               <span class="se-progress-indicator__label">{{ item.label }}</span>

@@ -145,25 +145,34 @@
   &__marker {
     position: relative;
     display: block;
+    width: 1.375rem;
+    height: 1.375rem;
+    box-sizing: content-box;
+    padding-right: 0.3125rem;
+    padding-left: 0.3125rem;
+  }
+
+  &__icon {
+    position: relative;
+    display: block;
     width: var(--se-progress-indicator-marker-size);
     height: var(--se-progress-indicator-marker-size);
-    box-sizing: border-box;
-    border: var(--csr-border-width-md) solid var(--csr-color-border);
-    border-radius: var(--csr-radius-pill);
-    background: var(--csr-color-surface);
-
-    &::after {
-      position: absolute;
-      inset: 0.25rem;
-      border-radius: var(--csr-radius-pill);
-      background: var(--csr-color-border);
-      content: "";
-    }
+    margin: -1px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--csr-border-width-md);
   }
 
   &__item--active &__marker::before {
     position: absolute;
-    inset: calc(-1 * (var(--csr-border-width-md) + var(--se-progress-indicator-ring-gap)));
+    top: calc(-1 * (var(--csr-border-width-md) + var(--se-progress-indicator-ring-gap)));
+    right: 0;
+    bottom: calc(-1 * (var(--csr-border-width-md) + var(--se-progress-indicator-ring-gap)));
+    left: 0;
+    box-sizing: border-box;
+    background: var(--csr-color-surface);
     border: var(--csr-border-width-md) solid var(--csr-color-primary);
     border-radius: var(--csr-radius-pill);
     content: "";
@@ -171,51 +180,22 @@
 
   &__item--done &__marker,
   &__item--saved &__marker {
-    border-color: var(--csr-color-success);
-    background: var(--csr-color-success);
+    color: var(--csr-color-success);
+  }
 
-    &::after {
-      width: 0.4rem;
-      height: 0.7rem;
-      inset: 0.18rem 0 0 0.45rem;
-      border: solid var(--csr-color-surface);
-      border-width: 0 var(--csr-border-width-md) var(--csr-border-width-md) 0;
-      border-radius: 0;
-      background: transparent;
-      transform: rotate(45deg);
-    }
+  &__item--started &__marker,
+  &__item--active.se-progress-indicator__item--todo &__marker,
+  &__item--active.se-progress-indicator__item--started &__marker {
+    color: var(--csr-color-primary);
   }
 
   &__item--error &__marker {
-    border-color: var(--csr-color-error);
-    background: var(--csr-color-error);
-
-    &::after {
-      inset: 0;
-      background: transparent;
-      color: var(--csr-color-surface);
-      content: "!";
-      font-size: 0.875rem;
-      font-weight: 700;
-      line-height: calc(var(--se-progress-indicator-marker-size) - var(--csr-border-width-md) * 2);
-      text-align: center;
-    }
+    color: var(--csr-color-error);
   }
 
-  &__item--blocked &__marker::after {
-    inset: 0.45rem 0.3rem;
-    height: var(--csr-border-width-md);
-    border-radius: 0;
-  }
-
-  &__item--started &__marker::after {
-    inset: 0.35rem;
-    background: var(--csr-color-primary);
-  }
-
-  &__item--active.se-progress-indicator__item--todo &__marker::after,
-  &__item--active.se-progress-indicator__item--started &__marker::after {
-    background: var(--csr-color-primary);
+  &__item--todo &__marker,
+  &__item--blocked &__marker {
+    color: var(--csr-color-border);
   }
 
   &__content {

@@ -27,6 +27,9 @@ describe('AgdsProgressIndicator', () => {
     expect(root.querySelectorAll('.se-progress-indicator__item--active')).toHaveLength(2);
     expect(root.querySelector('[aria-current="step"]')?.textContent).toContain('Supporting documents');
     expect(root.querySelector('.se-progress-indicator__sub-link')?.textContent).toContain('Add a document');
+    expect(root.querySelector('.se-progress-indicator__item--done path')?.getAttribute('d')).toBe(
+      'M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11Zm5.707-13.293a1 1 0 0 0-1.414-1.414L10 14.586l-2.293-2.293a1 1 0 0 0-1.414 1.414l3 3a1 1 0 0 0 1.414 0l7-7Z',
+    );
   });
 
   it('emits item clicks when an item is rendered as a button', async () => {
