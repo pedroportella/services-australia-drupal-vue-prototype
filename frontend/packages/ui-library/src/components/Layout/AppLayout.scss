@@ -23,9 +23,44 @@
   &__brand-link {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
+    gap: var(--csr-space-3);
     color: var(--agds-dark-foreground-text);
-    font-weight: 700;
     text-decoration: none;
+  }
+
+  &__brand-link:hover {
+    text-decoration: underline;
+    text-decoration-skip-ink: auto;
+  }
+
+  &__brand-mark {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: var(--csr-border-width-sm) solid currentcolor;
+    border-radius: var(--csr-radius-pill);
+    font-weight: 700;
+  }
+
+  &__brand-text {
+    display: grid;
+    min-width: 0;
+    gap: var(--csr-space-1);
+  }
+
+  &__brand-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  &__brand-subline {
+    color: var(--agds-dark-foreground-muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
   }
 
   &__header {
@@ -33,8 +68,18 @@
     grid-row: 1;
   }
 
+  &__header .se-header--sm .se-header__inner {
+    padding-top: var(--csr-space-2);
+    padding-bottom: var(--csr-space-2);
+  }
+
+  &__mobile-nav {
+    display: none;
+  }
+
   &__account-summary {
     display: grid;
+    min-width: 0;
     gap: var(--csr-space-1);
   }
 
@@ -46,6 +91,37 @@
   &__account-label {
     color: var(--agds-dark-foreground-muted);
     font-size: 0.875rem;
+  }
+
+  &__account-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--csr-space-3);
+    max-width: 20rem;
+    min-height: 3rem;
+    padding: var(--csr-space-1);
+    color: inherit;
+    text-align: right;
+    background: transparent;
+    border: 0;
+    border-radius: var(--csr-radius-sm);
+    cursor: pointer;
+  }
+
+  &__account-button:hover {
+    background: rgb(255 255 255 / 12%);
+  }
+
+  &__account-avatar {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    color: var(--agds-dark-background-body);
+    background: var(--agds-dark-foreground-action);
+    border-radius: var(--csr-radius-pill);
+    font-weight: 700;
   }
 
   &__header-actions {
@@ -73,11 +149,32 @@
 
   &__menu-button {
     display: none;
+    flex-direction: column;
+    gap: var(--csr-space-1);
+    min-width: 4.75rem;
+    min-height: 5.25rem;
+    padding: var(--csr-space-2) var(--csr-space-3);
+    color: var(--agds-light-foreground-action);
+    border: 0;
   }
 
   &__menu-button:hover,
   &__drawer-close:hover {
-    background: rgb(255 255 255 / 12%);
+    text-decoration: underline;
+    background: rgb(0 0 0 / 5%);
+  }
+
+  &__menu-icon {
+    display: grid;
+    gap: 0.2rem;
+    width: 1.5rem;
+  }
+
+  &__menu-icon span {
+    display: block;
+    height: var(--csr-border-width-md);
+    background: currentcolor;
+    border-radius: var(--csr-radius-pill);
   }
 
   &__drawer {
@@ -172,6 +269,27 @@
   .se-app-layout {
     grid-template-columns: minmax(0, 1fr);
 
+    &__header {
+      .se-header__inner {
+        padding: var(--csr-space-4);
+      }
+
+      .se-header__account {
+        display: none;
+      }
+    }
+
+    &__mobile-nav {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      padding-right: var(--csr-space-3);
+      padding-left: var(--csr-space-3);
+      background: var(--agds-light-background-body);
+      border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
+      border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
+    }
+
     &__header-actions {
       width: 100%;
       justify-content: space-between;
@@ -179,6 +297,36 @@
 
     &__account-summary {
       text-align: left;
+    }
+
+    &__account-button {
+      max-width: calc(100vw - 7rem);
+      min-height: 5.25rem;
+      color: var(--csr-color-primary);
+      text-align: right;
+    }
+
+    &__account-button:hover {
+      background: rgb(0 0 0 / 5%);
+    }
+
+    &__account-button .se-app-layout__account-name {
+      color: var(--csr-color-primary);
+    }
+
+    &__account-button .se-app-layout__account-label {
+      color: var(--csr-color-muted);
+    }
+
+    &__account-avatar {
+      color: var(--csr-color-surface);
+      background: var(--csr-color-primary);
+    }
+
+    &__mobile-account {
+      display: flex;
+      min-width: 0;
+      margin-left: auto;
     }
 
     &__menu-button {

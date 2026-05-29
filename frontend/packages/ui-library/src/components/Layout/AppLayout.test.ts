@@ -26,7 +26,7 @@ describe('AppLayout', () => {
     }).mount(root);
 
     expect(root.querySelector('.se-header__heading')?.textContent?.trim()).toBe('Citizen Service Record');
-    expect(root.querySelector('.se-header')?.classList.contains('se-app-layout__header')).toBe(true);
+    expect(root.querySelector('.se-app-layout__header .se-header')).not.toBeNull();
     expect(root.querySelector('.se-header__subline')?.textContent).toBe('Service portal');
     expect(root.querySelector('.se-header__account')?.textContent).toContain('Alex Citizen');
     expect(root.querySelector('.se-app-layout__sidebar')?.textContent).toContain('Records');
@@ -112,6 +112,8 @@ describe('AppLayout', () => {
 
     const menuButton = root.querySelector<HTMLButtonElement>('.se-app-layout__menu-button');
     expect(menuButton?.getAttribute('aria-expanded')).toBe('false');
+    expect(menuButton?.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(root.querySelector('.se-app-layout__mobile-nav')).not.toBeNull();
     expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
 
     menuButton?.click();

@@ -16,14 +16,29 @@ const sidebarNavGroups = computed(() => [{ items: DASHBOARD_NAVIGATION_ITEMS }])
     :focus-mode="focusMode"
   >
     <template #brand>
-      <RouterLink class="se-app-layout__brand-link" to="/">Citizen Service Record</RouterLink>
+      <RouterLink class="se-app-layout__brand-link" to="/">
+        <span class="se-app-layout__brand-mark" aria-hidden="true">SA</span>
+        <span class="se-app-layout__brand-text">
+          <span class="se-app-layout__brand-heading">Citizen Service Record</span>
+          <span class="se-app-layout__brand-subline">Service portal</span>
+        </span>
+      </RouterLink>
     </template>
 
     <template v-if="!focusMode" #account>
-      <div class="se-app-layout__account-summary">
-        <span class="se-app-layout__account-name">{{ DASHBOARD_ACCOUNT.displayName }}</span>
-        <span class="se-app-layout__account-label">{{ DASHBOARD_ACCOUNT.contextLabel }}</span>
-      </div>
+      <button
+        class="se-app-layout__account-button"
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded="false"
+        :aria-label="`Account menu for ${DASHBOARD_ACCOUNT.displayName}. Account switching is not available in this prototype.`"
+      >
+        <span class="se-app-layout__account-summary">
+          <span class="se-app-layout__account-name">{{ DASHBOARD_ACCOUNT.displayName }}</span>
+          <span class="se-app-layout__account-label">{{ DASHBOARD_ACCOUNT.contextLabel }}</span>
+        </span>
+        <span class="se-app-layout__account-avatar" aria-hidden="true">{{ DASHBOARD_ACCOUNT.initials }}</span>
+      </button>
     </template>
 
     <template #sidebar>

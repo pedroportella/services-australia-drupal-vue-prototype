@@ -77,35 +77,51 @@ onBeforeUnmount(() => {
   <div class="se-app-layout" :class="{ 'se-app-layout--focus-mode': focusMode }">
     <a class="se-app-layout__skip-link" :href="`#${mainId}`">{{ skipLinkLabel }}</a>
 
-    <AgdsHeader
-      class="se-app-layout__header"
-      :heading="heading"
-      :subline="subline"
-      :badge-label="headerBadgeLabel"
-      :size="headerSize"
-    >
-      <template v-if="$slots.brand" #brand>
-        <slot name="brand" />
-      </template>
+    <div class="se-app-layout__header">
+      <AgdsHeader
+        :heading="heading"
+        :subline="subline"
+        :badge-label="headerBadgeLabel"
+        :size="headerSize"
+      >
+        <template v-if="$slots.brand" #brand>
+          <slot name="brand" />
+        </template>
 
-      <template v-if="$slots.account || ($slots.sidebar && !focusMode)" #account>
-        <div class="se-app-layout__header-actions">
-          <button
-            v-if="$slots.sidebar && !focusMode"
-            ref="mobileMenuButton"
-            class="se-app-layout__menu-button"
-            type="button"
-            :aria-expanded="isMobileMenuOpen"
-            :aria-controls="mobileSidebarId"
-            @click="openMobileMenu"
-          >
-            Menu
-          </button>
+        <template v-if="$slots.account" #account>
+          <div class="se-app-layout__header-actions">
+            <slot name="account" />
+          </div>
+        </template>
+      </AgdsHeader>
 
+      <div
+        v-if="$slots.account || ($slots.sidebar && !focusMode)"
+        class="se-app-layout__mobile-nav"
+      >
+        <button
+          v-if="$slots.sidebar && !focusMode"
+          ref="mobileMenuButton"
+          class="se-app-layout__menu-button"
+          type="button"
+          aria-haspopup="dialog"
+          :aria-expanded="isMobileMenuOpen"
+          :aria-controls="mobileSidebarId"
+          @click="openMobileMenu"
+        >
+          <span class="se-app-layout__menu-icon" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span>Menu</span>
+        </button>
+
+        <div v-if="$slots.account" class="se-app-layout__mobile-account">
           <slot name="account" />
         </div>
-      </template>
-    </AgdsHeader>
+      </div>
+    </div>
 
     <div
       v-if="$slots.sidebar && !focusMode && isMobileMenuOpen"
