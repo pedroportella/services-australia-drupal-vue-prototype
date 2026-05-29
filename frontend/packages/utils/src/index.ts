@@ -3,11 +3,13 @@ export {
   DASHBOARD_ACTION_CARDS,
   DASHBOARD_FOOTER_LINKS,
   DASHBOARD_NAVIGATION_GROUPS,
+  DASHBOARD_POPULAR_LINKS,
   DASHBOARD_SERVICE_CARDS,
   DASHBOARD_SUPPORT_LINKS,
   type DashboardActionCard,
   type DashboardNavigationGroup,
   type DashboardNavigationItem,
+  type DashboardPopularLink,
   type DashboardServiceCard,
   type DashboardSupportLink,
 } from './dashboardConstants';

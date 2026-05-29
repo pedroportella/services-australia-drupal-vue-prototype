@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DASHBOARD_ACTION_CARDS,
   DASHBOARD_NAVIGATION_GROUPS,
+  DASHBOARD_POPULAR_LINKS,
   DASHBOARD_SERVICE_CARDS,
   DASHBOARD_SUPPORT_LINKS,
   type DashboardNavigationItem,
@@ -16,7 +17,7 @@ function collectNavigationLinks(items: DashboardNavigationItem[]): string[] {
 
 describe('dashboard constants', () => {
   it('keeps dashboard card ids unique and links route-shaped', () => {
-    const cards = [...DASHBOARD_ACTION_CARDS, ...DASHBOARD_SERVICE_CARDS];
+    const cards = [...DASHBOARD_ACTION_CARDS, ...DASHBOARD_SERVICE_CARDS, ...DASHBOARD_POPULAR_LINKS];
     const ids = cards.map((card) => card.id);
 
     expect(new Set(ids).size).toBe(ids.length);
@@ -33,6 +34,8 @@ describe('dashboard constants', () => {
     expect(navLinks.every((href) => href.startsWith('/'))).toBe(true);
     expect(DASHBOARD_SUPPORT_LINKS.length).toBeGreaterThanOrEqual(2);
     expect(DASHBOARD_SUPPORT_LINKS.every((link) => link.href.startsWith('/'))).toBe(true);
+    expect(DASHBOARD_POPULAR_LINKS.length).toBeGreaterThanOrEqual(2);
+    expect(DASHBOARD_POPULAR_LINKS.every((link) => link.description.length > 0)).toBe(true);
   });
 
   it('models the contextual app sidebar groups', () => {

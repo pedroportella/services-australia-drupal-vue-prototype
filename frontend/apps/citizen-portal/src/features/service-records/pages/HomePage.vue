@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { AgdsActionCard, AgdsPanel, AgdsStatusBadge } from '@se/ui-library';
+import {
+  AgdsActionCard,
+  AgdsDivider,
+  AgdsFeatureLinkList,
+  AgdsPanel,
+  AgdsTag,
+} from '@se/ui-library';
 import {
   DASHBOARD_ACCOUNT,
-  DASHBOARD_ACTION_CARDS,
+  DASHBOARD_POPULAR_LINKS,
   DASHBOARD_SERVICE_CARDS,
   DASHBOARD_SUPPORT_LINKS,
 } from '@se/utils';
@@ -10,43 +16,40 @@ import {
 
 <template>
   <section class="dashboard-page" aria-labelledby="dashboard-heading">
-    <div class="dashboard-page__account">
-      <div class="dashboard-page__avatar" aria-hidden="true">{{ DASHBOARD_ACCOUNT.initials }}</div>
-      <div>
-        <p class="dashboard-page__context">{{ DASHBOARD_ACCOUNT.contextLabel }}</p>
-        <h1 id="dashboard-heading">Hi, {{ DASHBOARD_ACCOUNT.firstName }}</h1>
+    <div class="dashboard-page__profile-header">
+      <h1 id="dashboard-heading">{{ DASHBOARD_ACCOUNT.serviceProfileName }}</h1>
+
+      <div class="dashboard-page__profile-meta">
+        <span>Profile ID</span>
+        <AgdsTag>{{ DASHBOARD_ACCOUNT.serviceProfileId }}</AgdsTag>
       </div>
+
+      <RouterLink to="/records">View service profile details</RouterLink>
     </div>
 
-    <ul class="dashboard-page__card-grid" aria-label="Account actions">
-      <li v-for="card in DASHBOARD_ACTION_CARDS" :key="card.id">
+    <ul class="dashboard-page__card-grid" aria-label="Service record actions">
+      <li v-for="card in DASHBOARD_SERVICE_CARDS" :key="card.id">
         <AgdsActionCard
           :href="card.href"
           :title="card.title"
           :description="card.description"
           heading-level="h2"
         >
-          <template v-if="card.badgeValue" #badge>
-            <AgdsStatusBadge tone="info" :aria-label="card.badgeLabel">{{ card.badgeValue }}</AgdsStatusBadge>
-          </template>
+          <p v-if="card.meta">{{ card.meta }}</p>
         </AgdsActionCard>
       </li>
     </ul>
 
-    <section class="dashboard-page__section" aria-labelledby="services-heading">
-      <div class="dashboard-page__section-header">
-        <h2 id="services-heading">Your services</h2>
-        <p>You can start, continue or review service records from here.</p>
-      </div>
+    <AgdsDivider />
 
-      <ul class="dashboard-page__card-grid">
-        <li v-for="card in DASHBOARD_SERVICE_CARDS" :key="card.id">
-          <AgdsActionCard :href="card.href" :title="card.title" :description="card.description">
-            <p v-if="card.meta">{{ card.meta }}</p>
-          </AgdsActionCard>
-        </li>
-      </ul>
+    <section class="dashboard-page__section" aria-labelledby="popular-links-heading">
+      <h2 id="popular-links-heading">Popular links</h2>
+      <div class="dashboard-page__feature-links">
+        <AgdsFeatureLinkList :links="DASHBOARD_POPULAR_LINKS" />
+      </div>
     </section>
+
+    <AgdsDivider />
 
     <AgdsPanel title="Support">
       <p class="helper-text">Find help before starting or updating a service record.</p>

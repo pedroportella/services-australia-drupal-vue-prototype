@@ -21,6 +21,13 @@ export type DashboardSupportLink = {
   href: string;
 };
 
+export type DashboardPopularLink = {
+  id: string;
+  label: string;
+  href: string;
+  description: string;
+};
+
 export type DashboardNavigationItem = {
   label: string;
   secondaryLabel?: string;
@@ -75,6 +82,21 @@ export const DASHBOARD_SERVICE_CARDS: DashboardServiceCard[] = [
     description: 'Review records submitted through this prototype.',
     href: '/records',
     meta: 'Track existing requests',
+  },
+];
+
+export const DASHBOARD_POPULAR_LINKS: DashboardPopularLink[] = [
+  {
+    id: 'prepare-documents',
+    label: 'Prepare supporting documents',
+    href: '/records/new',
+    description: 'Check what information to gather before starting a service record.',
+  },
+  {
+    id: 'review-records',
+    label: 'Review submitted service records',
+    href: '/records',
+    description: 'Find submitted requests, current statuses and record details.',
   },
 ];
 
