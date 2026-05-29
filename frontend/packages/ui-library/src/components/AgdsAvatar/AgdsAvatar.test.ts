@@ -17,4 +17,15 @@ describe('AgdsAvatar', () => {
     expect(root.querySelector('.se-avatar')?.classList.contains('se-avatar--lg')).toBe(true);
     expect(root.querySelector('.se-avatar')?.getAttribute('aria-label')).toBe('Alex Citizen');
   });
+
+  it('supports the larger AgDS avatar sizes', () => {
+    const root = document.createElement('div');
+
+    createApp({
+      components: { AgdsAvatar },
+      template: '<AgdsAvatar name="Charlie Walker" size="xxxl" />',
+    }).mount(root);
+
+    expect(root.querySelector('.se-avatar')?.classList.contains('se-avatar--xxxl')).toBe(true);
+  });
 });

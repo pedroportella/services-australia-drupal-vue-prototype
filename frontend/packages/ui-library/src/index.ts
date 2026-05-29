@@ -5,6 +5,16 @@ export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
 export { default as AgdsCardGrid } from './components/AgdsCardGrid/AgdsCardGrid.vue';
 export { default as AgdsDivider } from './components/AgdsDivider/AgdsDivider.vue';
 export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsDocumentList.vue';
+export {
+  AgdsDropdownMenu,
+  AgdsDropdownMenuButton,
+  AgdsDropdownMenuDivider,
+  AgdsDropdownMenuGroup,
+  AgdsDropdownMenuItem,
+  AgdsDropdownMenuItemLink,
+  AgdsDropdownMenuPanel,
+} from './components/AgdsDropdownMenu';
+export type { AgdsDropdownMenuPlacement } from './components/AgdsDropdownMenu';
 export { default as AgdsEmptyState } from './components/AgdsEmptyState/AgdsEmptyState.vue';
 export { default as AgdsFeatureLinkList } from './components/AgdsFeatureLinkList/AgdsFeatureLinkList.vue';
 export type { AgdsFeatureLink } from './components/AgdsFeatureLinkList/AgdsFeatureLinkList.vue';

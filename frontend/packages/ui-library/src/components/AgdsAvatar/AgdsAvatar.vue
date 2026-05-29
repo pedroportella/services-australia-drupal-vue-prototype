@@ -5,7 +5,7 @@ const props = withDefaults(
   defineProps<{
     name: string;
     tone?: 'neutral' | 'action';
-    size?: 'sm' | 'md' | 'lg' | 'xl';
+    size?: 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl';
     ariaHidden?: boolean;
     ariaLabel?: string;
   }>(),

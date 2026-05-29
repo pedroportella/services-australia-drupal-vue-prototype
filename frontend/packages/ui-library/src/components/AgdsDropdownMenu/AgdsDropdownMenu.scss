@@ -1,0 +1,99 @@
+.se-dropdown-menu {
+  position: relative;
+  display: inline-block;
+
+  &__button[aria-expanded="true"] .se-button__icon:last-child {
+    transform: rotate(180deg);
+  }
+
+  &__panel-placeholder {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + var(--csr-space-2));
+    display: flex;
+    flex-direction: column;
+    width: 18rem;
+    max-height: min(28rem, calc(100vh - var(--csr-space-6)));
+    overflow-y: auto;
+    color: var(--agds-light-foreground-text);
+    background: var(--agds-light-background-body);
+    border: var(--csr-border-width-sm) solid var(--agds-light-border-muted);
+    box-shadow: 0 1rem 2rem rgb(0 0 0 / 20%);
+  }
+
+  &__panel--bottom,
+  &__panel--bottom-start {
+    left: 0;
+  }
+
+  &__panel--bottom-end {
+    right: 0;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: var(--csr-space-3) var(--csr-space-4);
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    background: var(--agds-light-background-body);
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__item:hover,
+  &__item--active {
+    background: var(--agds-light-background-shade);
+  }
+
+  &__item:hover &__item-label,
+  &__item--active &__item-label {
+    text-decoration: underline;
+  }
+
+  &__item-main {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    gap: var(--csr-space-3);
+  }
+
+  &__item-label {
+    min-width: 0;
+  }
+
+  &__item-icon,
+  &__item-end {
+    flex: 0 0 auto;
+  }
+
+  &__group-label {
+    display: block;
+    padding: var(--csr-space-5) var(--csr-space-4) var(--csr-space-2);
+    color: var(--agds-light-foreground-muted);
+    font-size: var(--csr-font-size-xs);
+    font-weight: var(--csr-font-weight-bold);
+    line-height: var(--csr-line-height-heading);
+  }
+
+  &__divider {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: var(--csr-border-width-sm) solid var(--agds-light-border-muted);
+  }
+}
+
