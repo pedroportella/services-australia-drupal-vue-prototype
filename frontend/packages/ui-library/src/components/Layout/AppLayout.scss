@@ -283,6 +283,7 @@
       display: flex;
       align-items: stretch;
       justify-content: space-between;
+      min-height: 5rem;
       padding-right: var(--csr-space-3);
       padding-left: var(--csr-space-3);
       background: var(--agds-light-background-body);
@@ -301,7 +302,7 @@
 
     &__account-button {
       max-width: calc(100vw - 7rem);
-      min-height: 5.25rem;
+      min-height: 5rem;
       color: var(--csr-color-primary);
       text-align: right;
     }
@@ -329,8 +330,20 @@
       margin-left: auto;
     }
 
+    &__mobile-account .se-app-layout__account-summary {
+      overflow: hidden;
+    }
+
+    &__mobile-account .se-app-layout__account-name,
+    &__mobile-account .se-app-layout__account-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     &__menu-button {
       display: inline-flex;
+      min-height: 5rem;
     }
 
     &__drawer {

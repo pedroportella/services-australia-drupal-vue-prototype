@@ -25,8 +25,17 @@ withDefaults(
 );
 
 const mobileMenuButton = ref<HTMLButtonElement | null>(null);
+const mobileDrawerPanel = ref<HTMLElement | null>(null);
 const isMobileMenuOpen = ref(false);
 const mobileSidebarId = 'mobile-app-navigation';
+const focusableSelector = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
 
 function openMobileMenu() {
   isMobileMenuOpen.value = true;
@@ -45,12 +54,46 @@ function handleMobileSidebarClick(event: MouseEvent) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key !== 'Escape' || !isMobileMenuOpen.value) {
+  if (!isMobileMenuOpen.value) {
     return;
   }
 
-  event.preventDefault();
-  closeMobileMenu();
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMobileMenu();
+    return;
+  }
+
+  if (event.key !== 'Tab') {
+    return;
+  }
+
+  const focusableElements = Array.from(
+    mobileDrawerPanel.value?.querySelectorAll<HTMLElement>(focusableSelector) ?? [],
+  ).filter((element) => !element.hasAttribute('hidden') && element.getAttribute('aria-hidden') !== 'true');
+
+  if (focusableElements.length === 0) {
+    event.preventDefault();
+    mobileDrawerPanel.value?.focus();
+    return;
+  }
+
+  const firstElement = focusableElements[0];
+  const lastElement = focusableElements.at(-1);
+
+  if (!lastElement) {
+    return;
+  }
+
+  if (event.shiftKey && document.activeElement === firstElement) {
+    event.preventDefault();
+    lastElement.focus();
+  }
+
+  if (!event.shiftKey && document.activeElement === lastElement) {
+    event.preventDefault();
+    firstElement.focus();
+  }
 }
 
 watch(isMobileMenuOpen, async (isOpen) => {
@@ -139,8 +182,10 @@ onBeforeUnmount(() => {
 
       <aside
         :id="mobileSidebarId"
+        ref="mobileDrawerPanel"
         class="se-app-layout__drawer-panel"
         :aria-label="sidebarLabel"
+        tabindex="-1"
         @click="handleMobileSidebarClick"
       >
         <div class="se-app-layout__drawer-header">

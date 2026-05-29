@@ -1,9 +1,14 @@
 /* eslint-disable vue/one-component-per-file */
 import { createApp, nextTick } from 'vue';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import AppLayout from './AppLayout.vue';
 
 describe('AppLayout', () => {
+  afterEach(() => {
+    document.body.className = '';
+    document.body.innerHTML = '';
+  });
+
   it('renders fallback header, account, sidebar, content and footer slots', () => {
     const root = document.createElement('div');
 
@@ -98,6 +103,7 @@ describe('AppLayout', () => {
 
   it('opens and closes the mobile sidebar drawer from the header menu button', async () => {
     const root = document.createElement('div');
+    document.body.append(root);
     const app = createApp({
       components: { AppLayout },
       template: `
@@ -118,6 +124,7 @@ describe('AppLayout', () => {
 
     menuButton?.click();
     await nextTick();
+    await nextTick();
 
     expect(menuButton?.getAttribute('aria-expanded')).toBe('true');
     expect(root.querySelector('.se-app-layout__drawer')).not.toBeNull();
@@ -125,6 +132,7 @@ describe('AppLayout', () => {
       'Application navigation',
     );
     expect(document.body.classList.contains('se-app-layout-mobile-nav-open')).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('.se-app-layout__drawer-close'));
 
     root.querySelector<HTMLButtonElement>('.se-app-layout__drawer-close')?.click();
     await nextTick();
@@ -132,6 +140,7 @@ describe('AppLayout', () => {
     expect(menuButton?.getAttribute('aria-expanded')).toBe('false');
     expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
     expect(document.body.classList.contains('se-app-layout-mobile-nav-open')).toBe(false);
+    expect(document.activeElement).toBe(menuButton);
 
     app.unmount();
   });
@@ -153,6 +162,7 @@ describe('AppLayout', () => {
     const menuButton = root.querySelector<HTMLButtonElement>('.se-app-layout__menu-button');
     menuButton?.click();
     await nextTick();
+    await nextTick();
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await nextTick();
@@ -161,6 +171,7 @@ describe('AppLayout', () => {
 
     menuButton?.click();
     await nextTick();
+    await nextTick();
     const navButton = Array.from(root.querySelectorAll<HTMLButtonElement>('.se-app-layout__drawer-panel button')).find(
       (button) => button.textContent === 'Records',
     );
@@ -168,6 +179,51 @@ describe('AppLayout', () => {
     await nextTick();
 
     expect(root.querySelector('.se-app-layout__drawer')).toBeNull();
+
+    app.unmount();
+  });
+
+  it('keeps keyboard focus inside the mobile sidebar drawer while open', async () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const app = createApp({
+      components: { AppLayout },
+      template: `
+        <AppLayout heading="Citizen Service Record">
+          <template #sidebar>
+            <nav>
+              <a href="/records">Records</a>
+              <button type="button">Sign out</button>
+            </nav>
+          </template>
+          <h1>Dashboard</h1>
+        </AppLayout>
+      `,
+    });
+
+    app.mount(root);
+
+    const menuButton = root.querySelector<HTMLButtonElement>('.se-app-layout__menu-button');
+    menuButton?.click();
+    await nextTick();
+    await nextTick();
+
+    const closeButton = root.querySelector<HTMLButtonElement>('.se-app-layout__drawer-close');
+    const signOutButton = Array.from(root.querySelectorAll<HTMLButtonElement>('.se-app-layout__drawer-panel button')).find(
+      (button) => button.textContent === 'Sign out',
+    );
+
+    closeButton?.focus();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true }));
+    await nextTick();
+
+    expect(document.activeElement).toBe(signOutButton);
+
+    signOutButton?.focus();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    await nextTick();
+
+    expect(document.activeElement).toBe(closeButton);
 
     app.unmount();
   });
