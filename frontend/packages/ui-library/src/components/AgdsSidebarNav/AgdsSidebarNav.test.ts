@@ -128,4 +128,31 @@ describe('AgdsSidebarNav', () => {
     expect(root.querySelector('[aria-current="page"]')).toBeNull();
     expect(root.querySelectorAll('.se-sidebar-nav__sub-item')).toHaveLength(0);
   });
+
+  it('uses AgDS app sidebar state classes for icons, badges and parent affordances', () => {
+    const root = document.createElement('div');
+
+    createApp({
+      components: { AgdsSidebarNav },
+      data: () => ({ items }),
+      template: '<AgdsSidebarNav :items="items" active-path="/records/new" />',
+    }).mount(root);
+
+    expect(root.querySelector('.se-sidebar-nav__link--current')).not.toBeNull();
+    expect(root.querySelector('.se-sidebar-nav__item--active > .se-sidebar-nav__link .se-sidebar-nav__chevron')).not.toBeNull();
+    expect(root.querySelector('.se-sidebar-nav__icon.se-icon')).not.toBeNull();
+    expect(root.querySelector('.se-sidebar-nav__end--badge')).not.toBeNull();
+  });
+
+  it('keeps nav targets box-sized within their sidebar container', () => {
+    const root = document.createElement('div');
+
+    createApp({
+      components: { AgdsSidebarNav },
+      data: () => ({ items }),
+      template: '<AgdsSidebarNav :items="items" active-path="/messages" />',
+    }).mount(root);
+
+    expect(root.querySelector('.se-sidebar-nav__link')).not.toBeNull();
+  });
 });

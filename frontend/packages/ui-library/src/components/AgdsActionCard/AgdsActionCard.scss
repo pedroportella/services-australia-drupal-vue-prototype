@@ -43,6 +43,8 @@
     gap: var(--csr-space-2);
     align-items: center;
     margin: 0;
+    font-size: var(--csr-heading-font-size-md);
+    line-height: var(--csr-heading-line-height-md);
   }
 
   &__link {

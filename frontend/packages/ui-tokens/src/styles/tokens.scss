@@ -4,6 +4,24 @@
 :root {
   --csr-font-family: var(--se-font-family-body);
   --csr-line-height: 1.5;
+  --csr-font-size-xs: 0.75rem;
+  --csr-font-size-sm: 0.875rem;
+  --csr-font-size-md: 1rem;
+  --csr-font-size-lg: 1.25rem;
+  --csr-font-size-xl: 1.375rem;
+  --csr-heading-font-size-xl: 2.5rem;
+  --csr-heading-line-height-xl: 3.25rem;
+  --csr-heading-font-size-lg: 2rem;
+  --csr-heading-line-height-lg: 2.5rem;
+  --csr-heading-font-size-md: 1.5rem;
+  --csr-heading-line-height-md: 2rem;
+  --csr-heading-font-size-sm: 1.25rem;
+  --csr-heading-line-height-sm: 1.5rem;
+  --csr-font-weight-normal: 400;
+  --csr-font-weight-bold: 700;
+  --csr-line-height-tight: 1.25;
+  --csr-line-height-heading: 1.2;
+  --csr-letter-spacing-default: 0;
   --csr-color-text: var(--se-colour-text);
   --csr-color-muted: var(--se-colour-muted);
   --csr-color-surface: var(--se-colour-surface);
@@ -42,6 +60,13 @@
   --csr-agds-field-max-width-md: 13rem;
   --csr-agds-field-max-width-lg: 18rem;
   --csr-agds-field-max-width-xl: 24rem;
+  --csr-agds-sidebar-item-padding-block: var(--csr-space-4);
+  --csr-agds-sidebar-item-padding-inline-start: var(--csr-space-5);
+  --csr-agds-sidebar-item-padding-inline-end: var(--csr-space-4);
+  --csr-agds-sidebar-subitem-padding-inline-start: 3rem;
+  --csr-agds-sidebar-item-gap: 0.75rem;
+  --csr-agds-sidebar-divider-padding: var(--csr-space-4);
+  --csr-agds-sidebar-padding-block-end: var(--csr-space-5);
   --csr-layout-max-width: 72rem;
   --csr-step-number-size: 1.5rem;
   --csr-upload-progress-max-width: 18rem;

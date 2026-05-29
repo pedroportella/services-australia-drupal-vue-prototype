@@ -1,12 +1,35 @@
 :root {
   font-family: var(--csr-font-family);
   line-height: var(--csr-line-height);
+  letter-spacing: var(--csr-letter-spacing-default);
   color: var(--csr-color-text);
   background: var(--csr-color-page);
 }
 
 body {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  font-weight: var(--csr-font-weight-bold);
+}
+
+h1 {
+  font-size: var(--csr-heading-font-size-xl);
+  line-height: var(--csr-heading-line-height-xl);
+}
+
+h2 {
+  font-size: var(--csr-heading-font-size-lg);
+  line-height: var(--csr-heading-line-height-lg);
+}
+
+h3 {
+  font-size: var(--csr-heading-font-size-sm);
+  line-height: var(--csr-heading-line-height-sm);
 }
 
 a {
