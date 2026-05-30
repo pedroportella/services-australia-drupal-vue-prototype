@@ -1,5 +1,6 @@
 .se-field {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--csr-space-2);
   margin: 0 0 var(--csr-space-4);
   max-width: var(--se-field-max-width, var(--csr-agds-field-max-width-md));
@@ -50,8 +51,8 @@
   }
 
   &__width-spacer {
+    display: none;
     height: 0;
-    margin-top: calc(-1 * var(--csr-space-2));
     overflow: hidden;
 
     &::after {

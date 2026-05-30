@@ -187,6 +187,7 @@ async function submitRecord() {
           v-model="store.draft.applicant.firstName"
           label="First name"
           required
+          max-width="xl"
           :error="hasAttemptedStep(0) ? displayErrors['applicant.firstName'] : undefined"
         />
         <AgdsTextInput
@@ -194,6 +195,7 @@ async function submitRecord() {
           v-model="store.draft.applicant.lastName"
           label="Last name"
           required
+          max-width="xl"
           :error="hasAttemptedStep(0) ? displayErrors['applicant.lastName'] : undefined"
         />
         <AgdsTextInput
@@ -202,6 +204,7 @@ async function submitRecord() {
           label="Date of birth"
           type="date"
           required
+          max-width="sm"
           :error="hasAttemptedStep(0) ? displayErrors['applicant.dateOfBirth'] : undefined"
         />
       </fieldset>
@@ -214,6 +217,7 @@ async function submitRecord() {
           label="Email"
           type="email"
           required
+          max-width="xl"
           :error="hasAttemptedStep(1) ? displayErrors['contact.email'] : undefined"
         />
         <AgdsTextInput
@@ -222,6 +226,7 @@ async function submitRecord() {
           label="Phone"
           type="tel"
           required
+          max-width="lg"
           :error="hasAttemptedStep(1) ? displayErrors['contact.phone'] : undefined"
         />
         <AgdsTextInput
@@ -229,6 +234,7 @@ async function submitRecord() {
           v-model="store.draft.contact.residentialAddress"
           label="Residential address"
           required
+          max-width="xl"
           :error="hasAttemptedStep(1) ? displayErrors['contact.residentialAddress'] : undefined"
         />
       </fieldset>
@@ -236,9 +242,24 @@ async function submitRecord() {
       <fieldset v-else-if="currentStep === 2">
         <legend>Related parties / dependants</legend>
         <AgdsPanel v-for="(party, index) in store.draft.relatedParties" :key="index">
-          <AgdsTextInput :id="`party-relationship-${index}`" v-model="party.relationship" label="Relationship" />
-          <AgdsTextInput :id="`party-first-name-${index}`" v-model="party.firstName" label="First name" />
-          <AgdsTextInput :id="`party-last-name-${index}`" v-model="party.lastName" label="Last name" />
+          <AgdsTextInput
+            :id="`party-relationship-${index}`"
+            v-model="party.relationship"
+            label="Relationship"
+            max-width="lg"
+          />
+          <AgdsTextInput
+            :id="`party-first-name-${index}`"
+            v-model="party.firstName"
+            label="First name"
+            max-width="xl"
+          />
+          <AgdsTextInput
+            :id="`party-last-name-${index}`"
+            v-model="party.lastName"
+            label="Last name"
+            max-width="xl"
+          />
           <p v-if="hasAttemptedStep(2) && displayErrors[`relatedParties.${index}`]" class="field-error">
             {{ displayErrors[`relatedParties.${index}`] }}
           </p>
