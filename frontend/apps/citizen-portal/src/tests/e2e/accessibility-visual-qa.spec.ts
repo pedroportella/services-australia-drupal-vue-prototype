@@ -70,6 +70,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppPage(page, '/records');
   await expect(page.getByLabel('Search records')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
+  await expect(page.getByLabel('Sort by')).toHaveValue('submittedAt:descending');
   await expect(page.locator('.se-search-input .se-icon')).toBeVisible();
   await expect(page.getByRole('tablist', { name: 'Record status' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'All records 25' })).toHaveAttribute('aria-selected', 'true');

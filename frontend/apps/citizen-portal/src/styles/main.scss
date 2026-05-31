@@ -206,15 +206,16 @@ textarea:focus-visible {
   }
 }
 
-.records-list-page__filters {
+.records-list-page__toolbar {
   display: grid;
   grid-template-columns: minmax(18rem, 24rem) minmax(12rem, 18rem);
   align-items: end;
   gap: var(--csr-space-6);
+  justify-content: space-between;
 }
 
 @media (max-width: 768px) {
-  .records-list-page__filters {
+  .records-list-page__toolbar {
     grid-template-columns: 1fr;
     gap: var(--csr-space-4);
   }

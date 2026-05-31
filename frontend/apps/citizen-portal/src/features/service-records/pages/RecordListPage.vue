@@ -8,6 +8,7 @@ import {
   AgdsPagination,
   AgdsPageContent,
   AgdsSearchInput,
+  AgdsSelect,
   AgdsStack,
   AgdsStatusBadge,
   AgdsTabPanel,
@@ -62,6 +63,16 @@ const sortColumnLabels: Record<RecordListSortKey, string> = {
   status: 'Status',
   submittedAt: 'Submitted',
 };
+const sortOptions = [
+  { value: 'referenceNumber:ascending', label: 'Reference (A-Z)' },
+  { value: 'referenceNumber:descending', label: 'Reference (Z-A)' },
+  { value: 'applicantName:ascending', label: 'Applicant (A-Z)' },
+  { value: 'applicantName:descending', label: 'Applicant (Z-A)' },
+  { value: 'status:ascending', label: 'Status (A-Z)' },
+  { value: 'status:descending', label: 'Status (Z-A)' },
+  { value: 'submittedAt:ascending', label: 'Submitted (oldest first)' },
+  { value: 'submittedAt:descending', label: 'Submitted (newest first)' },
+];
 
 const recordTabs = computed(() =>
   tabStatuses.map((status) => ({
@@ -116,6 +127,7 @@ const someVisibleSubmittedSelected = computed(() =>
   selectablePaginatedRecords.value.some((record) => selectedRecordIds.value.has(record.id)),
 );
 const selectAllVisibleIndeterminate = computed(() => someVisibleSubmittedSelected.value && !allVisibleSubmittedSelected.value);
+const selectedSortOption = computed(() => `${sortKey.value}:${sortDirection.value}`);
 
 const tableCaption = computed(() => {
   const filteredCount = sortedRecords.value.length;
@@ -163,6 +175,15 @@ function sortRecords(nextSortKey: string) {
   sortDirection.value = nextSortDirection;
   currentPage.value = 1;
   announceTableUpdate(`Sorted by ${sortColumnLabels[typedSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
+}
+
+function updateSortOption(nextSortOption: string) {
+  const [nextSortKey, nextSortDirection] = nextSortOption.split(':') as [RecordListSortKey, SortDirection];
+
+  sortKey.value = nextSortKey;
+  sortDirection.value = nextSortDirection;
+  currentPage.value = 1;
+  announceTableUpdate(`Sorted by ${sortColumnLabels[nextSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
 }
 
 function updateCurrentPage(nextPage: number) {
@@ -317,13 +338,24 @@ watch(sortedRecords, (records) => {
             <AgdsStack gap="lg">
               <AgdsStack gap="md">
                 <h2>{{ tab.label }}</h2>
-                <div class="records-list-page__filters" role="search" aria-label="Record filters">
-                  <AgdsSearchInput
-                    id="record-search"
-                    v-model="searchTerm"
-                    label="Search records"
-                    placeholder="Search reference or applicant"
+                <div class="records-list-page__toolbar" aria-label="Record list controls">
+                  <div class="records-list-page__search" role="search" aria-label="Record filters">
+                    <AgdsSearchInput
+                      id="record-search"
+                      v-model="searchTerm"
+                      label="Search records"
+                      placeholder="Search reference or applicant"
+                      hide-optional-label
+                    />
+                  </div>
+                  <AgdsSelect
+                    id="record-sort"
+                    :model-value="selectedSortOption"
+                    label="Sort by"
+                    :options="sortOptions"
                     hide-optional-label
+                    max-width="sm"
+                    @update:model-value="updateSortOption"
                   />
                 </div>
               </AgdsStack>
