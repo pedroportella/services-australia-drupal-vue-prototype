@@ -1,15 +1,23 @@
 .se-page-content {
   width: 100%;
+  box-sizing: border-box;
+  padding: var(--csr-space-6);
 }
 
 .se-page-content--container {
-  max-width: var(--csr-layout-max-width);
+  max-width: calc(var(--csr-layout-max-width) + (var(--csr-space-6) * 2));
 }
 
 .se-page-content--bodyText {
-  max-width: 48rem;
+  max-width: calc(48rem + (var(--csr-space-6) * 2));
 }
 
 .se-page-content--none {
   max-width: none;
+}
+
+@media (max-width: 768px) {
+  .se-page-content {
+    padding: var(--csr-space-4);
+  }
 }

@@ -56,7 +56,7 @@
 
 .se-form-page-layout {
   max-width: 76rem;
-  margin: 0 auto;
+  margin: var(--csr-space-6) auto;
   display: grid;
   grid-template-columns: minmax(0, 17.875rem) minmax(0, 50.167rem);
   gap: 8rem;
@@ -146,7 +146,7 @@
     grid-template-columns: 1fr;
     gap: var(--csr-space-5);
     max-width: none;
-    margin: 0;
+    margin: var(--csr-space-4);
 
     &__actions {
       align-items: stretch;

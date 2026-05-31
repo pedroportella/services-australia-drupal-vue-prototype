@@ -12,6 +12,8 @@ The `@se/ui-assets` package owns shared icon rendering and production-derived Se
 
 The yourGov examples are temporary comparison material for gap analysis. They should be used to inspect structure, spacing, behaviour and component contracts before implementation, but the prototype test suite should not depend on a local yourGov server being available.
 
+The main content area now uses local page/layout ownership for spacing and typography. App `main` is a neutral content landmark, routed app pages use `AgdsPageContent` and `AgdsStack` for rails and rhythm, focus-mode forms use `FormPageLayout`, and light-surface text follows the AgDS foreground scale.
+
 ## Remaining Visual QA
 
 Extend local visual checks as fixes are made against the relevant app zones:
@@ -20,15 +22,8 @@ Extend local visual checks as fixes are made against the relevant app zones:
 - sidebar groups, icons, badges, current states and mobile drawer;
 - dashboard H1, profile tag, management cards, popular links and help callout;
 - app footer divider, link row, text width and placement;
-- focus-mode form contrast between app chrome, content area and footer.
-
-Complete the main-content parity pass across dashboard, list, detail and focus-mode routes:
-
-- foreground text colour and body copy rhythm;
-- H1/H2 scale and line-height;
-- route content spacing ownership through `AgdsPageContent` and `AgdsStack`;
-- `main` padding and background behaviour;
-- dashboard, record list, record detail and focus-mode page alignment at desktop and mobile widths.
+- focus-mode form contrast between app chrome, content area and footer;
+- dashboard, record list, record detail and focus-mode alignment at desktop and mobile widths as those pages continue to change.
 
 Finish the remaining form/control parity checks:
 

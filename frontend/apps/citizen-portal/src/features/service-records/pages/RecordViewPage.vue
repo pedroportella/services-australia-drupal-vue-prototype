@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
-import { AgdsAlert, AgdsSummaryList } from '@se/ui-library';
+import { AgdsAlert, AgdsPageContent, AgdsStack, AgdsSummaryList } from '@se/ui-library';
 import { formatServiceRecordStatus } from '@se/utils';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import type { ServiceRecord } from '@se/services';
@@ -29,17 +29,21 @@ watch(() => props.id, loadRecord);
 </script>
 
 <template>
-  <section class="page-section">
-    <p class="eyebrow">Submitted record</p>
-    <h1>Record {{ id }}</h1>
+  <AgdsPageContent as="section" labelledby="record-heading">
+    <AgdsStack gap="xl">
+      <AgdsStack gap="sm">
+        <p class="eyebrow">Submitted record</p>
+        <h1 id="record-heading">Record {{ id }}</h1>
+      </AgdsStack>
 
-    <p v-if="store.loading">Loading record...</p>
-    <AgdsAlert v-else-if="store.error" tone="error">
-      <p>{{ store.error }}</p>
-    </AgdsAlert>
-    <div v-else-if="store.selectedRecord">
-      <AgdsSummaryList :items="recordSummary(store.selectedRecord)" />
-      <RecordReview :draft="store.selectedRecord" />
-    </div>
-  </section>
+      <p v-if="store.loading">Loading record...</p>
+      <AgdsAlert v-else-if="store.error" tone="error">
+        <p>{{ store.error }}</p>
+      </AgdsAlert>
+      <AgdsStack v-else-if="store.selectedRecord" gap="xl">
+        <AgdsSummaryList :items="recordSummary(store.selectedRecord)" />
+        <RecordReview :draft="store.selectedRecord" />
+      </AgdsStack>
+    </AgdsStack>
+  </AgdsPageContent>
 </template>
