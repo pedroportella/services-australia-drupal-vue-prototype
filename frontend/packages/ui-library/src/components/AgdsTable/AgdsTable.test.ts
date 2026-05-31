@@ -3,6 +3,7 @@ import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import AgdsTable from './AgdsTable.vue';
 import AgdsTableActionMenu from './AgdsTableActionMenu.vue';
+import AgdsTableAnnouncement from './AgdsTableAnnouncement.vue';
 import AgdsTableBatchActionsBar from './AgdsTableBatchActionsBar.vue';
 import AgdsTableBatchActionsTitle from './AgdsTableBatchActionsTitle.vue';
 import AgdsTableSortHeader from './AgdsTableSortHeader.vue';
@@ -14,7 +15,7 @@ const TableContentFixture = {
 
 const TableMetadataFixture = {
   components: { AgdsTable },
-  template: '<AgdsTable caption="Showing 2 records" aria-label="Submitted records" :row-count="2"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
+  template: '<AgdsTable caption="Showing 2 records" caption-description="Column headers with buttons are sortable." aria-label="Submitted records" :row-count="2"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
 };
 
 const SortHeaderFixture = {
@@ -58,6 +59,11 @@ const BatchActionsFixture = {
   `,
 };
 
+const AnnouncementFixture = {
+  components: { AgdsTableAnnouncement },
+  template: '<AgdsTableAnnouncement message="Sorted by applicant ascending." />',
+};
+
 describe('AgdsTable', () => {
   it('renders table content through the default slot', () => {
     const root = document.createElement('div');
@@ -81,7 +87,8 @@ describe('AgdsTable', () => {
     expect(scroller?.getAttribute('aria-describedby')).toBe(root.querySelector('.se-table__scroll-hint')?.id);
     expect(root.querySelector('table')?.getAttribute('aria-label')).toBe('Submitted records');
     expect(root.querySelector('table')?.getAttribute('aria-rowcount')).toBe('2');
-    expect(root.querySelector('caption')?.textContent).toBe('Showing 2 records');
+    expect(root.querySelector('caption')?.textContent).toContain('Showing 2 records');
+    expect(root.querySelector('caption .visually-hidden')?.textContent).toBe('Column headers with buttons are sortable.');
     expect(root.querySelector('.se-table__scroll-hint')?.textContent).toBe('Scroll horizontally to see more table columns.');
   });
 
@@ -130,5 +137,17 @@ describe('AgdsTable', () => {
     expect(root.querySelector('.se-table__batch-actions-bar')).not.toBeNull();
     expect(root.querySelector('.se-table__batch-actions-title')?.textContent).toContain('2 records selected');
     expect(root.querySelector('button')?.textContent).toBe('Apply action');
+  });
+
+  it('renders a polite table announcement region', () => {
+    const root = document.createElement('div');
+
+    createApp(AnnouncementFixture).mount(root);
+
+    const announcement = root.querySelector('.se-table__announcement');
+
+    expect(announcement?.getAttribute('aria-live')).toBe('polite');
+    expect(announcement?.getAttribute('aria-atomic')).toBe('true');
+    expect(announcement?.textContent).toBe('Sorted by applicant ascending.');
   });
 });

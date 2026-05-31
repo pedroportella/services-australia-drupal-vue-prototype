@@ -88,8 +88,10 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   const firstSubmittedRecordCheckbox = page.getByRole('checkbox', { name: /Select submitted record/ }).first();
 
   await firstSubmittedRecordCheckbox.check();
+  await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record selected.');
   await expect(page.getByRole('heading', { name: '1 submitted record selected', level: 3 })).toBeVisible();
   await page.getByRole('button', { name: 'Mark as under review' }).click();
+  await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record marked as under review.');
   await expect(page.getByRole('tab', { name: 'Under review 9' })).toBeVisible();
   await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
   await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
@@ -97,10 +99,12 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '0');
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '25');
   await page.getByRole('button', { name: 'Go to next page' }).click();
+  await expect(page.locator('.se-table__announcement')).toContainText('Page 2 selected.');
   await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 25 records');
   await expect(page.getByRole('status')).toContainText('11 – 20 of 25 records');
   await expect(page.getByRole('button', { name: 'Go to page 2' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: 'Applicant' }).click();
+  await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
   const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();

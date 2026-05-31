@@ -44,6 +44,7 @@ export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSum
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export {
   AgdsTableActionMenu,
+  AgdsTableAnnouncement,
   AgdsTableBatchActionsBar,
   AgdsTableBatchActionsTitle,
   AgdsTableSortHeader,

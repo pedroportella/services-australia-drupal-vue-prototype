@@ -13,6 +13,7 @@ import {
   AgdsTabPanel,
   AgdsTable,
   AgdsTableActionMenu,
+  AgdsTableAnnouncement,
   AgdsTableBatchActionsBar,
   AgdsTableBatchActionsTitle,
   AgdsTableSortHeader,
@@ -41,6 +42,7 @@ const sortDirection = ref<SortDirection>('descending');
 const currentPage = ref(1);
 const pageSize = ref(RECORDS_PAGE_SIZE);
 const selectedRecordIds = ref(new Set<string>());
+const tableAnnouncement = ref('');
 const tabStatuses: RecordListTab[] = [
   SERVICE_RECORD_STATUS_FILTER_ALL,
   'SUBMITTED',
@@ -52,6 +54,12 @@ const tabLabels: Record<RecordListTab, string> = {
   SUBMITTED: SERVICE_RECORD_STATUS_LABELS.SUBMITTED,
   UNDER_REVIEW: SERVICE_RECORD_STATUS_LABELS.UNDER_REVIEW,
   COMPLETED: SERVICE_RECORD_STATUS_LABELS.COMPLETED,
+};
+const sortColumnLabels: Record<RecordListSortKey, string> = {
+  referenceNumber: 'Reference',
+  applicantName: 'Applicant',
+  status: 'Status',
+  submittedAt: 'Submitted',
 };
 
 const recordTabs = computed(() =>
@@ -138,16 +146,27 @@ function getSortValue(record: ServiceRecordSummary, key: RecordListSortKey) {
 
 function sortRecords(nextSortKey: string) {
   const typedSortKey = nextSortKey as RecordListSortKey;
+  const nextSortDirection =
+    sortKey.value === typedSortKey && sortDirection.value === 'ascending'
+      ? 'descending'
+      : 'ascending';
 
   if (sortKey.value === typedSortKey) {
-    sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending';
+    sortDirection.value = nextSortDirection;
     currentPage.value = 1;
+    announceTableUpdate(`Sorted by ${sortColumnLabels[typedSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
     return;
   }
 
   sortKey.value = typedSortKey;
-  sortDirection.value = 'ascending';
+  sortDirection.value = nextSortDirection;
   currentPage.value = 1;
+  announceTableUpdate(`Sorted by ${sortColumnLabels[typedSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
+}
+
+function updateCurrentPage(nextPage: number) {
+  currentPage.value = nextPage;
+  announceTableUpdate(`Page ${nextPage} selected. ${tableCaption.value}.`);
 }
 
 function updatePageSize(nextPageSize: number) {
@@ -155,6 +174,7 @@ function updatePageSize(nextPageSize: number) {
 
   pageSize.value = nextPageSize;
   currentPage.value = Math.max(Math.ceil(lowestDisplayedRecord / nextPageSize), 1);
+  announceTableUpdate(`Items per page changed to ${nextPageSize}. ${tableCaption.value}.`);
 }
 
 function isRecordSelected(recordId: string) {
@@ -171,6 +191,7 @@ function updateRecordSelection(recordId: string, checked: boolean) {
   }
 
   selectedRecordIds.value = nextSelectedRecordIds;
+  announceSelectionUpdate(nextSelectedRecordIds.size);
 }
 
 function updateVisibleSelection(checked: boolean) {
@@ -185,24 +206,61 @@ function updateVisibleSelection(checked: boolean) {
   });
 
   selectedRecordIds.value = nextSelectedRecordIds;
+  announceSelectionUpdate(nextSelectedRecordIds.size);
 }
 
-function clearSelection() {
+function clearSelection(announce = true) {
+  const hadSelection = selectedRecordIds.value.size > 0;
+
   selectedRecordIds.value = new Set();
+
+  if (announce && hadSelection) {
+    announceTableUpdate('Selection cleared.');
+  }
 }
 
 function markSelectedRecordsUnderReview() {
+  const recordsToUpdateCount = selectedSubmittedCount.value;
+
   store.markSubmittedRecordsUnderReview(selectedSubmittedRecords.value.map((record) => record.id));
-  clearSelection();
+  clearSelection(false);
+
+  if (recordsToUpdateCount) {
+    const recordLabel = recordsToUpdateCount === 1 ? 'record' : 'records';
+    announceTableUpdate(`${recordsToUpdateCount} submitted ${recordLabel} marked as under review. ${tableCaption.value}.`);
+  }
+}
+
+function announceSelectionUpdate(nextSelectedCount: number) {
+  if (nextSelectedCount === 0) {
+    announceTableUpdate('No submitted records selected.');
+    return;
+  }
+
+  const recordLabel = nextSelectedCount === 1 ? 'record' : 'records';
+  announceTableUpdate(`${nextSelectedCount} submitted ${recordLabel} selected.`);
+}
+
+function announceTableUpdate(message: string) {
+  tableAnnouncement.value = message;
 }
 
 onMounted(() => {
   void store.loadRecords();
 });
 
-watch([searchTerm, activeTab], () => {
+watch(searchTerm, () => {
   currentPage.value = 1;
-  clearSelection();
+  clearSelection(false);
+
+  const messagePrefix = searchTerm.value.trim() ? 'Search applied.' : 'Search cleared.';
+  announceTableUpdate(`${messagePrefix} ${tableCaption.value}.`);
+});
+
+watch(activeTab, (nextActiveTab) => {
+  currentPage.value = 1;
+  clearSelection(false);
+  announceTableUpdate(`Filtered to ${tabLabels[nextActiveTab]}. ${tableCaption.value}.`);
 });
 
 watch(totalPages, (nextTotalPages) => {
@@ -244,7 +302,7 @@ watch(sortedRecords, (records) => {
       <AgdsAlert v-else-if="store.error" tone="error">
         <p>{{ store.error }}</p>
       </AgdsAlert>
-      <p class="visually-hidden" aria-live="polite">{{ !store.loading && !store.error ? tableCaption : '' }}</p>
+      <AgdsTableAnnouncement v-if="!store.loading && !store.error" :message="tableAnnouncement" />
 
       <AgdsTabs
         v-if="!store.loading && !store.error"
@@ -264,6 +322,7 @@ watch(sortedRecords, (records) => {
             <AgdsTable
               v-if="sortedRecords.length"
               :caption="tableCaption"
+              caption-description="Column headers with buttons are sortable."
               aria-label="Submitted records"
               :row-count="sortedRecords.length"
             >
@@ -372,11 +431,12 @@ watch(sortedRecords, (records) => {
             </AgdsTableBatchActionsBar>
             <AgdsPagination
               v-if="sortedRecords.length"
-              v-model:current-page="currentPage"
+              :current-page="currentPage"
               :page-size="pageSize"
               :total-items="sortedRecords.length"
               plural-noun="records"
               label="Submitted records pagination"
+              @update:current-page="updateCurrentPage"
               @update:page-size="updatePageSize"
             />
             <AgdsEmptyState v-else>
