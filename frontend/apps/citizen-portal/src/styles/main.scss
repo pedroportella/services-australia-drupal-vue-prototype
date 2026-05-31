@@ -172,7 +172,18 @@ textarea:focus-visible {
   }
 
   &__feature-links {
-    max-width: 48rem;
+    max-width: none;
+  }
+
+  &__support-card {
+    max-width: 34.25rem;
+    margin: 0;
+  }
+
+  &__support-card h2 {
+    margin: 0 0 var(--csr-space-4);
+    font-size: var(--csr-heading-font-size-md);
+    line-height: var(--csr-heading-line-height-md);
   }
 
   &__support-list {

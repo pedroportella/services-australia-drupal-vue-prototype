@@ -55,7 +55,8 @@ import {
 
       <AgdsDivider />
 
-      <AgdsPanel title="Support">
+      <AgdsPanel class="dashboard-page__support-card">
+        <h2>Need help?</h2>
         <p class="helper-text">Find help before starting or updating a service record.</p>
         <ul class="dashboard-page__support-list">
           <li v-for="link in DASHBOARD_SUPPORT_LINKS" :key="link.id">

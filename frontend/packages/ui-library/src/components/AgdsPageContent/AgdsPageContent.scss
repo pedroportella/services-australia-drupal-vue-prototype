@@ -1,11 +1,12 @@
 .se-page-content {
   width: 100%;
   box-sizing: border-box;
-  padding: var(--csr-space-6);
+  margin: 0 auto;
+  padding: 3rem var(--csr-space-6);
 }
 
 .se-page-content--container {
-  max-width: calc(var(--csr-layout-max-width) + (var(--csr-space-6) * 2));
+  max-width: var(--agds-container-max-width);
 }
 
 .se-page-content--bodyText {

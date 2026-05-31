@@ -16,6 +16,8 @@ The main content area now uses local page/layout ownership for spacing and typog
 
 The remaining form-control polish has been applied to the create-record flow. Text inputs, selects, textareas and file inputs now share the AgDS control border/radius/width scale, document upload controls declare explicit field widths, validation errors render with a step-level summary, and mobile progress remains collapsed by default.
 
+The dashboard gap pass has been completed against the temporary yourGov comparison material. The local dashboard now uses the app content rail more closely: 48px page-content top rhythm, 24px management-card gap, taller action cards, full-width Popular links, and a half-width `Need help?` support section.
+
 ## Remaining Visual QA
 
 Extend local visual checks as fixes are made against the relevant app zones:
@@ -31,22 +33,6 @@ Continue form/control parity checks only when new controls or states are added:
 
 - radio and checkbox groups if they become part of `/records/new`;
 - additional upload or validation states that are introduced by future workflow changes.
-
-## Dashboard Gap Analysis
-
-Compare the AgDS yourGov dashboard reference with this prototype's dashboard. Treat the reference as a temporary inspection target for gap analysis, not as an ongoing automated test dependency.
-
-Deliver a measured gap table before changing code. Cover:
-
-- route content width and vertical rhythm;
-- selected entity/profile header, tag and details link;
-- management card structure and action-card dimensions;
-- popular links and support/help callout structure;
-- divider spacing;
-- sidebar and footer interaction with the dashboard content;
-- mobile stacking, no-overflow and focus order.
-
-Then implement only the scoped fixes needed to bring the Services Australia dashboard closer to the reference while preserving the service-record domain.
 
 ## Record List Gap Analysis
 
