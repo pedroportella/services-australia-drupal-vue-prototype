@@ -71,14 +71,24 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await gotoAppPage(page, '/records');
   await expect(page.getByLabel('Search records')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
   await expect(page.locator('.se-search-input .se-icon')).toBeVisible();
-  await expect(page.locator('.se-table__caption')).toContainText(/Showing \d+ records?/);
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
+  await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('1 – 10 of 25 records');
+  await expect(page.getByLabel('Items per page')).toHaveValue('10');
+  await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Go to previous page' })).toHaveCount(0);
   await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
   await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '0');
-  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', /\d+/);
+  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '25');
+  await page.getByRole('button', { name: 'Go to next page' }).click();
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 25 records');
+  await expect(page.getByRole('status')).toContainText('11 – 20 of 25 records');
+  await expect(page.getByRole('button', { name: 'Go to page 2' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
   const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();
 
   await rowActionButton.click();

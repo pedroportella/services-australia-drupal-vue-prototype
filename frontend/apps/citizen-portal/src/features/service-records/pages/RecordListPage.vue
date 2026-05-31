@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import {
   AgdsAlert,
   AgdsEmptyState,
+  AgdsPagination,
   AgdsPageContent,
   AgdsSearchInput,
   AgdsSelect,
@@ -23,12 +24,15 @@ import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 type RecordListSortKey = 'referenceNumber' | 'applicantName' | 'status' | 'submittedAt';
 type SortDirection = 'ascending' | 'descending';
+const RECORDS_PAGE_SIZE = 10;
 
 const store = useServiceRecordStore();
 const searchTerm = ref('');
 const statusFilter = ref(SERVICE_RECORD_STATUS_FILTER_ALL);
 const sortKey = ref<RecordListSortKey>('submittedAt');
 const sortDirection = ref<SortDirection>('descending');
+const currentPage = ref(1);
+const pageSize = ref(RECORDS_PAGE_SIZE);
 
 const filteredRecords = computed(() => {
   const search = searchTerm.value.trim().toLowerCase();
@@ -54,16 +58,31 @@ const sortedRecords = computed(() => {
   });
 });
 
+const totalPages = computed(() => Math.max(Math.ceil(sortedRecords.value.length / pageSize.value), 1));
+const paginatedRecords = computed(() => {
+  const start = (currentPage.value - 1) * pageSize.value;
+
+  return sortedRecords.value.slice(start, start + pageSize.value);
+});
+
 const tableCaption = computed(() => {
   const filteredCount = sortedRecords.value.length;
   const totalCount = store.records.length;
   const recordLabel = filteredCount === 1 ? 'record' : 'records';
 
-  if (filteredCount === totalCount) {
-    return `Showing ${filteredCount} ${recordLabel}`;
+  if (filteredCount === 0) {
+    return totalCount === 0 ? 'Showing 0 records' : `Showing 0 of ${totalCount} records`;
   }
 
-  return `Showing ${filteredCount} of ${totalCount} records`;
+  const firstRecord = ((currentPage.value - 1) * pageSize.value) + 1;
+  const lastRecord = Math.min(currentPage.value * pageSize.value, filteredCount);
+  const pageRange = `Showing ${firstRecord}-${lastRecord} of ${filteredCount} ${recordLabel}`;
+
+  if (filteredCount === totalCount) {
+    return pageRange;
+  }
+
+  return `${pageRange} filtered from ${totalCount} records`;
 });
 
 function getSortValue(record: ServiceRecordSummary, key: RecordListSortKey) {
@@ -79,15 +98,34 @@ function sortRecords(nextSortKey: string) {
 
   if (sortKey.value === typedSortKey) {
     sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending';
+    currentPage.value = 1;
     return;
   }
 
   sortKey.value = typedSortKey;
   sortDirection.value = 'ascending';
+  currentPage.value = 1;
+}
+
+function updatePageSize(nextPageSize: number) {
+  const lowestDisplayedRecord = ((currentPage.value - 1) * pageSize.value) + 1;
+
+  pageSize.value = nextPageSize;
+  currentPage.value = Math.max(Math.ceil(lowestDisplayedRecord / nextPageSize), 1);
 }
 
 onMounted(() => {
   void store.loadRecords();
+});
+
+watch([searchTerm, statusFilter], () => {
+  currentPage.value = 1;
+});
+
+watch(totalPages, (nextTotalPages) => {
+  if (currentPage.value > nextTotalPages) {
+    currentPage.value = nextTotalPages;
+  }
 });
 </script>
 
@@ -164,7 +202,7 @@ onMounted(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="record in sortedRecords" :key="record.id">
+          <tr v-for="record in paginatedRecords" :key="record.id">
             <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
             <td>{{ record.applicantName }}</td>
             <td>
@@ -189,6 +227,15 @@ onMounted(() => {
           </tr>
         </tbody>
       </AgdsTable>
+      <AgdsPagination
+        v-if="!store.loading && !store.error && sortedRecords.length"
+        v-model:current-page="currentPage"
+        :page-size="pageSize"
+        :total-items="sortedRecords.length"
+        plural-noun="records"
+        label="Submitted records pagination"
+        @update:page-size="updatePageSize"
+      />
       <AgdsEmptyState v-else-if="!store.loading && !store.error">
         <p>No matching records found.</p>
       </AgdsEmptyState>

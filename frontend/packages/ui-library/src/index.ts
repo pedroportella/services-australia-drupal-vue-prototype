@@ -25,6 +25,7 @@ export { default as AgdsFooter } from './components/AgdsFooter/AgdsFooter.vue';
 export type { AgdsFooterLink } from './components/AgdsFooter/AgdsFooter.vue';
 export { default as AgdsHeader } from './components/AgdsHeader/AgdsHeader.vue';
 export { default as AgdsPageContent } from './components/AgdsPageContent/AgdsPageContent.vue';
+export { default as AgdsPagination } from './components/AgdsPagination/AgdsPagination.vue';
 export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
 export { default as AgdsProgressIndicator } from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
 export type {
