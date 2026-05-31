@@ -16,6 +16,7 @@ import {
   AgdsTableAnnouncement,
   AgdsTableBatchActionsBar,
   AgdsTableBatchActionsTitle,
+  AgdsTableHeader,
   AgdsTableSortHeader,
   AgdsTabs,
 } from '@se/ui-library';
@@ -373,7 +374,14 @@ watch(sortedRecords, (records) => {
                     :sort-direction="sortDirection"
                     @sort="sortRecords"
                   />
-                  <th class="se-table__actions-heading" scope="col">Actions</th>
+                  <AgdsTableHeader
+                    class="se-table__actions-heading"
+                    scope="col"
+                    text-align="right"
+                    width="1%"
+                  >
+                    Actions
+                  </AgdsTableHeader>
                 </tr>
               </thead>
               <tbody>

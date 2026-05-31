@@ -48,6 +48,20 @@
     font-weight: 700;
   }
 
+  &__header {
+    width: var(--se-table-header-width, auto);
+    color: var(--agds-light-foreground-text);
+    font-weight: var(--csr-font-weight-bold);
+  }
+
+  &__table &__header--center {
+    text-align: center;
+  }
+
+  &__table &__header--right {
+    text-align: right;
+  }
+
   &__table &__sortable-heading {
     padding: 0;
     vertical-align: top;

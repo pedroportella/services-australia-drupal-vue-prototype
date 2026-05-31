@@ -47,6 +47,7 @@ export {
   AgdsTableAnnouncement,
   AgdsTableBatchActionsBar,
   AgdsTableBatchActionsTitle,
+  AgdsTableHeader,
   AgdsTableSortHeader,
 } from './components/AgdsTable';
 export type { AgdsTableActionMenuItem } from './components/AgdsTable';

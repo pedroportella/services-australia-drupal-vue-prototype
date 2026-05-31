@@ -86,6 +86,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();
   await expect(page.getByRole('status')).toContainText('1 – 10 of 25 records');
+  await expect(page.locator('th.se-table__actions-heading')).toHaveCSS('text-align', 'right');
   await expect(page.getByLabel('Items per page')).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Go to previous page' })).toHaveCount(0);

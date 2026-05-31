@@ -6,6 +6,7 @@ import AgdsTableActionMenu from './AgdsTableActionMenu.vue';
 import AgdsTableAnnouncement from './AgdsTableAnnouncement.vue';
 import AgdsTableBatchActionsBar from './AgdsTableBatchActionsBar.vue';
 import AgdsTableBatchActionsTitle from './AgdsTableBatchActionsTitle.vue';
+import AgdsTableHeader from './AgdsTableHeader.vue';
 import AgdsTableSortHeader from './AgdsTableSortHeader.vue';
 
 const TableContentFixture = {
@@ -63,6 +64,20 @@ const SortHeaderStatesFixture = {
             sort-direction="descending"
             text-align="right"
           />
+        </tr>
+      </thead>
+    </table>
+  `,
+};
+
+const StaticHeaderFixture = {
+  components: { AgdsTableHeader },
+  template: `
+    <table>
+      <thead>
+        <tr>
+          <AgdsTableHeader scope="col" width="1%">Actions</AgdsTableHeader>
+          <AgdsTableHeader scope="col" text-align="right" :col-span="2" :row-span="1">Amount</AgdsTableHeader>
         </tr>
       </thead>
     </table>
@@ -177,6 +192,21 @@ describe('AgdsTable', () => {
     expect(headers[2]?.getAttribute('aria-sort')).toBe('descending');
     expect(headers[2]?.classList.contains('se-table__sortable-heading--right')).toBe(true);
     expect(headers[2]?.querySelector('.se-table__sort-icon path')?.getAttribute('d')).toBe('M12 3v17');
+  });
+
+  it('renders static table header semantics and layout props', () => {
+    const root = document.createElement('div');
+
+    createApp(StaticHeaderFixture).mount(root);
+
+    const headers = root.querySelectorAll('th');
+
+    expect(headers[0]?.getAttribute('scope')).toBe('col');
+    expect(headers[0]?.getAttribute('style')).toContain('--se-table-header-width: 1%');
+    expect(headers[0]?.textContent).toBe('Actions');
+    expect(headers[1]?.getAttribute('colspan')).toBe('2');
+    expect(headers[1]?.getAttribute('rowspan')).toBe('1');
+    expect(headers[1]?.classList.contains('se-table__header--right')).toBe(true);
   });
 
   it('renders a row action dropdown with labelled links', async () => {
