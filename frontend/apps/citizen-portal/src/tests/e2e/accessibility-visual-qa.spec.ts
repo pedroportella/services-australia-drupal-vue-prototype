@@ -79,6 +79,22 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', /\d+/);
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
+  const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();
+
+  await rowActionButton.click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'View record' })).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(rowActionButton).toBeFocused();
+
+  await rowActionButton.click();
+  await page.getByRole('menuitem', { name: 'View record' }).click();
+  await expect(page.getByRole('heading', { name: /Record/i })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+
+  await gotoAppPage(page, '/records');
   const recordLink = page.locator('.se-table a').first();
   await expect(recordLink).toBeVisible();
   await expectNoHorizontalOverflow(page);

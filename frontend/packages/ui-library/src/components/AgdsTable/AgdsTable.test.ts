@@ -1,6 +1,8 @@
 import { createApp } from 'vue';
+import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import AgdsTable from './AgdsTable.vue';
+import AgdsTableActionMenu from './AgdsTableActionMenu.vue';
 import AgdsTableSortHeader from './AgdsTableSortHeader.vue';
 
 const TableContentFixture = {
@@ -30,6 +32,17 @@ const SortHeaderFixture = {
         </tr>
       </thead>
     </table>
+  `,
+};
+
+const ActionMenuFixture = {
+  components: { AgdsTableActionMenu },
+  template: `
+    <AgdsTableActionMenu
+      id="record-actions"
+      button-label="Actions for record CSR-1001"
+      :actions="[{ label: 'View record', href: '/records/1', icon: 'records' }]"
+    />
   `,
 };
 
@@ -74,5 +87,26 @@ describe('AgdsTable', () => {
     button!.dispatchEvent(new Event('click'));
 
     expect(instance.sorted).toBe('referenceNumber');
+  });
+
+  it('renders a row action dropdown with labelled links', async () => {
+    const root = document.createElement('div');
+
+    createApp(ActionMenuFixture).mount(root);
+
+    const button = root.querySelector('button');
+
+    expect(button?.getAttribute('aria-label')).toBe('Actions for record CSR-1001');
+    expect(button?.textContent).toContain('Actions');
+
+    button?.click();
+    await nextTick();
+
+    const link = root.querySelector('a[role="menuitem"]');
+
+    expect(root.querySelector('[role="menu"]')).not.toBeNull();
+    expect(link?.textContent).toContain('View record');
+    expect(link?.getAttribute('href')).toBe('/records/1');
+    expect(root.querySelector('.se-dropdown-menu__item-icon')).not.toBeNull();
   });
 });

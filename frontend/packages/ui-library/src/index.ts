@@ -39,7 +39,8 @@ export { default as AgdsStatusBadge } from './components/AgdsStatusBadge/AgdsSta
 export { default as AgdsStack } from './components/AgdsStack/AgdsStack.vue';
 export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSummaryList.vue';
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
-export { AgdsTableSortHeader } from './components/AgdsTable';
+export { AgdsTableActionMenu, AgdsTableSortHeader } from './components/AgdsTable';
+export type { AgdsTableActionMenuItem } from './components/AgdsTable';
 export { default as AgdsTag } from './components/AgdsTag/AgdsTag.vue';
 export { default as AgdsTextInput } from './components/AgdsTextInput/AgdsTextInput.vue';
 export { default as AgdsTextarea } from './components/AgdsTextarea/AgdsTextarea.vue';

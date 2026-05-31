@@ -1,2 +1,4 @@
 export { default } from './AgdsTable.vue';
+export { default as AgdsTableActionMenu } from './AgdsTableActionMenu.vue';
+export type { AgdsTableActionMenuItem } from './AgdsTableActionMenu.vue';
 export { default as AgdsTableSortHeader } from './AgdsTableSortHeader.vue';

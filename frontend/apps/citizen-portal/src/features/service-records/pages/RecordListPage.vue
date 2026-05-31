@@ -9,6 +9,7 @@ import {
   AgdsStack,
   AgdsStatusBadge,
   AgdsTable,
+  AgdsTableActionMenu,
   AgdsTableSortHeader,
 } from '@se/ui-library';
 import {
@@ -159,6 +160,7 @@ onMounted(() => {
               :sort-direction="sortDirection"
               @sort="sortRecords"
             />
+            <th class="se-table__actions-heading" scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -171,6 +173,19 @@ onMounted(() => {
               </AgdsStatusBadge>
             </td>
             <td>{{ record.submittedAt ?? 'Not available' }}</td>
+            <td class="se-table__actions-cell">
+              <AgdsTableActionMenu
+                :id="`record-actions-${record.id}`"
+                :button-label="`Actions for record ${record.referenceNumber}`"
+                :actions="[
+                  {
+                    label: 'View record',
+                    href: `/records/${record.id}`,
+                    icon: 'records',
+                  },
+                ]"
+              />
+            </td>
           </tr>
         </tbody>
       </AgdsTable>

@@ -25,7 +25,7 @@
 
   &__table {
     width: 100%;
-    min-width: 44rem;
+    min-width: 52rem;
     border-collapse: collapse;
   }
 
@@ -98,5 +98,27 @@
   th[aria-sort="ascending"] &__sort-icon::after,
   th[aria-sort="descending"] &__sort-icon::before {
     opacity: 0.25;
+  }
+
+  &__actions-heading,
+  &__actions-cell {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  &__actions-cell {
+    text-align: right;
+  }
+
+  &__action-menu {
+    display: inline-block;
+  }
+
+  &__action-button.se-button {
+    min-height: 2.75rem;
+  }
+
+  &__action-menu .se-dropdown-menu__panel {
+    width: 12rem;
   }
 }
