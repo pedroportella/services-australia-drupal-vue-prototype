@@ -181,6 +181,10 @@ function isRecordSelected(recordId: string) {
   return selectedRecordIds.value.has(recordId);
 }
 
+function getRecordRowIndex(index: number) {
+  return ((currentPage.value - 1) * pageSize.value) + index + 1;
+}
+
 function updateRecordSelection(recordId: string, checked: boolean) {
   const nextSelectedRecordIds = new Set(selectedRecordIds.value);
 
@@ -374,9 +378,10 @@ watch(sortedRecords, (records) => {
               </thead>
               <tbody>
                 <tr
-                  v-for="record in paginatedRecords"
+                  v-for="(record, recordIndex) in paginatedRecords"
                   :key="record.id"
                   :aria-selected="isRecordSelected(record.id) || undefined"
+                  :aria-rowindex="getRecordRowIndex(recordIndex)"
                 >
                   <td class="se-table__selection-cell">
                     <AgdsCheckbox

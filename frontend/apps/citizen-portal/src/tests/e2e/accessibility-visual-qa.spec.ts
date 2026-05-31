@@ -103,6 +103,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 25 records');
   await expect(page.getByRole('status')).toContainText('11 – 20 of 25 records');
   await expect(page.getByRole('button', { name: 'Go to page 2' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.se-table__table tbody tr').first()).toHaveAttribute('aria-rowindex', '11');
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
