@@ -11,6 +11,10 @@ export {
   getMockServiceRecords,
   uploadMockSupportingDocument,
 } from './mockServiceRecordsApi';
+export {
+  MOCK_SUBMITTED_SERVICE_RECORDS,
+  createMockSubmittedServiceRecords,
+} from './mockSubmittedRecords';
 export { getRuntimeConfig, type RuntimeConfig } from './runtimeConfig';
 export { emptyServiceRecordDraft, normaliseServiceRecordDraft } from './serviceRecordDraft';
 export {

@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { createMockServiceRecord, emptyServiceRecordDraft, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from '@se/services';
+import {
+  MOCK_SUBMITTED_SERVICE_RECORDS,
+  createMockServiceRecord,
+  emptyServiceRecordDraft,
+  getMockServiceRecord,
+  getMockServiceRecords,
+  uploadMockSupportingDocument,
+} from '@se/services';
 
 describe('mock service records API', () => {
+  it('starts mock mode with enough submitted records for list pagination work', async () => {
+    const summaries = await getMockServiceRecords();
+
+    expect(MOCK_SUBMITTED_SERVICE_RECORDS).toHaveLength(24);
+    expect(summaries.length).toBeGreaterThanOrEqual(24);
+    expect(new Set(summaries.map((record) => record.status))).toEqual(new Set(['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED']));
+    expect(summaries[0]).toMatchObject({
+      referenceNumber: 'CSR-DEMO-0001',
+      applicantName: 'Amelia Nguyen',
+    });
+  });
+
   it('creates and returns service records without a backend', async () => {
     const draft = emptyServiceRecordDraft();
     draft.applicant.firstName = 'Alex';

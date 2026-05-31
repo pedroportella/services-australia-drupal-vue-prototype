@@ -1,4 +1,5 @@
 import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from './serviceRecordTypes';
+import { createMockSubmittedServiceRecords } from './mockSubmittedRecords';
 
 const mockRecordsStorageKey = 'citizen-service-record-mock-records';
 
@@ -11,20 +12,20 @@ function isBrowser() {
 
 function loadStoredRecords(): ServiceRecord[] {
   if (!isBrowser()) {
-    return [];
+    return createMockSubmittedServiceRecords();
   }
 
   const storedRecords = window.sessionStorage.getItem(mockRecordsStorageKey);
 
   if (!storedRecords) {
-    return [];
+    return createMockSubmittedServiceRecords();
   }
 
   try {
     return JSON.parse(storedRecords) as ServiceRecord[];
   } catch {
     window.sessionStorage.removeItem(mockRecordsStorageKey);
-    return [];
+    return createMockSubmittedServiceRecords();
   }
 }
 

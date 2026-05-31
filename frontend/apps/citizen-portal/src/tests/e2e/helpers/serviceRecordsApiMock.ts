@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test';
+import { createMockSubmittedServiceRecords } from '@se/services';
 import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@se/services';
 import { buildUploadedDocument } from '../utils/generateCitizenServiceRecordData';
 
@@ -50,7 +51,7 @@ async function getUploadedFileName(route: Route) {
 }
 
 export async function mockServiceRecordsApi(page: Page) {
-  const state: MockApiState = { records: [] };
+  const state: MockApiState = { records: createMockSubmittedServiceRecords() };
 
   await page.addInitScript(() => {
     window.sessionStorage.clear();
