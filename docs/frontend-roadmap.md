@@ -10,9 +10,11 @@ Reusable Vue adapters now cover the main shell, navigation, dashboard and form s
 
 The `@se/ui-assets` package owns shared icon rendering and production-derived Services Australia brand assets. App routes should consume those package exports rather than embedding SVG or brand path data locally.
 
+The yourGov examples are temporary comparison material for gap analysis. They should be used to inspect structure, spacing, behaviour and component contracts before implementation, but the prototype test suite should not depend on a local yourGov server being available.
+
 ## Remaining Visual QA
 
-Complete visual regression-style checks against the relevant yourGov reference zones:
+Extend local visual checks as fixes are made against the relevant app zones:
 
 - app header zones, brand mark, divider and account dropdown;
 - sidebar groups, icons, badges, current states and mobile drawer;
@@ -40,7 +42,7 @@ Finish the remaining form/control parity checks:
 
 ## Dashboard Gap Analysis
 
-Compare the AgDS yourGov dashboard at `http://localhost:3000/yourgov/app/dashboard` with this prototype at `http://localhost:5173/`.
+Compare the AgDS yourGov dashboard reference with this prototype's dashboard. Treat the reference as a temporary inspection target for gap analysis, not as an ongoing automated test dependency.
 
 Deliver a measured gap table before changing code. Cover:
 
@@ -56,7 +58,7 @@ Then implement only the scoped fixes needed to bring the Services Australia dash
 
 ## Record List Gap Analysis
 
-Compare the AgDS yourGov staff list at `http://localhost:3000/yourgov/app/staff` with this prototype at `http://localhost:5173/records`.
+Compare the AgDS yourGov staff-list reference with this prototype's records list. Treat the reference as a temporary inspection target for gap analysis, not as an ongoing automated test dependency.
 
 The yourGov staff-list reference shows several reusable patterns that are not yet first-class Vue wrappers in this prototype:
 
