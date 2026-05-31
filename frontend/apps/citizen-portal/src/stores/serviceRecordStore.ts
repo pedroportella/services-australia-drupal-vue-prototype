@@ -98,6 +98,23 @@ export const useServiceRecordStore = defineStore('service-records', {
         this.loading = false;
       }
     },
+    markSubmittedRecordsUnderReview(recordIds: string[]) {
+      const selectedIds = new Set(recordIds);
+
+      if (!selectedIds.size) {
+        return;
+      }
+
+      this.records = this.records.map((record) =>
+        selectedIds.has(record.id) && record.status === 'SUBMITTED'
+          ? { ...record, status: 'UNDER_REVIEW' }
+          : record,
+      );
+
+      if (this.selectedRecord && selectedIds.has(this.selectedRecord.id) && this.selectedRecord.status === 'SUBMITTED') {
+        this.selectedRecord = { ...this.selectedRecord, status: 'UNDER_REVIEW' };
+      }
+    },
     async submitDraft() {
       if (this.submitting) {
         throw new Error('Submission already in progress.');

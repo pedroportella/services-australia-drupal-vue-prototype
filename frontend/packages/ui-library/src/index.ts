@@ -3,6 +3,7 @@ export { default as AgdsAlert } from './components/AgdsAlert/AgdsAlert.vue';
 export { default as AgdsAvatar } from './components/AgdsAvatar/AgdsAvatar.vue';
 export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
 export { default as AgdsCardGrid } from './components/AgdsCardGrid/AgdsCardGrid.vue';
+export { AgdsCheckbox } from './components/AgdsCheckbox';
 export { default as AgdsDivider } from './components/AgdsDivider/AgdsDivider.vue';
 export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsDocumentList.vue';
 export {
@@ -41,7 +42,12 @@ export { default as AgdsStatusBadge } from './components/AgdsStatusBadge/AgdsSta
 export { default as AgdsStack } from './components/AgdsStack/AgdsStack.vue';
 export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSummaryList.vue';
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
-export { AgdsTableActionMenu, AgdsTableSortHeader } from './components/AgdsTable';
+export {
+  AgdsTableActionMenu,
+  AgdsTableBatchActionsBar,
+  AgdsTableBatchActionsTitle,
+  AgdsTableSortHeader,
+} from './components/AgdsTable';
 export type { AgdsTableActionMenuItem } from './components/AgdsTable';
 export { AgdsTabPanel, AgdsTabs } from './components/AgdsTabs';
 export type { AgdsTabItem } from './components/AgdsTabs';

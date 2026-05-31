@@ -85,6 +85,12 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByLabel('Items per page')).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Go to previous page' })).toHaveCount(0);
+  const firstSubmittedRecordCheckbox = page.getByRole('checkbox', { name: /Select submitted record/ }).first();
+
+  await firstSubmittedRecordCheckbox.check();
+  await expect(page.getByRole('heading', { name: '1 submitted record selected', level: 3 })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark as under review' }).click();
+  await expect(page.getByRole('tab', { name: 'Under review 9' })).toBeVisible();
   await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
   await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');

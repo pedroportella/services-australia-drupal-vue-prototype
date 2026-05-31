@@ -3,6 +3,8 @@ import { nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
 import AgdsTable from './AgdsTable.vue';
 import AgdsTableActionMenu from './AgdsTableActionMenu.vue';
+import AgdsTableBatchActionsBar from './AgdsTableBatchActionsBar.vue';
+import AgdsTableBatchActionsTitle from './AgdsTableBatchActionsTitle.vue';
 import AgdsTableSortHeader from './AgdsTableSortHeader.vue';
 
 const TableContentFixture = {
@@ -43,6 +45,16 @@ const ActionMenuFixture = {
       button-label="Actions for record CSR-1001"
       :actions="[{ label: 'View record', href: '/records/1', icon: 'records' }]"
     />
+  `,
+};
+
+const BatchActionsFixture = {
+  components: { AgdsTableBatchActionsBar, AgdsTableBatchActionsTitle },
+  template: `
+    <AgdsTableBatchActionsBar>
+      <AgdsTableBatchActionsTitle>2 records selected</AgdsTableBatchActionsTitle>
+      <button type="button">Apply action</button>
+    </AgdsTableBatchActionsBar>
   `,
 };
 
@@ -108,5 +120,15 @@ describe('AgdsTable', () => {
     expect(link?.textContent).toContain('View record');
     expect(link?.getAttribute('href')).toBe('/records/1');
     expect(root.querySelector('.se-dropdown-menu__item-icon')).not.toBeNull();
+  });
+
+  it('renders batch actions content for selected rows', () => {
+    const root = document.createElement('div');
+
+    createApp(BatchActionsFixture).mount(root);
+
+    expect(root.querySelector('.se-table__batch-actions-bar')).not.toBeNull();
+    expect(root.querySelector('.se-table__batch-actions-title')?.textContent).toContain('2 records selected');
+    expect(root.querySelector('button')?.textContent).toBe('Apply action');
   });
 });

@@ -2,6 +2,8 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import {
   AgdsAlert,
+  AgdsButton,
+  AgdsCheckbox,
   AgdsEmptyState,
   AgdsPagination,
   AgdsPageContent,
@@ -11,6 +13,8 @@ import {
   AgdsTabPanel,
   AgdsTable,
   AgdsTableActionMenu,
+  AgdsTableBatchActionsBar,
+  AgdsTableBatchActionsTitle,
   AgdsTableSortHeader,
   AgdsTabs,
 } from '@se/ui-library';
@@ -36,6 +40,7 @@ const sortKey = ref<RecordListSortKey>('submittedAt');
 const sortDirection = ref<SortDirection>('descending');
 const currentPage = ref(1);
 const pageSize = ref(RECORDS_PAGE_SIZE);
+const selectedRecordIds = ref(new Set<string>());
 const tabStatuses: RecordListTab[] = [
   SERVICE_RECORD_STATUS_FILTER_ALL,
   'SUBMITTED',
@@ -89,6 +94,19 @@ const paginatedRecords = computed(() => {
 
   return sortedRecords.value.slice(start, start + pageSize.value);
 });
+const selectablePaginatedRecords = computed(() => paginatedRecords.value.filter((record) => record.status === 'SUBMITTED'));
+const selectedSubmittedRecords = computed(() =>
+  store.records.filter((record) => selectedRecordIds.value.has(record.id) && record.status === 'SUBMITTED'),
+);
+const selectedSubmittedCount = computed(() => selectedSubmittedRecords.value.length);
+const allVisibleSubmittedSelected = computed(() =>
+  selectablePaginatedRecords.value.length > 0 &&
+  selectablePaginatedRecords.value.every((record) => selectedRecordIds.value.has(record.id)),
+);
+const someVisibleSubmittedSelected = computed(() =>
+  selectablePaginatedRecords.value.some((record) => selectedRecordIds.value.has(record.id)),
+);
+const selectAllVisibleIndeterminate = computed(() => someVisibleSubmittedSelected.value && !allVisibleSubmittedSelected.value);
 
 const tableCaption = computed(() => {
   const filteredCount = sortedRecords.value.length;
@@ -139,17 +157,66 @@ function updatePageSize(nextPageSize: number) {
   currentPage.value = Math.max(Math.ceil(lowestDisplayedRecord / nextPageSize), 1);
 }
 
+function isRecordSelected(recordId: string) {
+  return selectedRecordIds.value.has(recordId);
+}
+
+function updateRecordSelection(recordId: string, checked: boolean) {
+  const nextSelectedRecordIds = new Set(selectedRecordIds.value);
+
+  if (checked) {
+    nextSelectedRecordIds.add(recordId);
+  } else {
+    nextSelectedRecordIds.delete(recordId);
+  }
+
+  selectedRecordIds.value = nextSelectedRecordIds;
+}
+
+function updateVisibleSelection(checked: boolean) {
+  const nextSelectedRecordIds = new Set(selectedRecordIds.value);
+
+  selectablePaginatedRecords.value.forEach((record) => {
+    if (checked) {
+      nextSelectedRecordIds.add(record.id);
+    } else {
+      nextSelectedRecordIds.delete(record.id);
+    }
+  });
+
+  selectedRecordIds.value = nextSelectedRecordIds;
+}
+
+function clearSelection() {
+  selectedRecordIds.value = new Set();
+}
+
+function markSelectedRecordsUnderReview() {
+  store.markSubmittedRecordsUnderReview(selectedSubmittedRecords.value.map((record) => record.id));
+  clearSelection();
+}
+
 onMounted(() => {
   void store.loadRecords();
 });
 
 watch([searchTerm, activeTab], () => {
   currentPage.value = 1;
+  clearSelection();
 });
 
 watch(totalPages, (nextTotalPages) => {
   if (currentPage.value > nextTotalPages) {
     currentPage.value = nextTotalPages;
+  }
+});
+
+watch(sortedRecords, (records) => {
+  const selectableRecordIds = new Set(records.filter((record) => record.status === 'SUBMITTED').map((record) => record.id));
+  const nextSelectedRecordIds = new Set([...selectedRecordIds.value].filter((recordId) => selectableRecordIds.has(recordId)));
+
+  if (nextSelectedRecordIds.size !== selectedRecordIds.value.size) {
+    selectedRecordIds.value = nextSelectedRecordIds;
   }
 });
 </script>
@@ -202,6 +269,19 @@ watch(totalPages, (nextTotalPages) => {
             >
               <thead>
                 <tr>
+                  <th class="se-table__selection-heading" scope="col">
+                    <AgdsCheckbox
+                      :model-value="allVisibleSubmittedSelected"
+                      :indeterminate="selectAllVisibleIndeterminate"
+                      :disabled="!selectablePaginatedRecords.length"
+                      aria-label="Select all submitted records on this page"
+                      hide-label
+                      size="sm"
+                      @update:model-value="updateVisibleSelection"
+                    >
+                      Select all submitted records on this page
+                    </AgdsCheckbox>
+                  </th>
                   <AgdsTableSortHeader
                     label="Reference"
                     column-key="referenceNumber"
@@ -234,7 +314,25 @@ watch(totalPages, (nextTotalPages) => {
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="record in paginatedRecords" :key="record.id">
+                <tr
+                  v-for="record in paginatedRecords"
+                  :key="record.id"
+                  :aria-selected="isRecordSelected(record.id) || undefined"
+                >
+                  <td class="se-table__selection-cell">
+                    <AgdsCheckbox
+                      :model-value="isRecordSelected(record.id)"
+                      :disabled="record.status !== 'SUBMITTED'"
+                      :aria-label="record.status === 'SUBMITTED'
+                        ? `Select submitted record ${record.referenceNumber}`
+                        : `Record ${record.referenceNumber} cannot be selected because it is ${formatServiceRecordStatus(record.status).toLowerCase()}`"
+                      hide-label
+                      size="sm"
+                      @update:model-value="(checked) => updateRecordSelection(record.id, checked)"
+                    >
+                      Select submitted record {{ record.referenceNumber }}
+                    </AgdsCheckbox>
+                  </td>
                   <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
                   <td>{{ record.applicantName }}</td>
                   <td>
@@ -259,6 +357,19 @@ watch(totalPages, (nextTotalPages) => {
                 </tr>
               </tbody>
             </AgdsTable>
+            <AgdsTableBatchActionsBar v-if="selectedSubmittedCount">
+              <AgdsTableBatchActionsTitle>
+                {{ selectedSubmittedCount }} submitted {{ selectedSubmittedCount === 1 ? 'record' : 'records' }} selected
+              </AgdsTableBatchActionsTitle>
+              <div class="se-table__batch-actions-controls">
+                <AgdsButton variant="secondary" size="sm" @click="markSelectedRecordsUnderReview">
+                  Mark as under review
+                </AgdsButton>
+                <AgdsButton variant="text" size="sm" @click="clearSelection">
+                  Clear selection
+                </AgdsButton>
+              </div>
+            </AgdsTableBatchActionsBar>
             <AgdsPagination
               v-if="sortedRecords.length"
               v-model:current-page="currentPage"

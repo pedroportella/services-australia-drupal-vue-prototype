@@ -1,0 +1,85 @@
+.se-checkbox {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--csr-space-2);
+  color: var(--agds-light-foreground-text);
+  cursor: pointer;
+
+  &--disabled {
+    cursor: not-allowed;
+  }
+
+  &__control {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: var(--csr-agds-control-height-md);
+    height: var(--csr-agds-control-height-md);
+  }
+
+  &--sm &__control {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  &__input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    vertical-align: middle;
+  }
+
+  &__indicator {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--agds-light-foreground-text);
+    background: var(--agds-light-background-body);
+    border: var(--csr-agds-control-border-width) solid var(--agds-light-border);
+    border-radius: var(--csr-agds-control-radius);
+    pointer-events: none;
+  }
+
+  &__input:focus-visible + &__indicator {
+    outline: var(--csr-border-width-lg) solid var(--csr-color-focus);
+    outline-offset: var(--csr-border-width-sm);
+  }
+
+  &__input:disabled + &__indicator {
+    color: var(--agds-light-border-muted);
+    background: var(--agds-light-background-shade);
+    border-color: var(--agds-light-border-muted);
+  }
+
+  &__input[aria-invalid="true"] + &__indicator {
+    background: var(--agds-light-system-error-muted);
+    border-color: var(--agds-light-system-error);
+  }
+
+  &__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    opacity: 0;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+
+  &__input:checked + &__indicator &__icon,
+  &__input[aria-checked="mixed"] + &__indicator &__icon {
+    opacity: 1;
+  }
+
+  &__label {
+    padding-top: 0.5rem;
+  }
+
+  &--sm &__label {
+    padding-top: 0.25rem;
+  }
+}
