@@ -1,5 +1,7 @@
 # Frontend Architecture
 
+For current frontend gaps and planned parity work, see `docs/frontend-roadmap.md`.
+
 ## Overview
 
 The frontend is a Vue 3 application that provides the user-facing service record workflow.
@@ -27,11 +29,11 @@ It is responsible for guiding users through data entry, validation, document sel
 - Vitest.
 - Playwright.
 
-## Planned Workspace Shape
+## Workspace Shape
 
 The frontend is organised as a pnpm workspace. The runnable Vue app lives under `frontend/apps/citizen-portal`, while reusable frontend boundaries live under `frontend/packages`.
 
-Target shape:
+Current shape:
 
 ```txt
 frontend/
@@ -116,38 +118,72 @@ Shared frontend constants live in `frontend/packages/utils`. Repeated workflow o
 
 Application landing/dashboard display constants also live in `frontend/packages/utils`. Route pages should consume the shared dashboard account, navigation, action-card, service-card and support-link fixtures rather than hardcoding the landing page model locally.
 
-Current `ui-library` adapter spike components:
+Current `ui-library` Vue adapters:
 
 - `AgdsActionCard`
-- `AgdsHeader`
-- `AgdsFooter`
-- `Layout`
 - `AgdsAlert`
+- `AgdsAvatar`
 - `AgdsButton`
+- `AgdsCardGrid`
+- `AgdsDivider`
+- `AgdsDocumentList`
+- `AgdsDropdownMenu`
+- `AgdsDropdownMenuButton`
+- `AgdsDropdownMenuDivider`
+- `AgdsDropdownMenuGroup`
+- `AgdsDropdownMenuItem`
+- `AgdsDropdownMenuItemLink`
+- `AgdsDropdownMenuItemRadio`
+- `AgdsDropdownMenuPanel`
 - `AgdsEmptyState`
-- `AgdsFileInput`
+- `AgdsFeatureLinkList`
 - `AgdsField`
+- `AgdsFileInput`
+- `AgdsFooter`
+- `AgdsHeader`
+- `AgdsPageContent`
 - `AgdsPanel`
 - `AgdsProgressIndicator`
 - `AgdsProgressNav`
 - `AgdsReviewGrid`
 - `AgdsSelect`
+- `AgdsSidebarNav`
+- `AgdsStack`
 - `AgdsStatusBadge`
-- `AgdsTextInput`
-- `AgdsDocumentList`
 - `AgdsSummaryList`
 - `AgdsTable`
+- `AgdsTag`
+- `AgdsTextInput`
 - `AgdsTextarea`
+- `Layout`
 - `AppLayout`
 - `FormPageLayout`
 
-Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
+Routed pages should consume these components for repeated controls, messaging, tables, panels, summaries, progress indicators, sidebar navigation, dropdown menus, dashboard sections, app cards and empty states rather than keeping app-local reusable markup or styling. App-local styles should remain focused on page composition, workflow layout and feature-specific states.
 
 Use `AgdsProgressIndicator` for AgDS-style multi-step form navigation. The older `AgdsProgressNav` is a simple horizontal progress display and should not be the default for production-shaped multi-page form layouts.
 
 Workflow display primitives such as review grids, document lists and status badges also live in `ui-library`. Service-record-specific formatting helpers, status labels and status tone mappings live in `@se/utils` so pages and tests do not need to duplicate display logic.
 
 Service-record DTOs, draft factories, draft normalisation and frontend validation live in `@se/services`. The app store should consume those helpers rather than owning its own copies.
+
+`AgdsSidebarNav` owns grouped app navigation rendering. It supports context rows, icon-led items, current-page resolution, child links, badge-style end labels and chevron affordances for collapsible branches. `AppLayout` owns the desktop sidebar column, mobile drawer state, focus trapping and focus return, while the sidebar component owns navigation semantics and visual states.
+
+`AgdsDropdownMenu` and its primitives are the reusable menu wrapper set for account menus and row/action menus. Keep the compound shape rather than creating opaque one-off menus: trigger button, panel, grouped items, links, radio items and decorative dividers should remain separately testable. The current app header uses those primitives for the represented service profile account menu.
+
+`AgdsPageContent`, `AgdsStack` and `AgdsCardGrid` own common page rhythm and responsive grid behaviour. Dashboard, list and detail pages should use those layout primitives before adding route-local spacing. `AgdsTag`, `AgdsDivider`, `AgdsAvatar` and `AgdsFeatureLinkList` cover the current selected-service-profile dashboard pattern.
+
+`AgdsFooter` supports the public streamlined footer and an app-layout `variant="app"` surface. Authenticated app pages and focus-mode form pages should use the app variant so footer links, divider, acknowledgement text and copyright sit on the light app content surface.
+
+The `frontend/packages/ui-assets` package owns production-derived Services Australia brand assets and shared icons. It currently exports the Services Australia symbol, wordmark, combined logo, asset provenance metadata and `AgdsIcon`. App routes and layout components should consume those package exports rather than embedding SVG path data locally.
+
+Focus-mode rules:
+
+- Use focus mode for multi-step or high-attention form routes such as `/records/new`.
+- Hide the app sidebar and account dropdown in focus mode.
+- Keep the app header brand and app footer variant visible so the user remains inside the service shell.
+- Use `FormPageLayout` for the task grid, `AgdsProgressIndicator` as the only left-column navigation, and step actions modelled on AgDS button groups.
+- Keep focus-mode content on the light body surface; do not stack app sidebar navigation beside progress navigation.
 
 ## Application Responsibilities
 

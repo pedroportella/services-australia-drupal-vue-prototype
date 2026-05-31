@@ -87,14 +87,7 @@ docker/     Local infrastructure configuration for Nginx and PHP
 docs/       Architecture, backend, frontend, testing, and CI/CD handover notes
 ```
 
-Planning and delivery notes for future sessions sit beside this repository at the parent sandbox level:
-
-```txt
-../implementation-planning/
-../ai-notes/
-```
-
-These notes capture prototype positioning, delivery stages, quality gates, production-readiness gaps, backend hardening batches and AI/automation guardrails.
+Project-facing architecture, roadmap and reviewer guidance are tracked in `docs/`.
 
 ## Local Access
 
@@ -128,6 +121,13 @@ docs/reviewer-handover.md
 ```
 
 That document summarises the run commands, verification commands, real capabilities, simulated boundaries and production-next priorities.
+
+The current frontend architecture and delivery status are tracked in:
+
+```txt
+docs/frontend-architecture.md
+docs/frontend-roadmap.md
+```
 
 ## Full Local Verification
 

@@ -1,0 +1,91 @@
+# Frontend Roadmap
+
+## Current State
+
+The frontend is now an AgDS-aligned Vue application shell with reusable package boundaries.
+
+The application shell uses `AppLayout` for authenticated app pages and `FormPageLayout` for focused multi-step form pages. Dashboard, record list and record detail routes use the app shell with desktop sidebar navigation. The create-record route uses focus mode, hides account/sidebar chrome and keeps `AgdsProgressIndicator` as the only left-column navigation.
+
+Reusable Vue adapters now cover the main shell, navigation, dashboard and form surfaces: `AgdsSidebarNav`, `AgdsDropdownMenu` primitives, `AgdsTag`, `AgdsDivider`, `AgdsAvatar`, `AgdsFeatureLinkList`, `AgdsPageContent`, `AgdsStack`, `AgdsCardGrid`, `AgdsFooter variant="app"`, form fields, progress indicator, tables, panels, summaries, empty states and status badges.
+
+The `@se/ui-assets` package owns shared icon rendering and production-derived Services Australia brand assets. App routes should consume those package exports rather than embedding SVG or brand path data locally.
+
+## Remaining Visual QA
+
+Complete visual regression-style checks against the relevant yourGov reference zones:
+
+- app header zones, brand mark, divider and account dropdown;
+- sidebar groups, icons, badges, current states and mobile drawer;
+- dashboard H1, profile tag, management cards, popular links and help callout;
+- app footer divider, link row, text width and placement;
+- focus-mode form contrast between app chrome, content area and footer.
+
+Complete the main-content parity pass across dashboard, list, detail and focus-mode routes:
+
+- foreground text colour and body copy rhythm;
+- H1/H2 scale and line-height;
+- route content spacing ownership through `AgdsPageContent` and `AgdsStack`;
+- `main` padding and background behaviour;
+- dashboard, record list, record detail and focus-mode page alignment at desktop and mobile widths.
+
+Finish the remaining form/control parity checks:
+
+- select widths and native icon spacing;
+- textarea sizing and field rhythm;
+- file upload/document states;
+- validation summary behaviour;
+- radio and checkbox groups if they become part of `/records/new`;
+- mobile progress collapse;
+- responsive field-width behaviour on narrow viewports.
+
+## Dashboard Gap Analysis
+
+Compare the AgDS yourGov dashboard at `http://localhost:3000/yourgov/app/dashboard` with this prototype at `http://localhost:5173/`.
+
+Deliver a measured gap table before changing code. Cover:
+
+- route content width and vertical rhythm;
+- selected entity/profile header, tag and details link;
+- management card structure and action-card dimensions;
+- popular links and support/help callout structure;
+- divider spacing;
+- sidebar and footer interaction with the dashboard content;
+- mobile stacking, no-overflow and focus order.
+
+Then implement only the scoped fixes needed to bring the Services Australia dashboard closer to the reference while preserving the service-record domain.
+
+## Record List Gap Analysis
+
+Compare the AgDS yourGov staff list at `http://localhost:3000/yourgov/app/staff` with this prototype at `http://localhost:5173/records`.
+
+The yourGov staff-list reference shows several reusable patterns that are not yet first-class Vue wrappers in this prototype:
+
+- `AgdsTabs` and `AgdsTabPanel` for list subsections such as records and requests;
+- `AgdsNotificationBadge` for tab counts, sidebar counts and compact status counters;
+- `AgdsSearchInput` for icon-led search fields;
+- `AgdsSwitch` for boolean filters;
+- `AgdsCheckbox` for row selection and select-all controls;
+- a richer `AgdsDataTable` or expanded `AgdsTable` contract for sortable headers, row selection, row actions, `aria-rowcount`, sticky/scroller affordances and status announcements;
+- `AgdsTableScroller` for horizontal table shadows and scroll controls;
+- `AgdsPagination` for page controls, item counts and items-per-page selection;
+- `AgdsSectionAlert` dismiss behaviour if list-level success messages become part of the local workflow;
+- row action dropdown composition using the existing `AgdsDropdownMenu` primitives.
+
+Deliver a wrapper plan before implementation. Prefer small, reusable AgDS-style adapters with colocated SCSS and tests over route-local list markup. After the plan is clear, implement the record-list fixes in scoped slices: filters/search, table/scroller, row actions, pagination, then mobile and accessibility verification.
+
+## Verification
+
+Run the frontend-only gate after each completed slice:
+
+```bash
+pnpm --dir frontend lint
+pnpm --dir frontend test
+pnpm --dir frontend build
+pnpm --dir frontend test:e2e
+```
+
+Run Docker/API-backed E2E when the FE-only visual and component parity work is stable:
+
+```bash
+pnpm --dir frontend test:e2e:real
+```
