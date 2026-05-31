@@ -95,6 +95,9 @@ importers:
 
   packages/ui-library:
     dependencies:
+      '@se/ui-assets':
+        specifier: workspace:*
+        version: link:../ui-assets
       '@se/ui-tokens':
         specifier: workspace:*
         version: link:../ui-tokens

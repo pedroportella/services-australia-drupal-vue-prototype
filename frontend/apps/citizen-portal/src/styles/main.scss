@@ -194,21 +194,17 @@ textarea:focus-visible {
   }
 }
 
-.filter-panel {
+.records-list-page__filters {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(var(--csr-summary-label-width), 1fr);
-  gap: var(--csr-space-4);
-  margin: var(--csr-space-5) 0;
-  padding: var(--csr-space-4);
-  border: var(--csr-border-width-sm) solid var(--csr-color-border);
-  border-radius: var(--csr-radius-lg);
-  background: var(--csr-color-surface-muted);
+  grid-template-columns: minmax(18rem, 24rem) minmax(12rem, 18rem);
+  align-items: end;
+  gap: var(--csr-space-6);
 }
 
 @media (max-width: 768px) {
-  .filter-panel {
+  .records-list-page__filters {
     grid-template-columns: 1fr;
-    padding: var(--csr-space-3);
+    gap: var(--csr-space-4);
   }
 }
 

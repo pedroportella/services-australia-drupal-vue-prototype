@@ -70,6 +70,9 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoAppPage(page, '/records');
   await expect(page.getByLabel('Search records')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
+  await expect(page.locator('.se-search-input .se-icon')).toBeVisible();
+  await expect(page.locator('.se-table__caption')).toContainText(/Showing \d+ records?/);
+  await expect(page.locator('.se-table[data-table-scroller]')).toBeVisible();
   const recordLink = page.locator('.se-table a').first();
   await expect(recordLink).toBeVisible();
   await expectNoHorizontalOverflow(page);

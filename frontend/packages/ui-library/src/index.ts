@@ -33,6 +33,7 @@ export type {
 } from './components/AgdsProgressIndicator/AgdsProgressIndicator.vue';
 export { default as AgdsProgressNav } from './components/AgdsProgressNav/AgdsProgressNav.vue';
 export { default as AgdsReviewGrid } from './components/AgdsReviewGrid/AgdsReviewGrid.vue';
+export { default as AgdsSearchInput } from './components/AgdsSearchInput/AgdsSearchInput.vue';
 export { default as AgdsSelect } from './components/AgdsSelect/AgdsSelect.vue';
 export { default as AgdsStatusBadge } from './components/AgdsStatusBadge/AgdsStatusBadge.vue';
 export { default as AgdsStack } from './components/AgdsStack/AgdsStack.vue';

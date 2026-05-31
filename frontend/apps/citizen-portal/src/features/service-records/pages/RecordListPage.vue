@@ -4,11 +4,11 @@ import {
   AgdsAlert,
   AgdsEmptyState,
   AgdsPageContent,
+  AgdsSearchInput,
   AgdsSelect,
   AgdsStack,
   AgdsStatusBadge,
   AgdsTable,
-  AgdsTextInput,
 } from '@se/ui-library';
 import {
   formatServiceRecordStatus,
@@ -36,6 +36,18 @@ const filteredRecords = computed(() => {
   });
 });
 
+const tableCaption = computed(() => {
+  const filteredCount = filteredRecords.value.length;
+  const totalCount = store.records.length;
+  const recordLabel = filteredCount === 1 ? 'record' : 'records';
+
+  if (filteredCount === totalCount) {
+    return `Showing ${filteredCount} ${recordLabel}`;
+  }
+
+  return `Showing ${filteredCount} of ${totalCount} records`;
+});
+
 onMounted(() => {
   void store.loadRecords();
 });
@@ -50,15 +62,13 @@ onMounted(() => {
         <p class="helper-text">Search and filter records submitted through the Drupal API vertical slice.</p>
       </AgdsStack>
 
-      <div class="filter-panel" aria-label="Record filters">
-        <AgdsTextInput
+      <div class="records-list-page__filters" aria-label="Record filters">
+        <AgdsSearchInput
           id="record-search"
           v-model="searchTerm"
           label="Search records"
-          type="search"
           placeholder="Search reference or applicant"
           hide-optional-label
-          block
         />
         <AgdsSelect
           id="record-status"
@@ -66,7 +76,7 @@ onMounted(() => {
           label="Status"
           :options="SERVICE_RECORD_STATUS_OPTIONS"
           hide-optional-label
-          block
+          max-width="lg"
         />
       </div>
 
@@ -74,7 +84,7 @@ onMounted(() => {
       <AgdsAlert v-else-if="store.error" tone="error">
         <p>{{ store.error }}</p>
       </AgdsAlert>
-      <AgdsTable v-else-if="filteredRecords.length">
+      <AgdsTable v-else-if="filteredRecords.length" :caption="tableCaption" aria-label="Submitted records">
         <thead>
           <tr>
             <th scope="col">Reference</th>

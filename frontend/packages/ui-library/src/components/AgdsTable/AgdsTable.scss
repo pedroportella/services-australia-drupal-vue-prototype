@@ -1,4 +1,6 @@
 .se-table {
+  width: 100%;
+  border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
   overflow-x: auto;
 
   &__table {
@@ -6,10 +8,22 @@
     border-collapse: collapse;
   }
 
+  &__caption {
+    margin: 0 0 var(--csr-space-3);
+    color: var(--csr-color-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+  }
+
   &__table th,
   &__table td {
-    padding: var(--csr-space-3);
+    padding: var(--csr-space-4) var(--csr-space-3);
     text-align: left;
     border-bottom: var(--csr-border-width-sm) solid var(--csr-color-border);
+  }
+
+  &__table th {
+    font-weight: 700;
   }
 }

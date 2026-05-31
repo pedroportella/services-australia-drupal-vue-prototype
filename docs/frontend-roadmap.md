@@ -53,6 +53,8 @@ The yourGov staff-list reference shows several reusable patterns that are not ye
 
 Deliver a wrapper plan before implementation. Prefer small, reusable AgDS-style adapters with colocated SCSS and tests over route-local list markup. After the plan is clear, implement the record-list fixes in scoped slices: filters/search, table/scroller, row actions, pagination, then mobile and accessibility verification.
 
+The first record-list slice has started with reusable search and table metadata primitives. The records route now uses an icon-led search input adapter, inline filter controls and table caption/label support instead of a generic route-local filter card. Remaining slices should continue through tabs/count badges, richer table scroller behaviour, row actions, pagination, selection controls only if needed, and responsive/mobile verification.
+
 ## Verification
 
 Run the frontend-only gate after each completed slice:

@@ -7,6 +7,7 @@ export const AGDS_ICON_PATHS = {
   help: ['M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7', 'M12 17h.01'],
   messages: ['M4 6h16v11H7l-3 3Z'],
   records: ['M7 3h7l4 4v14H7Z', 'M14 3v5h5', 'M10 13h6', 'M10 17h4'],
+  search: ['m21 21-4.35-4.35', 'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z'],
   settings: [
     'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
     'M12 3v3',
