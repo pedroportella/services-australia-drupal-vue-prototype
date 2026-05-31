@@ -34,26 +34,23 @@ Continue form/control parity checks only when new controls or states are added:
 - radio and checkbox groups if they become part of `/records/new`;
 - additional upload or validation states that are introduced by future workflow changes.
 
-## Record List Gap Analysis
+## Record List Status
 
 Compare the AgDS yourGov staff-list reference with this prototype's records list. Treat the reference as a temporary inspection target for gap analysis, not as an ongoing automated test dependency.
 
-The yourGov staff-list reference shows several reusable patterns that are not yet first-class Vue wrappers in this prototype:
+The record-list parity slices for the current prototype scope are complete. The records route now uses:
 
-- `AgdsTabs` and `AgdsTabPanel` for list subsections such as records and requests;
-- `AgdsNotificationBadge` for tab counts, sidebar counts and compact status counters;
-- `AgdsSearchInput` for icon-led search fields;
-- `AgdsSwitch` for boolean filters;
-- `AgdsCheckbox` for row selection and select-all controls;
-- a richer `AgdsDataTable` or expanded `AgdsTable` contract for sortable headers, row selection, row actions, `aria-rowcount`, sticky/scroller affordances and status announcements;
-- `AgdsTableScroller` for horizontal table shadows and scroll controls;
-- `AgdsPagination` for page controls, item counts and items-per-page selection;
-- `AgdsSectionAlert` dismiss behaviour if list-level success messages become part of the local workflow;
-- row action dropdown composition using the existing `AgdsDropdownMenu` primitives.
+- `AgdsSearchInput` for icon-led search;
+- `AgdsTabs`, `AgdsTabPanel` and `AgdsNotificationBadge` for status-backed list subsections and counts;
+- `AgdsTable` with captions, row-count metadata, conditional horizontal-scroller focus, scroll hint behaviour and interaction announcements;
+- `AgdsTableSortHeader` and `AgdsTableHeader` for sortable and static column headers;
+- `AgdsTableActionMenu` built from `AgdsDropdownMenu` primitives for row actions;
+- `AgdsPagination` for range text, page controls and items-per-page selection;
+- `AgdsCheckbox`, selected-row state and table batch-action primitives for the submitted-record bulk workflow.
 
-Deliver a wrapper plan before implementation. Prefer small, reusable AgDS-style adapters with colocated SCSS and tests over route-local list markup. After the plan is clear, implement the record-list fixes in scoped slices: filters/search, table/scroller, row actions, pagination, then mobile and accessibility verification.
+The local mock record dataset now contains enough varied records to exercise search, status tabs, sorting, pagination, row actions and selection. Browser coverage verifies desktop/mobile no-overflow behaviour, table semantics, pagination state, row indexes, action menu focus return, selection announcements and bulk review updates.
 
-The first record-list slices have started with reusable search and table metadata primitives. The records route now uses an icon-led search input adapter, inline filter controls, visible result-count captions, row-count metadata, sortable table headers and an explicit focusable table scroller instead of a generic route-local filter card. Remaining slices should continue through tabs/count badges if real subsections are added, row actions, pagination, selection controls only if needed, and responsive/mobile verification.
+Remaining record-list work is conditional on future workflow changes, not an outstanding frontend parity slice. Add new adapters only if the product surface introduces new states such as list-level dismissible success messages, additional boolean filters or richer backend-backed lifecycle actions.
 
 ## Verification
 
