@@ -1,5 +1,8 @@
 export const AGDS_ICON_PATHS = {
   account: ['M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8a7 7 0 0 1 14 0'],
+  'arrow-down': ['M12 3v17', 'M17 16l-5 5-5-5'],
+  'arrow-up': ['M12 21V4', 'M7 8l5-5 5 5'],
+  'arrow-up-down': ['m17 16-4.646 4.646a.5.5 0 0 1-.708 0L7 16', 'm7 7.793 4.646-4.646a.5.5 0 0 1 .708 0L17 7.793'],
   back: ['M11 6 5 12l6 6', 'M6 12h13'],
   'chevron-down': ['m6 9 6 6 6-6'],
   'chevron-right': ['m9 6 6 6-6 6'],

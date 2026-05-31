@@ -38,6 +38,37 @@ const SortHeaderFixture = {
   `,
 };
 
+const SortHeaderStatesFixture = {
+  components: { AgdsTableSortHeader },
+  template: `
+    <table>
+      <thead>
+        <tr>
+          <AgdsTableSortHeader
+            label="Reference"
+            column-key="referenceNumber"
+            sort-key="referenceNumber"
+            sort-direction="ascending"
+          />
+          <AgdsTableSortHeader
+            label="Applicant"
+            column-key="applicantName"
+            sort-key="referenceNumber"
+            sort-direction="ascending"
+          />
+          <AgdsTableSortHeader
+            label="Status"
+            column-key="status"
+            sort-key="status"
+            sort-direction="descending"
+            text-align="right"
+          />
+        </tr>
+      </thead>
+    </table>
+  `,
+};
+
 const ActionMenuFixture = {
   components: { AgdsTableActionMenu },
   template: `
@@ -121,11 +152,31 @@ describe('AgdsTable', () => {
     const button = root.querySelector('button');
 
     expect(header?.getAttribute('aria-sort')).toBe('ascending');
+    expect(header?.classList.contains('se-table__sortable-heading--active')).toBe(true);
     expect(button?.textContent).toContain('Reference');
+    expect(root.querySelector('.se-table__sort-icon path')?.getAttribute('d')).toBe('M12 21V4');
 
     button!.dispatchEvent(new Event('click'));
 
     expect(instance.sorted).toBe('referenceNumber');
+  });
+
+  it('renders inactive and descending sortable header states', () => {
+    const root = document.createElement('div');
+
+    createApp(SortHeaderStatesFixture).mount(root);
+
+    const headers = root.querySelectorAll('th');
+
+    expect(headers[0]?.getAttribute('aria-sort')).toBe('ascending');
+    expect(headers[1]?.hasAttribute('aria-sort')).toBe(false);
+    expect(headers[1]?.classList.contains('se-table__sortable-heading--active')).toBe(false);
+    expect(headers[1]?.querySelector('.se-table__sort-icon path')?.getAttribute('d')).toBe(
+      'm17 16-4.646 4.646a.5.5 0 0 1-.708 0L7 16',
+    );
+    expect(headers[2]?.getAttribute('aria-sort')).toBe('descending');
+    expect(headers[2]?.classList.contains('se-table__sortable-heading--right')).toBe(true);
+    expect(headers[2]?.querySelector('.se-table__sort-icon path')?.getAttribute('d')).toBe('M12 3v17');
   });
 
   it('renders a row action dropdown with labelled links', async () => {

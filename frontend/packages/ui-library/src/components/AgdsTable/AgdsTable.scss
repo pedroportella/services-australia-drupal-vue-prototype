@@ -48,16 +48,26 @@
     font-weight: 700;
   }
 
+  &__table &__sortable-heading {
+    padding: 0;
+    vertical-align: top;
+  }
+
+  &__table &__sortable-heading--active {
+    border-bottom: var(--csr-border-width-lg) solid var(--agds-light-selected);
+  }
+
   &__sort-button {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    width: 100%;
     gap: var(--csr-space-2);
-    margin: calc(var(--csr-space-2) * -1);
-    padding: var(--csr-space-2);
+    padding: var(--csr-space-3);
     border: 0;
     appearance: none;
     background: transparent;
-    color: var(--csr-color-primary);
+    color: var(--agds-light-foreground-text);
     cursor: pointer;
     font: inherit;
     font-weight: 700;
@@ -66,38 +76,36 @@
     text-underline-offset: 0.18em;
   }
 
-  &__sort-icon {
-    position: relative;
-    width: 1rem;
-    height: 1rem;
-    flex: 0 0 auto;
-
-    &::before,
-    &::after {
-      position: absolute;
-      left: 50%;
-      width: 0;
-      height: 0;
-      border-right: 0.25rem solid transparent;
-      border-left: 0.25rem solid transparent;
-      content: "";
-      transform: translateX(-50%);
-    }
-
-    &::before {
-      top: 0.125rem;
-      border-bottom: 0.3125rem solid currentColor;
-    }
-
-    &::after {
-      bottom: 0.125rem;
-      border-top: 0.3125rem solid currentColor;
-    }
+  &__sort-button:hover {
+    background: var(--agds-light-background-shade);
+    text-decoration: none;
   }
 
-  th[aria-sort="ascending"] &__sort-icon::after,
-  th[aria-sort="descending"] &__sort-icon::before {
-    opacity: 0.25;
+  &__sort-button:hover &__sort-icon {
+    color: var(--agds-light-foreground-text);
+    transform: scale(1.08);
+  }
+
+  &__sort-label {
+    min-width: 0;
+  }
+
+  &__sortable-heading--center &__sort-label {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  &__sortable-heading--right &__sort-label {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  &__sort-icon {
+    flex: 0 0 auto;
+    color: var(--agds-light-foreground-action);
+    transition:
+      color 0.2s ease,
+      transform 0.2s ease;
   }
 
   &__actions-heading,
