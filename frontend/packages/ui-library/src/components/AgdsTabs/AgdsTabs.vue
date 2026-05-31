@@ -133,7 +133,12 @@ function handleKeydown(event: KeyboardEvent) {
       >
         <span class="se-tabs__tab-content">
           <span class="se-tabs__tab-label">{{ tab.label }}</span>
-          <AgdsNotificationBadge v-if="typeof tab.count === 'number'" :value="tab.count" tone="action" />
+          <AgdsNotificationBadge
+            v-if="typeof tab.count === 'number'"
+            :value="tab.count"
+            tone="action"
+            aria-hidden="true"
+          />
         </span>
       </button>
     </div>

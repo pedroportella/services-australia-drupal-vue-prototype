@@ -29,6 +29,7 @@ describe('AgdsTabs', () => {
     expect(root.querySelector('#records-tabs-all-panel')?.getAttribute('role')).toBe('tabpanel');
     expect(root.querySelector('.se-tabs__tab-content')).not.toBeNull();
     expect(root.querySelector('.se-notification-badge')?.textContent).toBe('24');
+    expect(root.querySelector('.se-notification-badge')?.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelector('.se-notification-badge--action')).not.toBeNull();
   });
 
@@ -54,6 +55,18 @@ describe('AgdsTabs', () => {
     root.querySelector('#records-tabs-submitted-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
     await nextTick();
     expect(instance.activeTab).toBe('completed');
+
+    root.querySelector('#records-tabs-completed-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    await nextTick();
+    expect(instance.activeTab).toBe('submitted');
+
+    root.querySelector('#records-tabs-submitted-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    await nextTick();
+    expect(instance.activeTab).toBe('completed');
+
+    root.querySelector('#records-tabs-completed-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    await nextTick();
+    expect(instance.activeTab).toBe('all');
   });
 
   it('switches to vertical orientation and arrow key behaviour below the small breakpoint', async () => {
@@ -80,6 +93,14 @@ describe('AgdsTabs', () => {
     root.querySelector('#records-tabs-all-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     await nextTick();
     expect(instance.activeTab).toBe('submitted');
+
+    root.querySelector('#records-tabs-submitted-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await nextTick();
+    expect(instance.activeTab).toBe('submitted');
+
+    root.querySelector('#records-tabs-submitted-tab')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+    await nextTick();
+    expect(instance.activeTab).toBe('all');
 
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
     window.dispatchEvent(new Event('resize'));
