@@ -148,6 +148,8 @@ test('keeps main-area spacing and typography owned by page layouts', async ({ pa
   await expectHeadingScale(page, 'Submitted records');
   await expect(page.locator('.page-section')).toHaveCount(0);
   await expect(page.locator('.se-page-content').first()).toBeVisible();
+  await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('.se-table__scroll-hint')).toHaveCount(0);
 
   await gotoAppPage(page, '/records/new');
   await expectMainAreaRhythm(page);
