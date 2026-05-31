@@ -26,4 +26,56 @@
   &__table th {
     font-weight: 700;
   }
+
+  &__sort-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--csr-space-2);
+    margin: calc(var(--csr-space-2) * -1);
+    padding: var(--csr-space-2);
+    border: 0;
+    appearance: none;
+    background: transparent;
+    color: var(--csr-color-primary);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  &__sort-icon {
+    position: relative;
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+
+    &::before,
+    &::after {
+      position: absolute;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-right: 0.25rem solid transparent;
+      border-left: 0.25rem solid transparent;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    &::before {
+      top: 0.125rem;
+      border-bottom: 0.3125rem solid currentColor;
+    }
+
+    &::after {
+      bottom: 0.125rem;
+      border-top: 0.3125rem solid currentColor;
+    }
+  }
+
+  th[aria-sort="ascending"] &__sort-icon::after,
+  th[aria-sort="descending"] &__sort-icon::before {
+    opacity: 0.25;
+  }
 }

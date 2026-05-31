@@ -1,6 +1,7 @@
 import { createApp } from 'vue';
 import { describe, expect, it } from 'vitest';
 import AgdsTable from './AgdsTable.vue';
+import AgdsTableSortHeader from './AgdsTableSortHeader.vue';
 
 const TableContentFixture = {
   components: { AgdsTable },
@@ -9,7 +10,27 @@ const TableContentFixture = {
 
 const TableMetadataFixture = {
   components: { AgdsTable },
-  template: '<AgdsTable caption="Showing 2 records" aria-label="Submitted records"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
+  template: '<AgdsTable caption="Showing 2 records" aria-label="Submitted records" :row-count="2"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
+};
+
+const SortHeaderFixture = {
+  components: { AgdsTableSortHeader },
+  data: () => ({ sorted: '' }),
+  template: `
+    <table>
+      <thead>
+        <tr>
+          <AgdsTableSortHeader
+            label="Reference"
+            column-key="referenceNumber"
+            sort-key="referenceNumber"
+            sort-direction="ascending"
+            @sort="sorted = $event"
+          />
+        </tr>
+      </thead>
+    </table>
+  `,
 };
 
 describe('AgdsTable', () => {
@@ -28,6 +49,23 @@ describe('AgdsTable', () => {
 
     expect(root.querySelector('.se-table')?.getAttribute('data-table-scroller')).toBe('');
     expect(root.querySelector('table')?.getAttribute('aria-label')).toBe('Submitted records');
+    expect(root.querySelector('table')?.getAttribute('aria-rowcount')).toBe('2');
     expect(root.querySelector('caption')?.textContent).toBe('Showing 2 records');
+  });
+
+  it('renders sortable header semantics and emits sort requests', () => {
+    const root = document.createElement('div');
+    const app = createApp(SortHeaderFixture);
+    const instance = app.mount(root) as unknown as { sorted: string };
+
+    const header = root.querySelector('th');
+    const button = root.querySelector('button');
+
+    expect(header?.getAttribute('aria-sort')).toBe('ascending');
+    expect(button?.textContent).toContain('Reference');
+
+    button!.dispatchEvent(new Event('click'));
+
+    expect(instance.sorted).toBe('referenceNumber');
   });
 });

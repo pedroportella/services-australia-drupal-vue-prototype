@@ -9,6 +9,7 @@ import {
   AgdsStack,
   AgdsStatusBadge,
   AgdsTable,
+  AgdsTableSortHeader,
 } from '@se/ui-library';
 import {
   formatServiceRecordStatus,
@@ -16,11 +17,17 @@ import {
   SERVICE_RECORD_STATUS_FILTER_ALL,
   SERVICE_RECORD_STATUS_OPTIONS,
 } from '@se/utils';
+import type { ServiceRecordSummary } from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
+
+type RecordListSortKey = 'referenceNumber' | 'applicantName' | 'status' | 'submittedAt';
+type SortDirection = 'ascending' | 'descending';
 
 const store = useServiceRecordStore();
 const searchTerm = ref('');
 const statusFilter = ref(SERVICE_RECORD_STATUS_FILTER_ALL);
+const sortKey = ref<RecordListSortKey>('submittedAt');
+const sortDirection = ref<SortDirection>('descending');
 
 const filteredRecords = computed(() => {
   const search = searchTerm.value.trim().toLowerCase();
@@ -36,8 +43,18 @@ const filteredRecords = computed(() => {
   });
 });
 
+const sortedRecords = computed(() => {
+  return [...filteredRecords.value].sort((firstRecord, secondRecord) => {
+    const firstValue = getSortValue(firstRecord, sortKey.value);
+    const secondValue = getSortValue(secondRecord, sortKey.value);
+    const comparison = firstValue.localeCompare(secondValue, undefined, { numeric: true, sensitivity: 'base' });
+
+    return sortDirection.value === 'ascending' ? comparison : comparison * -1;
+  });
+});
+
 const tableCaption = computed(() => {
-  const filteredCount = filteredRecords.value.length;
+  const filteredCount = sortedRecords.value.length;
   const totalCount = store.records.length;
   const recordLabel = filteredCount === 1 ? 'record' : 'records';
 
@@ -47,6 +64,26 @@ const tableCaption = computed(() => {
 
   return `Showing ${filteredCount} of ${totalCount} records`;
 });
+
+function getSortValue(record: ServiceRecordSummary, key: RecordListSortKey) {
+  if (key === 'status') {
+    return formatServiceRecordStatus(record.status);
+  }
+
+  return record[key] ?? '';
+}
+
+function sortRecords(nextSortKey: string) {
+  const typedSortKey = nextSortKey as RecordListSortKey;
+
+  if (sortKey.value === typedSortKey) {
+    sortDirection.value = sortDirection.value === 'ascending' ? 'descending' : 'ascending';
+    return;
+  }
+
+  sortKey.value = typedSortKey;
+  sortDirection.value = 'ascending';
+}
 
 onMounted(() => {
   void store.loadRecords();
@@ -84,17 +121,48 @@ onMounted(() => {
       <AgdsAlert v-else-if="store.error" tone="error">
         <p>{{ store.error }}</p>
       </AgdsAlert>
-      <AgdsTable v-else-if="filteredRecords.length" :caption="tableCaption" aria-label="Submitted records">
+      <p class="visually-hidden" aria-live="polite">{{ !store.loading && !store.error ? tableCaption : '' }}</p>
+
+      <AgdsTable
+        v-if="!store.loading && !store.error && sortedRecords.length"
+        :caption="tableCaption"
+        aria-label="Submitted records"
+        :row-count="sortedRecords.length"
+      >
         <thead>
           <tr>
-            <th scope="col">Reference</th>
-            <th scope="col">Applicant</th>
-            <th scope="col">Status</th>
-            <th scope="col">Submitted</th>
+            <AgdsTableSortHeader
+              label="Reference"
+              column-key="referenceNumber"
+              :sort-key="sortKey"
+              :sort-direction="sortDirection"
+              @sort="sortRecords"
+            />
+            <AgdsTableSortHeader
+              label="Applicant"
+              column-key="applicantName"
+              :sort-key="sortKey"
+              :sort-direction="sortDirection"
+              @sort="sortRecords"
+            />
+            <AgdsTableSortHeader
+              label="Status"
+              column-key="status"
+              :sort-key="sortKey"
+              :sort-direction="sortDirection"
+              @sort="sortRecords"
+            />
+            <AgdsTableSortHeader
+              label="Submitted"
+              column-key="submittedAt"
+              :sort-key="sortKey"
+              :sort-direction="sortDirection"
+              @sort="sortRecords"
+            />
           </tr>
         </thead>
         <tbody>
-          <tr v-for="record in filteredRecords" :key="record.id">
+          <tr v-for="record in sortedRecords" :key="record.id">
             <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
             <td>{{ record.applicantName }}</td>
             <td>
@@ -106,7 +174,7 @@ onMounted(() => {
           </tr>
         </tbody>
       </AgdsTable>
-      <AgdsEmptyState v-else>
+      <AgdsEmptyState v-else-if="!store.loading && !store.error">
         <p>No matching records found.</p>
       </AgdsEmptyState>
     </AgdsStack>
