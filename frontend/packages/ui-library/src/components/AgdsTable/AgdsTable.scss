@@ -1,10 +1,31 @@
 .se-table {
   width: 100%;
-  border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
-  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+
+  &__scroll-hint {
+    margin: 0 0 var(--csr-space-2);
+    color: var(--csr-color-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  &__scroller {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--csr-color-surface) 30%, rgb(255 255 255 / 0)) left center / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--csr-color-surface) 30%, rgb(255 255 255 / 0)) right center / 2rem 100% no-repeat local,
+      linear-gradient(to right, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0)) left center / 0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0)) right center / 0.75rem 100% no-repeat scroll;
+  }
 
   &__table {
     width: 100%;
+    min-width: 44rem;
     border-collapse: collapse;
   }
 

@@ -72,7 +72,10 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByLabel('Search records')).toHaveCSS('width', /2[6-9]\dpx|3\d\dpx/);
   await expect(page.locator('.se-search-input .se-icon')).toBeVisible();
   await expect(page.locator('.se-table__caption')).toContainText(/Showing \d+ records?/);
-  await expect(page.locator('.se-table[data-table-scroller]')).toBeVisible();
+  await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
+  await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
+  await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');
+  await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '0');
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', /\d+/);
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();

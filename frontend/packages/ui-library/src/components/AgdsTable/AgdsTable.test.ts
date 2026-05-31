@@ -47,10 +47,17 @@ describe('AgdsTable', () => {
 
     createApp(TableMetadataFixture).mount(root);
 
-    expect(root.querySelector('.se-table')?.getAttribute('data-table-scroller')).toBe('');
+    const scroller = root.querySelector('.se-table__scroller');
+
+    expect(scroller?.getAttribute('data-table-scroller')).toBe('');
+    expect(scroller?.getAttribute('role')).toBe('region');
+    expect(scroller?.getAttribute('tabindex')).toBe('0');
+    expect(scroller?.getAttribute('aria-label')).toBe('Submitted records table');
+    expect(scroller?.getAttribute('aria-describedby')).toBe(root.querySelector('.se-table__scroll-hint')?.id);
     expect(root.querySelector('table')?.getAttribute('aria-label')).toBe('Submitted records');
     expect(root.querySelector('table')?.getAttribute('aria-rowcount')).toBe('2');
     expect(root.querySelector('caption')?.textContent).toBe('Showing 2 records');
+    expect(root.querySelector('.se-table__scroll-hint')?.textContent).toBe('Scroll horizontally to see more table columns.');
   });
 
   it('renders sortable header semantics and emits sort requests', () => {
