@@ -43,12 +43,27 @@ describe('AgdsPagination', () => {
     expect(instance.page).toBe(2);
   });
 
-  it('does not render controls when all items fit on one page', () => {
+  it('keeps range text and items-per-page visible when all items fit on one page', () => {
     const root = document.createElement('div');
 
     createApp({
       components: { AgdsPagination },
       template: '<AgdsPagination :current-page="1" :total-items="8" :page-size="10" plural-noun="records" />',
+    }).mount(root);
+
+    expect(root.querySelector('.se-pagination__status')?.textContent).toContain('1 – 8 of 8 records');
+    expect(root.querySelector('select')?.value).toBe('10');
+    expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('1');
+    expect(root.querySelector('[aria-label="Go to previous page"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Go to next page"]')).toBeNull();
+  });
+
+  it('does not render when there are no items', () => {
+    const root = document.createElement('div');
+
+    createApp({
+      components: { AgdsPagination },
+      template: '<AgdsPagination :current-page="1" :total-items="0" :page-size="10" plural-noun="records" />',
     }).mount(root);
 
     expect(root.querySelector('.se-pagination')).toBeNull();

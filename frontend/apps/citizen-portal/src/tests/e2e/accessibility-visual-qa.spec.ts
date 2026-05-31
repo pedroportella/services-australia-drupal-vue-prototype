@@ -77,7 +77,11 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByRole('tab', { name: 'Under review 8' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-8 of 8 records filtered from 25 records');
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '8');
-  await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('1 – 8 of 8 records');
+  await expect(page.getByLabel('Items per page')).toHaveValue('10');
+  await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Go to next page' })).toHaveCount(0);
   await page.getByRole('tab', { name: 'All records 25' }).click();
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();

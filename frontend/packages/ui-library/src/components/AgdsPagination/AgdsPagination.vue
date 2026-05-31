@@ -126,7 +126,7 @@ function updatePageSize(event: Event) {
 
 <template>
   <div
-    v-if="totalItems > pageSize"
+    v-if="totalItems > 0"
     class="se-pagination"
   >
     <nav :aria-label="label">
