@@ -14,6 +14,8 @@ The yourGov examples are temporary comparison material for gap analysis. They sh
 
 The main content area now uses local page/layout ownership for spacing and typography. App `main` is a neutral content landmark, routed app pages use `AgdsPageContent` and `AgdsStack` for rails and rhythm, focus-mode forms use `FormPageLayout`, and light-surface text follows the AgDS foreground scale.
 
+The remaining form-control polish has been applied to the create-record flow. Text inputs, selects, textareas and file inputs now share the AgDS control border/radius/width scale, document upload controls declare explicit field widths, validation errors render with a step-level summary, and mobile progress remains collapsed by default.
+
 ## Remaining Visual QA
 
 Extend local visual checks as fixes are made against the relevant app zones:
@@ -25,15 +27,10 @@ Extend local visual checks as fixes are made against the relevant app zones:
 - focus-mode form contrast between app chrome, content area and footer;
 - dashboard, record list, record detail and focus-mode alignment at desktop and mobile widths as those pages continue to change.
 
-Finish the remaining form/control parity checks:
+Continue form/control parity checks only when new controls or states are added:
 
-- select widths and native icon spacing;
-- textarea sizing and field rhythm;
-- file upload/document states;
-- validation summary behaviour;
 - radio and checkbox groups if they become part of `/records/new`;
-- mobile progress collapse;
-- responsive field-width behaviour on narrow viewports.
+- additional upload or validation states that are introduced by future workflow changes.
 
 ## Dashboard Gap Analysis
 

@@ -117,6 +117,13 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
+.validation-summary {
+  display: grid;
+  gap: var(--csr-space-2);
+  margin: 0;
+  padding-left: var(--csr-space-5);
+}
+
 .wizard-actions {
   display: flex;
   gap: var(--csr-space-4);

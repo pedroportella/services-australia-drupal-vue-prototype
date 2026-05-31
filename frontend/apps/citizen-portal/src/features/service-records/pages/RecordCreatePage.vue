@@ -46,6 +46,19 @@ const requiredText = computed(() =>
     ? 'All fields are required unless marked optional.'
     : undefined,
 );
+const validationSummaryItems = computed(() => {
+  if (!hasAttemptedStep(currentStep.value)) {
+    return [];
+  }
+
+  return Object.entries(displayErrors.value)
+    .filter(([key]) => isErrorForCurrentStep(key))
+    .map(([key, message]) => ({
+      key,
+      message,
+      targetId: getErrorTargetId(key),
+    }));
+});
 const progressItems = computed<AgdsProgressIndicatorItem[]>(() =>
   SERVICE_RECORD_WIZARD_STEP_LABELS.map((label, index) => ({
     label,
@@ -125,6 +138,55 @@ function getProgressStatus(step: number): AgdsProgressIndicatorStatus {
   return 'todo';
 }
 
+function isErrorForCurrentStep(key: string) {
+  const currentStepKey = serviceRecordWizardSteps[currentStep.value];
+
+  if (currentStepKey === 'applicant') {
+    return key.startsWith('applicant.');
+  }
+
+  if (currentStepKey === 'contact') {
+    return key.startsWith('contact.');
+  }
+
+  if (currentStepKey === 'relatedParties') {
+    return key.startsWith('relatedParties');
+  }
+
+  if (currentStepKey === 'supportingDocuments') {
+    return key.startsWith('supportingDocuments');
+  }
+
+  return true;
+}
+
+function getErrorTargetId(key: string) {
+  const relatedPartyMatch = key.match(/^relatedParties\.(\d+)/);
+  const documentMatch = key.match(/^supportingDocuments\.(\d+)\.(fileName|category)/);
+
+  const fieldTargets: Record<string, string> = {
+    'applicant.firstName': 'applicant-first-name',
+    'applicant.lastName': 'applicant-last-name',
+    'applicant.dateOfBirth': 'applicant-date-of-birth',
+    'contact.email': 'contact-email',
+    'contact.phone': 'contact-phone',
+    'contact.residentialAddress': 'contact-residential-address',
+    supportingDocuments: 'supporting-documents-section',
+  };
+
+  if (relatedPartyMatch) {
+    return `party-relationship-${relatedPartyMatch[1]}`;
+  }
+
+  if (documentMatch) {
+    const [, index, field] = documentMatch;
+
+    return field === 'category' ? `document-category-${index}` : `document-file-${index}`;
+  }
+
+  return fieldTargets[key] ?? 'create-record-validation-summary';
+}
+
 function addRelatedParty() {
   store.draft.relatedParties.push({ relationship: '', firstName: '', lastName: '' });
 }
@@ -180,7 +242,20 @@ async function submitRecord() {
         </a>
       </template>
 
-      <fieldset v-if="currentStep === 0">
+      <AgdsAlert
+        v-if="validationSummaryItems.length"
+        id="create-record-validation-summary"
+        tone="error"
+        title="There is a problem"
+      >
+        <ul class="validation-summary">
+          <li v-for="item in validationSummaryItems" :key="item.key">
+            <a :href="`#${item.targetId}`">{{ item.message }}</a>
+          </li>
+        </ul>
+      </AgdsAlert>
+
+      <fieldset v-if="currentStep === 0" id="applicant-details-section">
         <legend>Applicant details</legend>
         <AgdsTextInput
           id="applicant-first-name"
@@ -209,7 +284,7 @@ async function submitRecord() {
         />
       </fieldset>
 
-      <fieldset v-else-if="currentStep === 1">
+      <fieldset v-else-if="currentStep === 1" id="contact-details-section">
         <legend>Contact details</legend>
         <AgdsTextInput
           id="contact-email"
@@ -239,7 +314,7 @@ async function submitRecord() {
         />
       </fieldset>
 
-      <fieldset v-else-if="currentStep === 2">
+      <fieldset v-else-if="currentStep === 2" id="related-parties-section">
         <legend>Related parties / dependants</legend>
         <AgdsPanel v-for="(party, index) in store.draft.relatedParties" :key="index">
           <AgdsTextInput
@@ -268,7 +343,7 @@ async function submitRecord() {
         <AgdsButton variant="secondary" type="button" @click="addRelatedParty">Add related party</AgdsButton>
       </fieldset>
 
-      <fieldset v-else-if="currentStep === 3">
+      <fieldset v-else-if="currentStep === 3" id="supporting-documents-section">
         <legend>Supporting documents</legend>
         <SupportingDocumentsUpload
           v-model:documents="store.draft.supportingDocuments"

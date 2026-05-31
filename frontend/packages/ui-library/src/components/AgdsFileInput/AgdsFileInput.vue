@@ -14,18 +14,28 @@ const props = withDefaults(
     hint?: string;
     error?: string;
     required?: boolean;
+    hideOptionalLabel?: boolean;
+    block?: boolean;
+    maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
   }>(),
   {
     accept: undefined,
     hint: undefined,
     error: undefined,
     required: false,
+    hideOptionalLabel: false,
+    block: false,
+    maxWidth: 'md',
   },
 );
 
 const describedBy = computed(() =>
   [props.hint ? `${props.id}-hint` : null, props.error ? `${props.id}-error` : null].filter(Boolean).join(' ') || undefined,
 );
+
+const fieldStyle = computed(() => ({
+  '--se-field-max-width': props.block ? 'none' : `var(--csr-agds-field-max-width-${props.maxWidth})`,
+}));
 </script>
 
 <template>
@@ -35,11 +45,14 @@ const describedBy = computed(() =>
     :hint="hint"
     :error="error"
     :required="required"
+    :hide-optional-label="hideOptionalLabel"
+    :style="fieldStyle"
   >
     <input
       v-bind="$attrs"
       :id="id"
       class="se-file-input"
+      :class="{ 'se-file-input--block': block }"
       type="file"
       :accept="accept"
       :aria-describedby="describedBy"

@@ -1,13 +1,32 @@
 .se-textarea {
   width: 100%;
-  max-width: var(--csr-control-max-width);
   box-sizing: border-box;
-  padding: var(--csr-control-padding);
-  border: var(--csr-border-width-sm) solid var(--csr-color-input-border);
-  border-radius: var(--csr-radius-sm);
-  font: inherit;
+  min-height: calc(var(--csr-agds-control-height-md) * 3);
+  padding: var(--csr-space-3) var(--csr-space-4);
+  border: var(--csr-agds-control-border-width) solid var(--csr-color-input-border);
+  border-radius: var(--csr-agds-control-radius);
+  background: var(--csr-color-surface);
+  color: var(--csr-color-text);
+  font-family: var(--csr-font-family);
+  font-size: 1rem;
+  line-height: var(--csr-line-height);
+  margin: 0;
+  resize: vertical;
+
+  &--block {
+    display: block;
+    max-width: none;
+  }
 
   &[aria-invalid="true"] {
+    background-color: var(--csr-color-error-muted);
     border-color: var(--csr-color-error);
+  }
+
+  &:disabled {
+    border-color: var(--csr-color-border);
+    background-color: var(--csr-color-surface-disabled);
+    color: var(--csr-color-muted);
+    cursor: not-allowed;
   }
 }

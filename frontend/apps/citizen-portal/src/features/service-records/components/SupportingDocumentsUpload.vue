@@ -115,6 +115,7 @@ async function handleDocumentFileChange(event: Event, index: number) {
           :accept="SUPPORTING_DOCUMENT_ACCEPT_ATTRIBUTE"
           :hint="SUPPORTING_DOCUMENT_HINT"
           required
+          max-width="xl"
           :error="showErrors ? errors?.[`supportingDocuments.${index}.fileName`] : undefined"
           @change="handleDocumentFileChange($event, index)"
         />
@@ -144,6 +145,7 @@ async function handleDocumentFileChange(event: Event, index: number) {
         :model-value="document.category"
         :options="SUPPORTING_DOCUMENT_CATEGORY_OPTIONS"
         required
+        max-width="lg"
         :error="showErrors ? errors?.[`supportingDocuments.${index}.category`] : undefined"
         @update:model-value="updateDocument(index, { category: $event })"
       />
@@ -153,6 +155,7 @@ async function handleDocumentFileChange(event: Event, index: number) {
         label="Notes"
         :model-value="document.notes ?? ''"
         :rows="3"
+        max-width="xl"
         @update:model-value="updateDocument(index, { notes: $event })"
       />
 

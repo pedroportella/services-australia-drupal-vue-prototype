@@ -40,9 +40,11 @@ test('supports keyboard access, visible focus and validation feedback', async ({
 
   const firstName = page.getByLabel('First name');
   await expect(firstName).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByText('Enter the applicant first name.')).toBeVisible();
-  await expect(page.getByText('Enter the applicant last name.')).toBeVisible();
-  await expect(page.getByText('Enter the applicant date of birth.')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('There is a problem');
+  await expect(page.getByRole('link', { name: 'Enter the applicant first name.' })).toHaveAttribute('href', /#applicant-first-name$/);
+  await expect(page.locator('#applicant-first-name-error')).toBeVisible();
+  await expect(page.locator('#applicant-last-name-error')).toBeVisible();
+  await expect(page.locator('#applicant-date-of-birth-error')).toBeVisible();
 });
 
 test('does not overflow on mobile create-record and validation views', async ({ page }) => {
@@ -54,7 +56,7 @@ test('does not overflow on mobile create-record and validation views', async ({ 
   await expectNoHorizontalOverflow(page);
 
   await page.getByRole('button', { name: 'Save and continue' }).click();
-  await expect(page.getByText('Enter the applicant first name.')).toBeVisible();
+  await expect(page.locator('#applicant-first-name-error')).toBeVisible();
   await expect(page.getByLabel('First name')).toHaveCSS('width', /3[0-4]\dpx/);
   await expectNoHorizontalOverflow(page);
 });
@@ -98,4 +100,43 @@ test('keeps main-area spacing and typography owned by page layouts', async ({ pa
   await expectHeadingScale(page, 'Create service record');
   await expect(page.locator('.se-app-layout__sidebar')).toHaveCount(0);
   await expect(page.locator('.se-form-page-layout')).toBeVisible();
+});
+
+test('keeps remaining form controls and mobile progress behaviour aligned', async ({ page }) => {
+  attachE2EDiagnostics(page);
+  await mockServiceRecordsApi(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoAppPage(page, '/records/new');
+  await expect(page.locator('.se-progress-indicator__mobile')).not.toHaveAttribute('open', '');
+  await expect(page.locator('.se-progress-indicator__desktop')).toBeHidden();
+  await expectNoHorizontalOverflow(page);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoAppPage(page, '/records/new');
+  await page.getByLabel('First name').fill('Alex');
+  await page.getByLabel('Last name').fill('Citizen');
+  await page.getByLabel('Date of birth').fill('1990-01-01');
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+
+  await page.getByLabel('Email').fill('alex.citizen@example.com');
+  await page.getByLabel('Phone').fill('0499888777');
+  await page.getByLabel('Residential address').fill('1 Service Street, Brisbane');
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+
+  await expect(page.locator('legend').filter({ hasText: 'Supporting documents' })).toBeVisible();
+  await page.getByRole('button', { name: 'Add supporting document' }).click();
+
+  await expect(page.getByLabel('Document file')).toHaveCSS('width', '384px');
+  await expect(page.getByLabel('Category')).toHaveCSS('width', '288px');
+  await expect(page.getByLabel('Notes')).toHaveCSS('width', '384px');
+  await expect(page.locator('.se-select__icon')).toHaveCSS('right', '16px');
+  await expect(page.getByLabel('Category')).toHaveCSS('padding-right', '48px');
+
+  await page.getByRole('button', { name: 'Save and continue' }).click();
+  await expect(page.getByRole('alert')).toContainText('There is a problem');
+  await expect(page.getByLabel('Document file')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Category')).toHaveAttribute('aria-invalid', 'true');
+  await expectNoHorizontalOverflow(page);
 });
