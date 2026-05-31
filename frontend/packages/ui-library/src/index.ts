@@ -24,6 +24,7 @@ export { default as AgdsFileInput } from './components/AgdsFileInput/AgdsFileInp
 export { default as AgdsFooter } from './components/AgdsFooter/AgdsFooter.vue';
 export type { AgdsFooterLink } from './components/AgdsFooter/AgdsFooter.vue';
 export { default as AgdsHeader } from './components/AgdsHeader/AgdsHeader.vue';
+export { default as AgdsNotificationBadge } from './components/AgdsNotificationBadge/AgdsNotificationBadge.vue';
 export { default as AgdsPageContent } from './components/AgdsPageContent/AgdsPageContent.vue';
 export { default as AgdsPagination } from './components/AgdsPagination/AgdsPagination.vue';
 export { default as AgdsPanel } from './components/AgdsPanel/AgdsPanel.vue';
@@ -42,6 +43,8 @@ export { default as AgdsSummaryList } from './components/AgdsSummaryList/AgdsSum
 export { default as AgdsTable } from './components/AgdsTable/AgdsTable.vue';
 export { AgdsTableActionMenu, AgdsTableSortHeader } from './components/AgdsTable';
 export type { AgdsTableActionMenuItem } from './components/AgdsTable';
+export { AgdsTabPanel, AgdsTabs } from './components/AgdsTabs';
+export type { AgdsTabItem } from './components/AgdsTabs';
 export { default as AgdsTag } from './components/AgdsTag/AgdsTag.vue';
 export { default as AgdsTextInput } from './components/AgdsTextInput/AgdsTextInput.vue';
 export { default as AgdsTextarea } from './components/AgdsTextarea/AgdsTextarea.vue';

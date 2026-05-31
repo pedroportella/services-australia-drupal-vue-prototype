@@ -1,0 +1,19 @@
+.se-notification-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 var(--csr-space-2);
+  color: var(--agds-light-background-body);
+  background: var(--agds-light-foreground-action);
+  border-radius: var(--csr-radius-pill);
+  font-size: var(--csr-font-size-xs);
+  font-weight: var(--csr-font-weight-bold);
+  line-height: 1;
+}
+
+.se-notification-badge--neutral {
+  color: var(--agds-light-foreground-text);
+  background: var(--agds-light-background-shade);
+}

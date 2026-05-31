@@ -6,39 +6,64 @@ import {
   AgdsPagination,
   AgdsPageContent,
   AgdsSearchInput,
-  AgdsSelect,
   AgdsStack,
   AgdsStatusBadge,
+  AgdsTabPanel,
   AgdsTable,
   AgdsTableActionMenu,
   AgdsTableSortHeader,
+  AgdsTabs,
 } from '@se/ui-library';
 import {
   formatServiceRecordStatus,
   getServiceRecordStatusTone,
   SERVICE_RECORD_STATUS_FILTER_ALL,
-  SERVICE_RECORD_STATUS_OPTIONS,
+  SERVICE_RECORD_STATUS_LABELS,
 } from '@se/utils';
-import type { ServiceRecordSummary } from '@se/services';
+import type { ServiceRecordStatus, ServiceRecordSummary } from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
 type RecordListSortKey = 'referenceNumber' | 'applicantName' | 'status' | 'submittedAt';
 type SortDirection = 'ascending' | 'descending';
+type RecordListTab = typeof SERVICE_RECORD_STATUS_FILTER_ALL | Extract<ServiceRecordStatus, 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED'>;
 const RECORDS_PAGE_SIZE = 10;
+const RECORD_TABS_ID = 'record-status-tabs';
 
 const store = useServiceRecordStore();
 const searchTerm = ref('');
-const statusFilter = ref(SERVICE_RECORD_STATUS_FILTER_ALL);
+const activeTab = ref<RecordListTab>(SERVICE_RECORD_STATUS_FILTER_ALL);
 const sortKey = ref<RecordListSortKey>('submittedAt');
 const sortDirection = ref<SortDirection>('descending');
 const currentPage = ref(1);
 const pageSize = ref(RECORDS_PAGE_SIZE);
+const tabStatuses: RecordListTab[] = [
+  SERVICE_RECORD_STATUS_FILTER_ALL,
+  'SUBMITTED',
+  'UNDER_REVIEW',
+  'COMPLETED',
+];
+const tabLabels: Record<RecordListTab, string> = {
+  [SERVICE_RECORD_STATUS_FILTER_ALL]: 'All records',
+  SUBMITTED: SERVICE_RECORD_STATUS_LABELS.SUBMITTED,
+  UNDER_REVIEW: SERVICE_RECORD_STATUS_LABELS.UNDER_REVIEW,
+  COMPLETED: SERVICE_RECORD_STATUS_LABELS.COMPLETED,
+};
+
+const recordTabs = computed(() =>
+  tabStatuses.map((status) => ({
+    id: status,
+    label: tabLabels[status],
+    count: status === SERVICE_RECORD_STATUS_FILTER_ALL
+      ? store.records.length
+      : store.records.filter((record) => record.status === status).length,
+  })),
+);
 
 const filteredRecords = computed(() => {
   const search = searchTerm.value.trim().toLowerCase();
 
   return store.records.filter((record) => {
-    const matchesStatus = statusFilter.value === SERVICE_RECORD_STATUS_FILTER_ALL || record.status === statusFilter.value;
+    const matchesStatus = activeTab.value === SERVICE_RECORD_STATUS_FILTER_ALL || record.status === activeTab.value;
     const matchesSearch =
       !search ||
       record.referenceNumber.toLowerCase().includes(search) ||
@@ -118,7 +143,7 @@ onMounted(() => {
   void store.loadRecords();
 });
 
-watch([searchTerm, statusFilter], () => {
+watch([searchTerm, activeTab], () => {
   currentPage.value = 1;
 });
 
@@ -146,14 +171,6 @@ watch(totalPages, (nextTotalPages) => {
           placeholder="Search reference or applicant"
           hide-optional-label
         />
-        <AgdsSelect
-          id="record-status"
-          v-model="statusFilter"
-          label="Status"
-          :options="SERVICE_RECORD_STATUS_OPTIONS"
-          hide-optional-label
-          max-width="lg"
-        />
       </div>
 
       <p v-if="store.loading">Loading records...</p>
@@ -162,83 +179,101 @@ watch(totalPages, (nextTotalPages) => {
       </AgdsAlert>
       <p class="visually-hidden" aria-live="polite">{{ !store.loading && !store.error ? tableCaption : '' }}</p>
 
-      <AgdsTable
-        v-if="!store.loading && !store.error && sortedRecords.length"
-        :caption="tableCaption"
-        aria-label="Submitted records"
-        :row-count="sortedRecords.length"
+      <AgdsTabs
+        v-if="!store.loading && !store.error"
+        :id="RECORD_TABS_ID"
+        v-model:active-tab="activeTab"
+        :tabs="recordTabs"
+        label="Record status"
       >
-        <thead>
-          <tr>
-            <AgdsTableSortHeader
-              label="Reference"
-              column-key="referenceNumber"
-              :sort-key="sortKey"
-              :sort-direction="sortDirection"
-              @sort="sortRecords"
+        <AgdsTabPanel
+          v-for="tab in recordTabs"
+          :key="tab.id"
+          :tabs-id="RECORD_TABS_ID"
+          :tab-id="tab.id"
+          :active-tab="activeTab"
+        >
+          <template v-if="tab.id === activeTab">
+            <AgdsTable
+              v-if="sortedRecords.length"
+              :caption="tableCaption"
+              aria-label="Submitted records"
+              :row-count="sortedRecords.length"
+            >
+              <thead>
+                <tr>
+                  <AgdsTableSortHeader
+                    label="Reference"
+                    column-key="referenceNumber"
+                    :sort-key="sortKey"
+                    :sort-direction="sortDirection"
+                    @sort="sortRecords"
+                  />
+                  <AgdsTableSortHeader
+                    label="Applicant"
+                    column-key="applicantName"
+                    :sort-key="sortKey"
+                    :sort-direction="sortDirection"
+                    @sort="sortRecords"
+                  />
+                  <AgdsTableSortHeader
+                    label="Status"
+                    column-key="status"
+                    :sort-key="sortKey"
+                    :sort-direction="sortDirection"
+                    @sort="sortRecords"
+                  />
+                  <AgdsTableSortHeader
+                    label="Submitted"
+                    column-key="submittedAt"
+                    :sort-key="sortKey"
+                    :sort-direction="sortDirection"
+                    @sort="sortRecords"
+                  />
+                  <th class="se-table__actions-heading" scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="record in paginatedRecords" :key="record.id">
+                  <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
+                  <td>{{ record.applicantName }}</td>
+                  <td>
+                    <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
+                      {{ formatServiceRecordStatus(record.status) }}
+                    </AgdsStatusBadge>
+                  </td>
+                  <td>{{ record.submittedAt ?? 'Not available' }}</td>
+                  <td class="se-table__actions-cell">
+                    <AgdsTableActionMenu
+                      :id="`record-actions-${record.id}`"
+                      :button-label="`Actions for record ${record.referenceNumber}`"
+                      :actions="[
+                        {
+                          label: 'View record',
+                          href: `/records/${record.id}`,
+                          icon: 'records',
+                        },
+                      ]"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </AgdsTable>
+            <AgdsPagination
+              v-if="sortedRecords.length"
+              v-model:current-page="currentPage"
+              :page-size="pageSize"
+              :total-items="sortedRecords.length"
+              plural-noun="records"
+              label="Submitted records pagination"
+              @update:page-size="updatePageSize"
             />
-            <AgdsTableSortHeader
-              label="Applicant"
-              column-key="applicantName"
-              :sort-key="sortKey"
-              :sort-direction="sortDirection"
-              @sort="sortRecords"
-            />
-            <AgdsTableSortHeader
-              label="Status"
-              column-key="status"
-              :sort-key="sortKey"
-              :sort-direction="sortDirection"
-              @sort="sortRecords"
-            />
-            <AgdsTableSortHeader
-              label="Submitted"
-              column-key="submittedAt"
-              :sort-key="sortKey"
-              :sort-direction="sortDirection"
-              @sort="sortRecords"
-            />
-            <th class="se-table__actions-heading" scope="col">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="record in paginatedRecords" :key="record.id">
-            <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
-            <td>{{ record.applicantName }}</td>
-            <td>
-              <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
-                {{ formatServiceRecordStatus(record.status) }}
-              </AgdsStatusBadge>
-            </td>
-            <td>{{ record.submittedAt ?? 'Not available' }}</td>
-            <td class="se-table__actions-cell">
-              <AgdsTableActionMenu
-                :id="`record-actions-${record.id}`"
-                :button-label="`Actions for record ${record.referenceNumber}`"
-                :actions="[
-                  {
-                    label: 'View record',
-                    href: `/records/${record.id}`,
-                    icon: 'records',
-                  },
-                ]"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </AgdsTable>
-      <AgdsPagination
-        v-if="!store.loading && !store.error && sortedRecords.length"
-        v-model:current-page="currentPage"
-        :page-size="pageSize"
-        :total-items="sortedRecords.length"
-        plural-noun="records"
-        label="Submitted records pagination"
-        @update:page-size="updatePageSize"
-      />
-      <AgdsEmptyState v-else-if="!store.loading && !store.error">
-        <p>No matching records found.</p>
-      </AgdsEmptyState>
+            <AgdsEmptyState v-else>
+              <p>No matching records found.</p>
+            </AgdsEmptyState>
+          </template>
+        </AgdsTabPanel>
+      </AgdsTabs>
     </AgdsStack>
   </AgdsPageContent>
 </template>
