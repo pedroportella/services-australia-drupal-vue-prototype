@@ -293,16 +293,6 @@ watch(sortedRecords, (records) => {
         <p class="helper-text">Search and filter records submitted through the Drupal API vertical slice.</p>
       </AgdsStack>
 
-      <div class="records-list-page__filters" aria-label="Record filters">
-        <AgdsSearchInput
-          id="record-search"
-          v-model="searchTerm"
-          label="Search records"
-          placeholder="Search reference or applicant"
-          hide-optional-label
-        />
-      </div>
-
       <p v-if="store.loading">Loading records...</p>
       <AgdsAlert v-else-if="store.error" tone="error">
         <p>{{ store.error }}</p>
@@ -324,137 +314,152 @@ watch(sortedRecords, (records) => {
           :active-tab="activeTab"
         >
           <template v-if="tab.id === activeTab">
-            <AgdsTable
-              v-if="sortedRecords.length"
-              :caption="tableCaption"
-              caption-description="Column headers with buttons are sortable."
-              aria-label="Submitted records"
-              :row-count="sortedRecords.length"
-            >
-              <thead>
-                <tr>
-                  <th class="se-table__selection-heading" scope="col">
-                    <AgdsCheckbox
-                      :model-value="allVisibleSubmittedSelected"
-                      :indeterminate="selectAllVisibleIndeterminate"
-                      :disabled="!selectablePaginatedRecords.length"
-                      aria-label="Select all submitted records on this page"
-                      hide-label
-                      size="sm"
-                      @update:model-value="updateVisibleSelection"
-                    >
-                      Select all submitted records on this page
-                    </AgdsCheckbox>
-                  </th>
-                  <AgdsTableSortHeader
-                    label="Reference"
-                    column-key="referenceNumber"
-                    :sort-key="sortKey"
-                    :sort-direction="sortDirection"
-                    @sort="sortRecords"
+            <AgdsStack gap="lg">
+              <AgdsStack gap="md">
+                <h2>{{ tab.label }}</h2>
+                <div class="records-list-page__filters" role="search" aria-label="Record filters">
+                  <AgdsSearchInput
+                    id="record-search"
+                    v-model="searchTerm"
+                    label="Search records"
+                    placeholder="Search reference or applicant"
+                    hide-optional-label
                   />
-                  <AgdsTableSortHeader
-                    label="Applicant"
-                    column-key="applicantName"
-                    :sort-key="sortKey"
-                    :sort-direction="sortDirection"
-                    @sort="sortRecords"
-                  />
-                  <AgdsTableSortHeader
-                    label="Status"
-                    column-key="status"
-                    :sort-key="sortKey"
-                    :sort-direction="sortDirection"
-                    @sort="sortRecords"
-                  />
-                  <AgdsTableSortHeader
-                    label="Submitted"
-                    column-key="submittedAt"
-                    :sort-key="sortKey"
-                    :sort-direction="sortDirection"
-                    @sort="sortRecords"
-                  />
-                  <AgdsTableHeader
-                    class="se-table__actions-heading"
-                    scope="col"
-                    text-align="right"
-                    width="1%"
-                  >
-                    Actions
-                  </AgdsTableHeader>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="(record, recordIndex) in paginatedRecords"
-                  :key="record.id"
-                  :aria-selected="isRecordSelected(record.id) || undefined"
-                  :aria-rowindex="getRecordRowIndex(recordIndex)"
-                >
-                  <td class="se-table__selection-cell">
-                    <AgdsCheckbox
-                      :model-value="isRecordSelected(record.id)"
-                      :disabled="record.status !== 'SUBMITTED'"
-                      :aria-label="record.status === 'SUBMITTED'
-                        ? `Select submitted record ${record.referenceNumber}`
-                        : `Record ${record.referenceNumber} cannot be selected because it is ${formatServiceRecordStatus(record.status).toLowerCase()}`"
-                      hide-label
-                      size="sm"
-                      @update:model-value="(checked) => updateRecordSelection(record.id, checked)"
-                    >
-                      Select submitted record {{ record.referenceNumber }}
-                    </AgdsCheckbox>
-                  </td>
-                  <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
-                  <td>{{ record.applicantName }}</td>
-                  <td>
-                    <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
-                      {{ formatServiceRecordStatus(record.status) }}
-                    </AgdsStatusBadge>
-                  </td>
-                  <td>{{ record.submittedAt ?? 'Not available' }}</td>
-                  <td class="se-table__actions-cell">
-                    <AgdsTableActionMenu
-                      :id="`record-actions-${record.id}`"
-                      :button-label="`Actions for record ${record.referenceNumber}`"
-                      :actions="[
-                        {
-                          label: 'View record',
-                          href: `/records/${record.id}`,
-                          icon: 'records',
-                        },
-                      ]"
+                </div>
+              </AgdsStack>
+
+              <AgdsTable
+                v-if="sortedRecords.length"
+                :caption="tableCaption"
+                caption-description="Column headers with buttons are sortable."
+                aria-label="Submitted records"
+                :row-count="sortedRecords.length"
+              >
+                <thead>
+                  <tr>
+                    <th class="se-table__selection-heading" scope="col">
+                      <AgdsCheckbox
+                        :model-value="allVisibleSubmittedSelected"
+                        :indeterminate="selectAllVisibleIndeterminate"
+                        :disabled="!selectablePaginatedRecords.length"
+                        aria-label="Select all submitted records on this page"
+                        hide-label
+                        size="sm"
+                        @update:model-value="updateVisibleSelection"
+                      >
+                        Select all submitted records on this page
+                      </AgdsCheckbox>
+                    </th>
+                    <AgdsTableSortHeader
+                      label="Reference"
+                      column-key="referenceNumber"
+                      :sort-key="sortKey"
+                      :sort-direction="sortDirection"
+                      @sort="sortRecords"
                     />
-                  </td>
-                </tr>
-              </tbody>
-            </AgdsTable>
-            <AgdsTableBatchActionsBar v-if="selectedSubmittedCount">
-              <AgdsTableBatchActionsTitle>
-                {{ selectedSubmittedCount }} submitted {{ selectedSubmittedCount === 1 ? 'record' : 'records' }} selected
-              </AgdsTableBatchActionsTitle>
-              <div class="se-table__batch-actions-controls">
-                <AgdsButton variant="secondary" size="sm" @click="markSelectedRecordsUnderReview">
-                  Mark as under review
-                </AgdsButton>
-                <AgdsButton variant="text" size="sm" @click="clearSelection">
-                  Clear selection
-                </AgdsButton>
-              </div>
-            </AgdsTableBatchActionsBar>
-            <AgdsPagination
-              v-if="sortedRecords.length"
-              :current-page="currentPage"
-              :page-size="pageSize"
-              :total-items="sortedRecords.length"
-              plural-noun="records"
-              label="Submitted records pagination"
-              @update:current-page="updateCurrentPage"
-              @update:page-size="updatePageSize"
-            />
-            <AgdsEmptyState v-else>
-              <p>No matching records found.</p>
-            </AgdsEmptyState>
+                    <AgdsTableSortHeader
+                      label="Applicant"
+                      column-key="applicantName"
+                      :sort-key="sortKey"
+                      :sort-direction="sortDirection"
+                      @sort="sortRecords"
+                    />
+                    <AgdsTableSortHeader
+                      label="Status"
+                      column-key="status"
+                      :sort-key="sortKey"
+                      :sort-direction="sortDirection"
+                      @sort="sortRecords"
+                    />
+                    <AgdsTableSortHeader
+                      label="Submitted"
+                      column-key="submittedAt"
+                      :sort-key="sortKey"
+                      :sort-direction="sortDirection"
+                      @sort="sortRecords"
+                    />
+                    <AgdsTableHeader
+                      class="se-table__actions-heading"
+                      scope="col"
+                      text-align="right"
+                      width="1%"
+                    >
+                      Actions
+                    </AgdsTableHeader>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="(record, recordIndex) in paginatedRecords"
+                    :key="record.id"
+                    :aria-selected="isRecordSelected(record.id) || undefined"
+                    :aria-rowindex="getRecordRowIndex(recordIndex)"
+                  >
+                    <td class="se-table__selection-cell">
+                      <AgdsCheckbox
+                        :model-value="isRecordSelected(record.id)"
+                        :disabled="record.status !== 'SUBMITTED'"
+                        :aria-label="record.status === 'SUBMITTED'
+                          ? `Select submitted record ${record.referenceNumber}`
+                          : `Record ${record.referenceNumber} cannot be selected because it is ${formatServiceRecordStatus(record.status).toLowerCase()}`"
+                        hide-label
+                        size="sm"
+                        @update:model-value="(checked) => updateRecordSelection(record.id, checked)"
+                      >
+                        Select submitted record {{ record.referenceNumber }}
+                      </AgdsCheckbox>
+                    </td>
+                    <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
+                    <td>{{ record.applicantName }}</td>
+                    <td>
+                      <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
+                        {{ formatServiceRecordStatus(record.status) }}
+                      </AgdsStatusBadge>
+                    </td>
+                    <td>{{ record.submittedAt ?? 'Not available' }}</td>
+                    <td class="se-table__actions-cell">
+                      <AgdsTableActionMenu
+                        :id="`record-actions-${record.id}`"
+                        :button-label="`Actions for record ${record.referenceNumber}`"
+                        :actions="[
+                          {
+                            label: 'View record',
+                            href: `/records/${record.id}`,
+                            icon: 'records',
+                          },
+                        ]"
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </AgdsTable>
+              <AgdsTableBatchActionsBar v-if="selectedSubmittedCount">
+                <AgdsTableBatchActionsTitle>
+                  {{ selectedSubmittedCount }} submitted {{ selectedSubmittedCount === 1 ? 'record' : 'records' }} selected
+                </AgdsTableBatchActionsTitle>
+                <div class="se-table__batch-actions-controls">
+                  <AgdsButton variant="secondary" size="sm" @click="markSelectedRecordsUnderReview">
+                    Mark as under review
+                  </AgdsButton>
+                  <AgdsButton variant="text" size="sm" @click="clearSelection">
+                    Clear selection
+                  </AgdsButton>
+                </div>
+              </AgdsTableBatchActionsBar>
+              <AgdsPagination
+                v-if="sortedRecords.length"
+                :current-page="currentPage"
+                :page-size="pageSize"
+                :total-items="sortedRecords.length"
+                plural-noun="records"
+                label="Submitted records pagination"
+                @update:current-page="updateCurrentPage"
+                @update:page-size="updatePageSize"
+              />
+              <AgdsEmptyState v-else>
+                <p>No matching records found.</p>
+              </AgdsEmptyState>
+            </AgdsStack>
           </template>
         </AgdsTabPanel>
       </AgdsTabs>
