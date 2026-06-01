@@ -228,3 +228,9 @@ Current admin capabilities:
 - see the intended review lifecycle.
 
 The public API can persist the first workflow transition from `Submitted` to `Under review` for selected records. `Action required` and `Completed` remain prototype lifecycle values for display and future workflow expansion rather than complete case-management transitions.
+
+## Administration Theme Refinement
+
+The prototype uses Drupal's Claro administration theme for service record admin routes and user account administration surfaces. The custom module adds a lightweight preheader and scoped admin CSS so application review, standard admin pages and user account pages share one visual shell.
+
+The admin layout deliberately follows the preheader content rail: content header and main layout containers are centred on the same `1240px` rail with `1rem` side padding. The outer Claro page shell is left flat, while only the application dashboard panels retain light one-pixel frames. This avoids nested card styling around `/admin/citizen-service-records`, `/user/1` and `/user/1/edit`.
