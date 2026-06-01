@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { AgdsIcon } from '@se/ui-assets';
 
 type PaginationItem =
   | { type: 'direction'; direction: 'left' | 'right'; pageNumber: number }
@@ -147,9 +148,19 @@ function updatePageSize(event: Event) {
             :aria-label="`Go to ${item.direction === 'left' ? 'previous' : 'next'} page`"
             @click="goToPage(item.pageNumber)"
           >
-            <span v-if="item.direction === 'left'" aria-hidden="true">←</span>
+            <AgdsIcon
+              v-if="item.direction === 'left'"
+              class="se-pagination__direction-icon"
+              name="arrow-left"
+              size="sm"
+            />
             <span class="se-pagination__direction-text">{{ item.direction === 'left' ? 'Previous' : 'Next' }}</span>
-            <span v-if="item.direction === 'right'" aria-hidden="true">→</span>
+            <AgdsIcon
+              v-if="item.direction === 'right'"
+              class="se-pagination__direction-icon"
+              name="arrow-right"
+              size="sm"
+            />
           </button>
 
           <button

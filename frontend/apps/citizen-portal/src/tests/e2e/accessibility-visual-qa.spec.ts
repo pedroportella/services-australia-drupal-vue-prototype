@@ -132,6 +132,11 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Reference ascending.');
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Reference' })).toBeVisible();
   await expect(page.getByLabel('Sort by')).toHaveValue('referenceNumber:ascending');
+  await page.getByLabel('Items per page').selectOption('20');
+  await expect(page.locator('.se-table__announcement')).toContainText('Items per page changed to 20.');
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-20 of 25 records');
+  await expect(page.getByRole('status')).toContainText('1 – 20 of 25 records');
+  await expect(page.getByLabel('Items per page')).toHaveValue('20');
   const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();
 
   await rowActionButton.click();

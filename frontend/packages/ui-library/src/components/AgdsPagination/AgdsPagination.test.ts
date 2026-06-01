@@ -17,6 +17,12 @@ describe('AgdsPagination', () => {
     expect(root.querySelector('.se-pagination__status')?.getAttribute('role')).toBe('status');
     expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('2');
     expect(root.querySelector('[aria-label="Go to page 3"]')).not.toBeNull();
+    expect(
+      root.querySelector('[aria-label="Go to previous page"] .se-pagination__direction-icon path')?.getAttribute('d'),
+    ).toBe('M19 12H5');
+    expect(
+      root.querySelector('[aria-label="Go to next page"] .se-pagination__direction-icon path')?.getAttribute('d'),
+    ).toBe('M5 12h14');
     expect(root.querySelector('select')?.value).toBe('10');
     expect(root.querySelector('label')?.textContent).toContain('Items per page');
   });
@@ -55,6 +61,20 @@ describe('AgdsPagination', () => {
     expect(root.querySelector('select')?.value).toBe('10');
     expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('1');
     expect(root.querySelector('[aria-label="Go to previous page"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Go to next page"]')).toBeNull();
+  });
+
+  it('omits the next control on the last page and keeps previous navigation available', () => {
+    const root = document.createElement('div');
+
+    createApp({
+      components: { AgdsPagination },
+      template: '<AgdsPagination :current-page="3" :total-items="24" :page-size="10" plural-noun="records" />',
+    }).mount(root);
+
+    expect(root.querySelector('.se-pagination__status')?.textContent).toContain('21 – 24 of 24 records');
+    expect(root.querySelector('[aria-current="page"]')?.textContent).toBe('3');
+    expect(root.querySelector('[aria-label="Go to previous page"]')).not.toBeNull();
     expect(root.querySelector('[aria-label="Go to next page"]')).toBeNull();
   });
 

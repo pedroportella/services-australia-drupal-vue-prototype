@@ -6,7 +6,7 @@
   gap: var(--csr-space-4);
 
   nav {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
   }
 
   &__list {
@@ -64,11 +64,12 @@
     text-decoration: none;
   }
 
-  &__direction:hover span[aria-hidden="true"] {
+  &__direction:hover &__direction-icon {
     transform: scale(1.08);
   }
 
-  &__direction span[aria-hidden="true"] {
+  &__direction-icon {
+    flex: 0 0 auto;
     transition: transform 0.2s ease;
   }
 
@@ -90,7 +91,7 @@
   &__secondary {
     display: flex;
     flex: 0 0 auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     column-gap: var(--csr-space-6);
@@ -151,6 +152,7 @@
 
     &__secondary {
       flex-direction: column;
+      flex-wrap: nowrap;
     }
   }
 }
