@@ -3,6 +3,7 @@ import { attachE2EDiagnostics, gotoAppPage } from './helpers/e2ePage';
 import { mockServiceRecordsApi } from './helpers/serviceRecordsApiMock';
 import { CitizenServiceRecordPO } from './helpers/CitizenServiceRecordPO';
 import { generateCitizenServiceRecordData } from './utils/generateCitizenServiceRecordData';
+import { e2eEnvironment } from './helpers/e2eEnvironment';
 
 async function expectNoHorizontalOverflow(page: import('@playwright/test').Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -73,6 +74,36 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByLabel('Sort by')).toHaveValue('submittedAt:descending');
   await expect(page.locator('.se-search-input .se-icon')).toBeVisible();
   await expect(page.getByRole('tablist', { name: 'Record status' })).toBeVisible();
+
+  if (!e2eEnvironment.useMockApi) {
+    await expect(page.getByRole('tab', { name: /All records \d+/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.se-table__caption')).toContainText(/Showing 1-\d+ of \d+ records/);
+    await expect(page.locator('.se-table__select-all-row')).toContainText('Select all rows');
+    await expect(page.locator('.se-table__table tbody .se-status-badge').first()).toHaveClass(/se-status-badge--subtle/);
+    await expect(page.locator('.se-table__table tbody td').first()).toHaveCSS('padding', '12px');
+    await expect(page.locator('.se-table__sort-button').first()).toHaveCSS('padding', '12px');
+    await expect(page.locator('.records-list-page__help-callout')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Need help?' })).toBeVisible();
+
+    const firstSubmittedRecordCheckbox = page.getByRole('checkbox', { name: /Select submitted record/ }).first();
+
+    await firstSubmittedRecordCheckbox.check();
+    await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record selected.');
+    await page.getByRole('button', { name: 'Mark as under review' }).click();
+    await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record marked as under review.');
+    await expect(page.getByRole('tab', { name: /Under review [1-9]\d*/ })).toBeVisible();
+    await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
+    await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
+
+    const recordLink = page.locator('.se-table a').first();
+    await expect(recordLink).toBeVisible();
+    await recordLink.click();
+    await expect(page.getByRole('heading', { name: /Record/i })).toBeVisible();
+    await expect(page.locator('dd.se-summary-list__description').filter({ hasText: /^Under review$/ })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    return;
+  }
+
   await expect(page.getByRole('tab', { name: 'All records 25' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('tab', { name: 'Under review 8' }).click();
   await expect(page.getByRole('tab', { name: 'Under review 8' })).toHaveAttribute('aria-selected', 'true');
