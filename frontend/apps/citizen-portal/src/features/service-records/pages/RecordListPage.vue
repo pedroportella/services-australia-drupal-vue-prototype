@@ -22,6 +22,7 @@ import {
   AgdsTabs,
 } from '@se/ui-library';
 import {
+  formatServiceRecordDate,
   formatServiceRecordStatus,
   getServiceRecordStatusTone,
   SERVICE_RECORD_STATUS_FILTER_ALL,
@@ -450,7 +451,7 @@ watch(sortedRecords, (records) => {
                         {{ formatServiceRecordStatus(record.status) }}
                       </AgdsStatusBadge>
                     </td>
-                    <td>{{ record.submittedAt ?? 'Not available' }}</td>
+                    <td>{{ formatServiceRecordDate(record.submittedAt) }}</td>
                     <td class="se-table__actions-cell">
                       <AgdsTableActionMenu
                         :id="`record-actions-${record.id}`"

@@ -109,6 +109,8 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '0');
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '25');
+  await expect(page.locator('.se-table__table tbody tr').first()).toContainText(/\d{1,2} [A-Za-z]+ 20\d{2}/);
+  await expect(page.locator('.se-table__table tbody tr').first()).not.toContainText(/T00:00:00\.000Z/);
   await page.getByRole('button', { name: 'Go to next page' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('Page 2 selected.');
   await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 25 records');

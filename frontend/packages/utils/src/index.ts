@@ -29,6 +29,7 @@ export {
   SUPPORTING_DOCUMENT_MAX_FILES,
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_BYTES,
   SUPPORTING_DOCUMENT_MAX_FILE_SIZE_LABEL,
+  formatServiceRecordDate,
   formatFileSize,
   formatServiceRecordStatus,
   getServiceRecordStatusTone,

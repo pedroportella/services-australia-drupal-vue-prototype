@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
 import { AgdsAlert, AgdsPageContent, AgdsStack, AgdsSummaryList } from '@se/ui-library';
-import { formatServiceRecordStatus } from '@se/utils';
+import { formatServiceRecordDate, formatServiceRecordStatus } from '@se/utils';
 import RecordReview from '@/features/service-records/components/RecordReview.vue';
 import type { ServiceRecord } from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
@@ -20,7 +20,7 @@ function recordSummary(record: ServiceRecord) {
   return [
     { term: 'Reference number', description: record.referenceNumber },
     { term: 'Status', description: formatServiceRecordStatus(record.status) },
-    { term: 'Submitted', description: record.submittedAt ?? 'Not available' },
+    { term: 'Submitted', description: formatServiceRecordDate(record.submittedAt) },
   ];
 }
 

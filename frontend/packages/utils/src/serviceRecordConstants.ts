@@ -77,3 +77,24 @@ export function formatServiceRecordStatus(status: string) {
 export function getServiceRecordStatusTone(status: string): ServiceRecordStatusTone {
   return SERVICE_RECORD_STATUS_TONES[status as keyof typeof SERVICE_RECORD_STATUS_TONES] ?? 'neutral';
 }
+
+const SERVICE_RECORD_DATE_FORMATTER = new Intl.DateTimeFormat('en-AU', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+  year: 'numeric',
+});
+
+export function formatServiceRecordDate(value?: string) {
+  if (!value) {
+    return 'Not available';
+  }
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return 'Not available';
+  }
+
+  return SERVICE_RECORD_DATE_FORMATTER.format(date);
+}
