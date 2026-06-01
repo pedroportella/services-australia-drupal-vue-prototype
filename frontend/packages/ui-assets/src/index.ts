@@ -5,6 +5,7 @@ export const AGDS_ICON_PATHS = {
   'arrow-up-down': ['m17 16-4.646 4.646a.5.5 0 0 1-.708 0L7 16', 'm7 7.793 4.646-4.646a.5.5 0 0 1 .708 0L17 7.793'],
   back: ['M11 6 5 12l6 6', 'M6 12h13'],
   'chevron-down': ['m6 9 6 6 6-6'],
+  'chevron-left': ['m15 18-6-6 6-6'],
   'chevron-right': ['m9 6 6 6-6 6'],
   dashboard: ['M4 4h6v16H4Z', 'M14 4h6v7h-6Z', 'M14 15h6v5h-6Z'],
   help: ['M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 .9-1 1.7', 'M12 17h.01'],

@@ -137,9 +137,10 @@ describe('AgdsTable', () => {
     expect(root.querySelector('caption')?.textContent).toContain('Showing 2 records');
     expect(root.querySelector('caption .visually-hidden')?.textContent).toBe('Column headers with buttons are sortable.');
     expect(root.querySelector('.se-table__scroll-hint')).toBeNull();
+    expect(root.querySelector('.se-table__scroll-controls')).toBeNull();
   });
 
-  it('makes the scroller focusable and describes the scroll hint only when the table overflows', async () => {
+  it('makes the scroller focusable and renders visual scroll controls only when the table overflows', async () => {
     const root = document.createElement('div');
 
     createApp(TableMetadataFixture).mount(root);
@@ -156,6 +157,18 @@ describe('AgdsTable', () => {
     expect(scroller.getAttribute('tabindex')).toBe('0');
     expect(scroller.getAttribute('aria-describedby')).toBe(root.querySelector('.se-table__scroll-hint')?.id);
     expect(root.querySelector('.se-table__scroll-hint')?.textContent).toBe('Scroll horizontally to see more table columns.');
+    expect(root.querySelector('.se-table__scroll-controls')?.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelectorAll('.se-table__scroll-button')).toHaveLength(2);
+    expect(root.querySelector('.se-table__scroll-track')).not.toBeNull();
+    expect(root.querySelector('.se-table__scroll-thumb')).not.toBeNull();
+
+    const rightButton = root.querySelectorAll('.se-table__scroll-button')[1] as HTMLButtonElement;
+
+    rightButton.click();
+    await nextTick();
+
+    expect(scroller.scrollLeft).toBe(40);
+    expect(root.querySelector('.se-table__shadow--left')?.getAttribute('data-visible')).toBe('true');
   });
 
   it('renders sortable header semantics and emits sort requests', () => {

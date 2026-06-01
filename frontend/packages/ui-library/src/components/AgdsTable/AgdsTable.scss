@@ -11,16 +11,97 @@
   }
 
   &__scroller {
+    position: relative;
     width: 100%;
     min-width: 0;
     max-width: 100%;
     border-top: var(--csr-border-width-sm) solid var(--csr-color-border);
     overflow-x: auto;
-    background:
-      linear-gradient(to right, var(--csr-color-surface) 30%, rgb(255 255 255 / 0)) left center / 2rem 100% no-repeat local,
-      linear-gradient(to left, var(--csr-color-surface) 30%, rgb(255 255 255 / 0)) right center / 2rem 100% no-repeat local,
-      linear-gradient(to right, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0)) left center / 0.75rem 100% no-repeat scroll,
-      linear-gradient(to left, rgb(0 0 0 / 0.16), rgb(0 0 0 / 0)) right center / 0.75rem 100% no-repeat scroll;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  &__scroller::-webkit-scrollbar,
+  &__scroller::-webkit-scrollbar-thumb,
+  &__scroller::-webkit-scrollbar-track {
+    display: none;
+  }
+
+  &__shadow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.75rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &__shadow[data-visible="true"] {
+    opacity: 1;
+  }
+
+  &__shadow--left {
+    left: 0;
+    background: linear-gradient(to right, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0));
+  }
+
+  &__shadow--right {
+    right: 0;
+    background: linear-gradient(to left, rgb(0 0 0 / 0.08), rgb(0 0 0 / 0));
+  }
+
+  &__scroll-controls {
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding-top: var(--csr-space-2);
+    background: var(--csr-color-surface);
+  }
+
+  &__scroll-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: transparent;
+    color: var(--agds-light-border);
+    cursor: default;
+  }
+
+  &__scroll-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 0.75rem;
+    border: var(--csr-border-width-sm) solid var(--agds-light-border-muted);
+    border-radius: var(--csr-radius-pill);
+    background: var(--agds-light-background-shade);
+  }
+
+  &__scroll-thumb {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: 0;
+    min-width: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--csr-radius-pill);
+    appearance: none;
+    background: var(--agds-light-border);
+    cursor: default;
+    transition: transform 0.1s linear;
   }
 
   &__table {

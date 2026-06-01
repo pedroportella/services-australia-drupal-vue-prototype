@@ -109,6 +109,10 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('.se-table__scroll-controls')).toBeVisible();
+  await expect(page.locator('.se-table__scroll-controls')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.se-table__scroll-track')).toBeVisible();
+  await expect(page.locator('.se-table__scroll-thumb')).toBeVisible();
   await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '25');
   await expect(page.locator('.se-table__table tbody tr').first()).toContainText(/\d{1,2} [A-Za-z]+ 20\d{2}/);
   await expect(page.locator('.se-table__table tbody tr').first()).not.toContainText(/T00:00:00\.000Z/);
