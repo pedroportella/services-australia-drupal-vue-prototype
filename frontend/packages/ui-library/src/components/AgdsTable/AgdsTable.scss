@@ -134,6 +134,12 @@
     white-space: nowrap;
   }
 
+  &__table &__select-all-cell {
+    padding: var(--csr-space-3);
+    font-weight: var(--csr-font-weight-normal);
+    text-align: left;
+  }
+
   &__table tr[aria-selected="true"] {
     position: relative;
     background: var(--agds-light-selected-muted);

@@ -368,20 +368,22 @@ watch(sortedRecords, (records) => {
                 :row-count="sortedRecords.length"
               >
                 <thead>
-                  <tr>
-                    <th class="se-table__selection-heading" scope="col">
+                  <tr class="se-table__select-all-row">
+                    <th class="se-table__select-all-cell" colspan="6" scope="colgroup">
                       <AgdsCheckbox
                         :model-value="allVisibleSubmittedSelected"
                         :indeterminate="selectAllVisibleIndeterminate"
                         :disabled="!selectablePaginatedRecords.length"
                         aria-label="Select all submitted records on this page"
-                        hide-label
                         size="sm"
                         @update:model-value="updateVisibleSelection"
                       >
-                        Select all submitted records on this page
+                        Select all rows
                       </AgdsCheckbox>
                     </th>
+                  </tr>
+                  <tr>
+                    <AgdsTableHeader class="se-table__selection-heading" scope="col">Select</AgdsTableHeader>
                     <AgdsTableSortHeader
                       label="Reference"
                       column-key="referenceNumber"
