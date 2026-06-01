@@ -104,11 +104,11 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
     return;
   }
 
-  await expect(page.getByRole('tab', { name: 'All records 25' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Under review 8' }).click();
-  await expect(page.getByRole('tab', { name: 'Under review 8' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-8 of 8 records filtered from 25 records');
-  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '8');
+  await expect(page.getByRole('tab', { name: 'All records 37' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: 'Under review 12' }).click();
+  await expect(page.getByRole('tab', { name: 'Under review 12' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 12 records filtered from 37 records');
+  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '12');
   await expect(page.locator('.se-table__select-all-row')).toContainText('Select all rows');
   await expect(page.getByRole('checkbox', { name: 'Select all submitted records on this page' })).toBeVisible();
   await expect(page.locator('th.se-table__selection-heading')).toContainText('Select');
@@ -116,18 +116,18 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__table tbody td').first()).toHaveCSS('padding', '12px');
   await expect(page.locator('.se-table__sort-button').first()).toHaveCSS('padding', '12px');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('1 – 8 of 8 records');
+  await expect(page.getByRole('status')).toContainText('1 – 10 of 12 records');
   await expect(page.getByLabel('Items per page')).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('button', { name: 'Go to next page' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Go to next page' })).toBeVisible();
   await expect(page.locator('.records-list-page__help-callout')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Need help?' })).toBeVisible();
   await expect(page.locator('.records-list-page__help-callout')).toContainText('Services Australia support team');
   await expect(page.getByRole('link', { name: 'Go to Help' })).toHaveAttribute('href', '/help');
-  await page.getByRole('tab', { name: 'All records 25' }).click();
-  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
+  await page.getByRole('tab', { name: 'All records 37' }).click();
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 37 records');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('1 – 10 of 25 records');
+  await expect(page.getByRole('status')).toContainText('1 – 10 of 37 records');
   await expect(page.locator('th.se-table__actions-heading')).toHaveCSS('text-align', 'right');
   await expect(page.getByLabel('Items per page')).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
@@ -139,7 +139,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByRole('heading', { name: '1 submitted record selected', level: 3 })).toBeVisible();
   await page.getByRole('button', { name: 'Mark as under review' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record marked as under review.');
-  await expect(page.getByRole('tab', { name: 'Under review 9' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Under review 13' })).toBeVisible();
   await expect(page.locator('.se-table__scroll-hint')).toContainText('Scroll horizontally');
   await expect(page.locator('.se-table__scroller[data-table-scroller]')).toBeVisible();
   await expect(page.locator('.se-table__scroller')).toHaveAttribute('role', 'region');
@@ -148,20 +148,20 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__scroll-controls')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('.se-table__scroll-track')).toBeVisible();
   await expect(page.locator('.se-table__scroll-thumb')).toBeVisible();
-  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '25');
+  await expect(page.locator('.se-table__table')).toHaveAttribute('aria-rowcount', '37');
   await expect(page.locator('.se-table__table tbody tr').first()).toContainText(/\d{1,2} [A-Za-z]+ 20\d{2}/);
   await expect(page.locator('.se-table__table tbody tr').first()).not.toContainText(/T00:00:00\.000Z/);
   await page.getByRole('button', { name: 'Go to next page' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('Page 2 selected.');
-  await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 25 records');
-  await expect(page.getByRole('status')).toContainText('11 – 20 of 25 records');
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 11-20 of 37 records');
+  await expect(page.getByRole('status')).toContainText('11 – 20 of 37 records');
   await expect(page.getByRole('button', { name: 'Go to page 2' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.se-table__table tbody tr').first()).toHaveAttribute('aria-rowindex', '11');
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
   await expect(page.getByLabel('Sort by')).toHaveValue('applicantName:ascending');
-  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 37 records');
   await page.getByRole('button', { name: 'Reference' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Reference ascending.');
@@ -169,8 +169,8 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByLabel('Sort by')).toHaveValue('referenceNumber:ascending');
   await page.getByLabel('Items per page').selectOption('20');
   await expect(page.locator('.se-table__announcement')).toContainText('Items per page changed to 20.');
-  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-20 of 25 records');
-  await expect(page.getByRole('status')).toContainText('1 – 20 of 25 records');
+  await expect(page.locator('.se-table__caption')).toContainText('Showing 1-20 of 37 records');
+  await expect(page.getByRole('status')).toContainText('1 – 20 of 37 records');
   await expect(page.getByLabel('Items per page')).toHaveValue('20');
   const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();
 
@@ -221,9 +221,9 @@ test('sends records list and batch controls through the API contract', async ({ 
     pageSize: 10,
   });
 
-  await page.getByRole('tab', { name: 'All records 24' }).focus();
+  await page.getByRole('tab', { name: 'All records 36' }).focus();
   await page.keyboard.press('End');
-  const completedTab = page.getByRole('tab', { name: 'Completed 8' });
+  const completedTab = page.getByRole('tab', { name: 'Completed 12' });
 
   await expect(completedTab).toHaveAttribute('aria-selected', 'true');
   await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
@@ -234,14 +234,14 @@ test('sends records list and batch controls through the API contract', async ({ 
 
   await completedTab.focus();
   await page.keyboard.press('ArrowLeft');
-  const underReviewTab = page.getByRole('tab', { name: 'Under review 8' });
+  const underReviewTab = page.getByRole('tab', { name: 'Under review 12' });
 
   await expect(underReviewTab).toHaveAttribute('aria-selected', 'true');
   await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({ status: 'UNDER_REVIEW' });
 
   await underReviewTab.focus();
   await page.keyboard.press('Home');
-  await expect(page.getByRole('tab', { name: 'All records 24' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'All records 36' })).toHaveAttribute('aria-selected', 'true');
   await page.getByLabel('Search records').fill('Nina');
   await expect(page.locator('.se-table__announcement')).toContainText('Search applied.');
   await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({

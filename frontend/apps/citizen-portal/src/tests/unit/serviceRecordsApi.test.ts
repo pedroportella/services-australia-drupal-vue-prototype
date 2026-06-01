@@ -58,7 +58,7 @@ describe('service records API', () => {
           ],
           meta: {
             totalItems: 1,
-            totalAllItems: 24,
+            totalAllItems: 36,
             page: 2,
             pageSize: 10,
             totalPages: 3,
@@ -92,7 +92,7 @@ describe('service records API', () => {
 
     expect(fetchMock).toHaveBeenCalledWith('/api/service-records?search=Marta&status=SUBMITTED&sort=applicantName&direction=ascending&page=2&pageSize=10');
     expect(response.items[0].referenceNumber).toBe('CSR-0001');
-    expect(response.meta.totalAllItems).toBe(24);
+    expect(response.meta.totalAllItems).toBe(36);
   });
 
   it('normalises legacy list array responses while the backend contract is rolling forward', async () => {

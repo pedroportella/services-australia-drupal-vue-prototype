@@ -13,8 +13,8 @@ describe('mock service records API', () => {
   it('starts mock mode with enough submitted records for list pagination work', async () => {
     const response = await getMockServiceRecords();
 
-    expect(MOCK_SUBMITTED_SERVICE_RECORDS).toHaveLength(24);
-    expect(response.meta.totalItems).toBeGreaterThanOrEqual(24);
+    expect(MOCK_SUBMITTED_SERVICE_RECORDS).toHaveLength(36);
+    expect(response.meta.totalItems).toBeGreaterThanOrEqual(36);
     expect(response.items).toHaveLength(10);
     expect(new Set(response.items.map((record) => record.status))).toEqual(new Set(['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED']));
     expect(response.items[0]).toMatchObject({
@@ -50,16 +50,16 @@ describe('mock service records API', () => {
       pageSize: 10,
     });
 
-    expect(response.items).toHaveLength(8);
+    expect(response.items).toHaveLength(10);
     expect(new Set(response.items.map((record) => record.status))).toEqual(new Set(['SUBMITTED']));
-    expect(response.meta.totalItems).toBe(8);
-    expect(response.meta.totalAllItems).toBe(24);
-    expect(response.meta.totalPages).toBe(1);
+    expect(response.meta.totalItems).toBe(12);
+    expect(response.meta.totalAllItems).toBe(36);
+    expect(response.meta.totalPages).toBe(2);
     expect(response.meta.statusCounts).toEqual({
-      all: 24,
-      SUBMITTED: 8,
-      UNDER_REVIEW: 8,
-      COMPLETED: 8,
+      all: 36,
+      SUBMITTED: 12,
+      UNDER_REVIEW: 12,
+      COMPLETED: 12,
     });
   });
 

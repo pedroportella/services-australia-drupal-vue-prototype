@@ -25,14 +25,27 @@ const mockRecordNames = [
   ['Chloe', 'Chong'],
   ['Bianca', 'Bustamante'],
   ['Lia', 'Block'],
+  ['Oscar', 'Piastri'],
+  ['Lando', 'Norris'],
+  ['Charles', 'Leclerc'],
+  ['Lewis', 'Hamilton'],
+  ['Max', 'Verstappen'],
+  ['Isack', 'Hadjar'],
+  ['Kimi', 'Antonelli'],
+  ['George', 'Russell'],
+  ['Fernando', 'Alonso'],
+  ['Lance', 'Stroll'],
+  ['Pierre', 'Gasly'],
+  ['Franco', 'Colapinto'],
 ] as const;
 
 const mockStatuses: ServiceRecordStatus[] = ['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED'];
 
 function submittedAtForIndex(index: number) {
-  const day = 30 - index;
+  const submittedAt = new Date(Date.UTC(2026, 4, 30));
+  submittedAt.setUTCDate(submittedAt.getUTCDate() - index);
 
-  return `2026-05-${String(day).padStart(2, '0')}T00:00:00.000Z`;
+  return submittedAt.toISOString();
 }
 
 function createMockSubmittedRecord([firstName, lastName]: readonly [string, string], index: number): ServiceRecord {
