@@ -1,5 +1,7 @@
 import type {
   ServiceRecord,
+  ServiceRecordBatchStatusRequest,
+  ServiceRecordBatchStatusResponse,
   ServiceRecordDraft,
   ServiceRecordListMeta,
   ServiceRecordListQuery,
@@ -8,7 +10,13 @@ import type {
   ServiceRecordSummary,
   SupportingDocument,
 } from './serviceRecordTypes';
-import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from './mockServiceRecordsApi';
+import {
+  createMockServiceRecord,
+  getMockServiceRecord,
+  getMockServiceRecords,
+  updateMockServiceRecordStatuses,
+  uploadMockSupportingDocument,
+} from './mockServiceRecordsApi';
 import { getRuntimeConfig } from './runtimeConfig';
 
 export class ServiceRecordApiError extends Error {
@@ -172,6 +180,26 @@ export async function createServiceRecord(payload: ServiceRecordDraft): Promise<
   });
 
   return readJsonResponse<ServiceRecord>(response, 'Unable to create service record.');
+}
+
+export async function updateServiceRecordStatuses(
+  payload: ServiceRecordBatchStatusRequest,
+): Promise<ServiceRecordBatchStatusResponse> {
+  const runtimeConfig = getRuntimeConfig();
+
+  if (runtimeConfig.mockApi) {
+    return updateMockServiceRecordStatuses(payload);
+  }
+
+  const response = await fetch(`${runtimeConfig.apiBaseUrl}/service-records/batch-status`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return readJsonResponse<ServiceRecordBatchStatusResponse>(response, 'Unable to update selected service records.');
 }
 
 export function uploadSupportingDocument(file: File, onProgress: (progress: number) => void): Promise<SupportingDocument> {

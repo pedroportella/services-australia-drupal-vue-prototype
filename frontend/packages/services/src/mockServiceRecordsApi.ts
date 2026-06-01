@@ -1,6 +1,10 @@
 import type {
   ServiceRecord,
+  ServiceRecordBatchStatusError,
+  ServiceRecordBatchStatusRequest,
+  ServiceRecordBatchStatusResponse,
   ServiceRecordDraft,
+  ServiceRecordListMeta,
   ServiceRecordListQuery,
   ServiceRecordListResponse,
   ServiceRecordStatusCounts,
@@ -118,6 +122,20 @@ function countStatuses(summaries: ServiceRecordSummary[]): ServiceRecordStatusCo
   );
 }
 
+function createListMeta(summaries: ServiceRecordSummary[], query: ServiceRecordListQuery = {}): ServiceRecordListMeta {
+  const page = Math.max(query.page ?? 1, 1);
+  const pageSize = Math.max(query.pageSize ?? 10, 1);
+
+  return {
+    totalItems: summaries.length,
+    totalAllItems: records.length,
+    page,
+    pageSize,
+    totalPages: Math.max(Math.ceil(summaries.length / pageSize), 1),
+    statusCounts: countStatuses(summaries),
+  };
+}
+
 function compareRecords(left: ServiceRecordSummary, right: ServiceRecordSummary, query: ServiceRecordListQuery) {
   const sort = query.sort ?? 'submittedAt';
   const direction = query.direction ?? 'descending';
@@ -150,16 +168,11 @@ export async function getMockServiceRecords(query: ServiceRecordListQuery = {}):
   const sortedRecords = [...filteredRecords].sort((left, right) => compareRecords(left, right, query));
   const start = (page - 1) * pageSize;
   const items = sortedRecords.slice(start, start + pageSize);
-  const totalItems = sortedRecords.length;
 
   return {
     items,
     meta: {
-      totalItems,
-      totalAllItems: records.length,
-      page,
-      pageSize,
-      totalPages: Math.max(Math.ceil(totalItems / pageSize), 1),
+      ...createListMeta(sortedRecords, { page, pageSize }),
       statusCounts,
     },
   };
@@ -180,6 +193,43 @@ export async function createMockServiceRecord(payload: ServiceRecordDraft): Prom
   records = [record, ...records.filter((existing) => existing.id !== record.id)];
   persistRecords();
   return record;
+}
+
+export async function updateMockServiceRecordStatuses(
+  payload: ServiceRecordBatchStatusRequest,
+): Promise<ServiceRecordBatchStatusResponse> {
+  const recordIds = [...new Set(payload.recordIds)];
+  const updatedRecords: ServiceRecordSummary[] = [];
+  const errors: ServiceRecordBatchStatusError[] = [];
+
+  recordIds.forEach((recordId) => {
+    const recordIndex = records.findIndex((record) => record.id === recordId);
+    const record = records[recordIndex];
+
+    if (!record) {
+      errors.push({ recordId, message: 'Record not found.' });
+      return;
+    }
+
+    if (payload.status === 'UNDER_REVIEW' && record.status !== 'SUBMITTED') {
+      errors.push({ recordId, message: 'Only submitted records can be marked as under review.' });
+      return;
+    }
+
+    const updatedRecord: ServiceRecord = { ...record, status: payload.status };
+    records[recordIndex] = updatedRecord;
+    updatedRecords.push(toSummary(updatedRecord));
+  });
+
+  if (updatedRecords.length) {
+    persistRecords();
+  }
+
+  return {
+    updatedRecords,
+    errors,
+    meta: createListMeta(records.map(toSummary)),
+  };
 }
 
 export async function uploadMockSupportingDocument(file: File, onProgress: (progress: number) => void): Promise<SupportingDocument> {

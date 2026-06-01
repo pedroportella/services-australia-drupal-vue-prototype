@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServiceRecordSummary } from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
@@ -20,11 +20,15 @@ const completedRecord: ServiceRecordSummary = {
 };
 
 describe('service record store actions', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   beforeEach(() => {
     setActivePinia(createPinia());
   });
 
-  it('marks selected submitted records as under review without changing other statuses', () => {
+  it('persists selected submitted record status updates without changing failed records', async () => {
     const store = useServiceRecordStore();
     store.records = [submittedRecord, completedRecord];
     store.recordListMeta = {
@@ -41,12 +45,49 @@ describe('service record store actions', () => {
       },
     };
 
-    store.markSubmittedRecordsUnderReview(['submitted-record', 'completed-record']);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            updatedRecords: [{ ...submittedRecord, status: 'UNDER_REVIEW' }],
+            errors: [
+              {
+                recordId: 'completed-record',
+                message: 'Only submitted records can be marked as under review.',
+              },
+            ],
+            meta: {
+              totalItems: 2,
+              totalAllItems: 2,
+              page: 1,
+              pageSize: 10,
+              totalPages: 1,
+              statusCounts: {
+                all: 2,
+                SUBMITTED: 0,
+                UNDER_REVIEW: 1,
+                COMPLETED: 1,
+              },
+            },
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          },
+        ),
+      ),
+    );
+
+    const response = await store.markSubmittedRecordsUnderReview(['submitted-record', 'completed-record']);
 
     expect(store.records).toEqual([
       { ...submittedRecord, status: 'UNDER_REVIEW' },
       completedRecord,
     ]);
+    expect(response.errors).toHaveLength(1);
     expect(store.recordListMeta.statusCounts).toEqual({
       all: 2,
       SUBMITTED: 0,

@@ -88,6 +88,22 @@ export interface ServiceRecordListResponse {
   meta: ServiceRecordListMeta;
 }
 
+export interface ServiceRecordBatchStatusRequest {
+  recordIds: string[];
+  status: Exclude<ServiceRecordStatus, 'DRAFT'>;
+}
+
+export interface ServiceRecordBatchStatusError {
+  recordId: string;
+  message: string;
+}
+
+export interface ServiceRecordBatchStatusResponse {
+  updatedRecords: ServiceRecordSummary[];
+  errors: ServiceRecordBatchStatusError[];
+  meta: ServiceRecordListMeta;
+}
+
 export interface ServiceRecordValidationResult {
   valid: boolean;
   errors: Record<string, string>;

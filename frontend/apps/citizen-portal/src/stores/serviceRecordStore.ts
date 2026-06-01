@@ -6,7 +6,9 @@ import {
   getServiceRecord,
   getServiceRecords,
   normaliseServiceRecordDraft,
+  updateServiceRecordStatuses,
   type ServiceRecord,
+  type ServiceRecordBatchStatusResponse,
   type ServiceRecordDraft,
   type ServiceRecordListMeta,
   type ServiceRecordListQuery,
@@ -22,6 +24,7 @@ interface ServiceRecordState {
   draft: ServiceRecordDraft;
   loading: boolean;
   submitting: boolean;
+  batchProcessing: boolean;
   error: string | null;
   fieldErrors: Record<string, string>;
 }
@@ -52,6 +55,7 @@ export const useServiceRecordStore = defineStore('service-records', {
     draft: emptyServiceRecordDraft(),
     loading: false,
     submitting: false,
+    batchProcessing: false,
     error: null,
     fieldErrors: {},
   }),
@@ -118,34 +122,51 @@ export const useServiceRecordStore = defineStore('service-records', {
         this.loading = false;
       }
     },
-    markSubmittedRecordsUnderReview(recordIds: string[]) {
+    async markSubmittedRecordsUnderReview(
+      recordIds: string[],
+      reloadQuery?: ServiceRecordListQuery,
+    ): Promise<ServiceRecordBatchStatusResponse> {
       const selectedIds = new Set(recordIds);
 
       if (!selectedIds.size) {
-        return;
-      }
-
-      const updatedCount = this.records.filter((record) => selectedIds.has(record.id) && record.status === 'SUBMITTED').length;
-
-      this.records = this.records.map((record) =>
-        selectedIds.has(record.id) && record.status === 'SUBMITTED'
-          ? { ...record, status: 'UNDER_REVIEW' }
-          : record,
-      );
-
-      if (updatedCount) {
-        this.recordListMeta = {
-          ...this.recordListMeta,
-          statusCounts: {
-            ...this.recordListMeta.statusCounts,
-            SUBMITTED: Math.max(this.recordListMeta.statusCounts.SUBMITTED - updatedCount, 0),
-            UNDER_REVIEW: this.recordListMeta.statusCounts.UNDER_REVIEW + updatedCount,
-          },
+        return {
+          updatedRecords: [],
+          errors: [],
+          meta: this.recordListMeta,
         };
       }
 
-      if (this.selectedRecord && selectedIds.has(this.selectedRecord.id) && this.selectedRecord.status === 'SUBMITTED') {
-        this.selectedRecord = { ...this.selectedRecord, status: 'UNDER_REVIEW' };
+      this.batchProcessing = true;
+      this.error = null;
+
+      try {
+        const response = await updateServiceRecordStatuses({
+          recordIds: [...selectedIds],
+          status: 'UNDER_REVIEW',
+        });
+        const updatedRecordById = new Map(response.updatedRecords.map((record) => [record.id, record]));
+
+        this.records = this.records.map((record) => updatedRecordById.get(record.id) ?? record);
+        this.recordListMeta = response.meta;
+
+        if (this.selectedRecord) {
+          const updatedSelectedRecord = updatedRecordById.get(this.selectedRecord.id);
+
+          if (updatedSelectedRecord) {
+            this.selectedRecord = { ...this.selectedRecord, status: updatedSelectedRecord.status };
+          }
+        }
+
+        if (reloadQuery) {
+          await this.loadRecords(reloadQuery);
+        }
+
+        return response;
+      } catch (error) {
+        this.error = error instanceof Error ? error.message : 'Unable to update selected records.';
+        throw error;
+      } finally {
+        this.batchProcessing = false;
       }
     },
     async submitDraft() {

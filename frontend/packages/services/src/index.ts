@@ -3,12 +3,14 @@ export {
   createServiceRecord,
   getServiceRecord,
   getServiceRecords,
+  updateServiceRecordStatuses,
   uploadSupportingDocument,
 } from './serviceRecordsApi';
 export {
   createMockServiceRecord,
   getMockServiceRecord,
   getMockServiceRecords,
+  updateMockServiceRecordStatuses,
   uploadMockSupportingDocument,
 } from './mockServiceRecordsApi';
 export {
@@ -28,6 +30,9 @@ export type {
   ContactDetails,
   RelatedParty,
   ServiceRecord,
+  ServiceRecordBatchStatusError,
+  ServiceRecordBatchStatusRequest,
+  ServiceRecordBatchStatusResponse,
   ServiceRecordDraft,
   ServiceRecordListMeta,
   ServiceRecordListQuery,

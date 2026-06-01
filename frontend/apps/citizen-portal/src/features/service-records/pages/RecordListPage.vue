@@ -233,15 +233,34 @@ function clearSelection(announce = true) {
   }
 }
 
-function markSelectedRecordsUnderReview() {
+async function markSelectedRecordsUnderReview() {
   const recordsToUpdateCount = selectedSubmittedCount.value;
+  const recordIds = selectedSubmittedRecords.value.map((record) => record.id);
 
-  store.markSubmittedRecordsUnderReview(selectedSubmittedRecords.value.map((record) => record.id));
-  clearSelection(false);
+  if (!recordsToUpdateCount) {
+    return;
+  }
 
-  if (recordsToUpdateCount) {
-    const recordLabel = recordsToUpdateCount === 1 ? 'record' : 'records';
-    announceTableUpdate(`${recordsToUpdateCount} submitted ${recordLabel} marked as under review. ${tableCaption.value}.`);
+  try {
+    const response = await store.markSubmittedRecordsUnderReview(recordIds, recordListQuery.value);
+    const updatedCount = response.updatedRecords.length;
+    const failedCount = response.errors.length;
+
+    clearSelection(false);
+
+    if (updatedCount) {
+      const recordLabel = updatedCount === 1 ? 'record' : 'records';
+      const failureMessage = failedCount
+        ? ` ${failedCount} ${failedCount === 1 ? 'record could' : 'records could'} not be updated.`
+        : '';
+
+      announceTableUpdate(`${updatedCount} submitted ${recordLabel} marked as under review.${failureMessage} ${tableCaption.value}.`);
+      return;
+    }
+
+    announceTableUpdate('No submitted records were updated.');
+  } catch {
+    announceTableUpdate('Selected records could not be updated. Try again.');
   }
 }
 
@@ -462,8 +481,13 @@ watch(() => store.records, (records) => {
                   {{ selectedSubmittedCount }} submitted {{ selectedSubmittedCount === 1 ? 'record' : 'records' }} selected
                 </AgdsTableBatchActionsTitle>
                 <div class="se-table__batch-actions-controls">
-                  <AgdsButton variant="secondary" size="sm" @click="markSelectedRecordsUnderReview">
-                    Mark as under review
+                  <AgdsButton
+                    variant="secondary"
+                    size="sm"
+                    :disabled="store.batchProcessing"
+                    @click="markSelectedRecordsUnderReview"
+                  >
+                    {{ store.batchProcessing ? 'Updating...' : 'Mark as under review' }}
                   </AgdsButton>
                   <AgdsButton variant="text" size="sm" @click="clearSelection">
                     Clear selection

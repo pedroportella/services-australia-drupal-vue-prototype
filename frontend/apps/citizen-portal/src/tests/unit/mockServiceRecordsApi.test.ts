@@ -5,6 +5,7 @@ import {
   emptyServiceRecordDraft,
   getMockServiceRecord,
   getMockServiceRecords,
+  updateMockServiceRecordStatuses,
   uploadMockSupportingDocument,
 } from '@se/services';
 
@@ -59,6 +60,33 @@ describe('mock service records API', () => {
       status: 'SUBMITTED',
     });
     expect(selectedRecord).toEqual(createdRecord);
+  });
+
+  it('persists mock batch status updates and reports invalid records', async () => {
+    const submittedResponse = await getMockServiceRecords({ status: 'SUBMITTED', pageSize: 1 });
+    const completedResponse = await getMockServiceRecords({ status: 'COMPLETED', pageSize: 1 });
+    const submittedRecord = submittedResponse.items[0];
+    const completedRecord = completedResponse.items[0];
+
+    const response = await updateMockServiceRecordStatuses({
+      recordIds: [submittedRecord.id, completedRecord.id, 'missing-record'],
+      status: 'UNDER_REVIEW',
+    });
+    const updatedRecord = await getMockServiceRecord(submittedRecord.id);
+
+    expect(response.updatedRecords).toEqual([{ ...submittedRecord, status: 'UNDER_REVIEW' }]);
+    expect(response.errors).toEqual([
+      {
+        recordId: completedRecord.id,
+        message: 'Only submitted records can be marked as under review.',
+      },
+      {
+        recordId: 'missing-record',
+        message: 'Record not found.',
+      },
+    ]);
+    expect(response.meta.statusCounts.UNDER_REVIEW).toBeGreaterThan(submittedResponse.meta.statusCounts.UNDER_REVIEW);
+    expect(updatedRecord.status).toBe('UNDER_REVIEW');
   });
 
   it('simulates document upload progress', async () => {

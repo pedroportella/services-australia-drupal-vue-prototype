@@ -2,6 +2,8 @@ import type { Page, Route } from '@playwright/test';
 import { createMockSubmittedServiceRecords } from '@se/services';
 import type {
   ServiceRecord,
+  ServiceRecordBatchStatusError,
+  ServiceRecordBatchStatusRequest,
   ServiceRecordDraft,
   ServiceRecordListQuery,
   ServiceRecordStatusCounts,
@@ -120,6 +122,37 @@ function createSubmittedRecord(payload: ServiceRecordDraft, sequence: number): S
   };
 }
 
+function updateRecordStatuses(records: ServiceRecord[], payload: ServiceRecordBatchStatusRequest) {
+  const recordIds = [...new Set(payload.recordIds)];
+  const updatedRecords: ServiceRecordSummary[] = [];
+  const errors: ServiceRecordBatchStatusError[] = [];
+
+  recordIds.forEach((recordId) => {
+    const recordIndex = records.findIndex((record) => record.id === recordId);
+    const record = records[recordIndex];
+
+    if (!record) {
+      errors.push({ recordId, message: 'Record not found.' });
+      return;
+    }
+
+    if (payload.status === 'UNDER_REVIEW' && record.status !== 'SUBMITTED') {
+      errors.push({ recordId, message: 'Only submitted records can be marked as under review.' });
+      return;
+    }
+
+    const updatedRecord: ServiceRecord = { ...record, status: payload.status };
+    records[recordIndex] = updatedRecord;
+    updatedRecords.push(toSummary(updatedRecord));
+  });
+
+  return {
+    updatedRecords,
+    errors,
+    meta: listRecords(records, new URL('http://mock.local/api/service-records')).meta,
+  };
+}
+
 async function getUploadedFileName(route: Route) {
   const fallback = 'identity-e2e.pdf';
   const body = await route.request().postDataBuffer();
@@ -150,6 +183,17 @@ export async function mockServiceRecordsApi(page: Page) {
 
       const fileName = await getUploadedFileName(route);
       await fulfilJson(route, 201, buildUploadedDocument(fileName));
+      return;
+    }
+
+    if (url.pathname.endsWith('/api/service-records/batch-status')) {
+      if (request.method() !== 'POST') {
+        await fulfilJson(route, 405, { message: 'Method not allowed.' });
+        return;
+      }
+
+      const payload = request.postDataJSON() as ServiceRecordBatchStatusRequest;
+      await fulfilJson(route, 200, updateRecordStatuses(state.records, payload));
       return;
     }
 

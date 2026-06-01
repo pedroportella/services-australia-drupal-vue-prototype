@@ -163,7 +163,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
 
   await recordLink.click();
   await expect(page.getByRole('heading', { name: /Record/i })).toBeVisible();
-  await expect(page.locator('dd.se-summary-list__description').filter({ hasText: /^Submitted$/ })).toBeVisible();
+  await expect(page.locator('dd.se-summary-list__description').filter({ hasText: /^Under review$/ })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 });
 
