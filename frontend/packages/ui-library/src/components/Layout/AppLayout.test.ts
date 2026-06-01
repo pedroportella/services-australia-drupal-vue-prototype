@@ -22,7 +22,7 @@ describe('AppLayout', () => {
           sidebar-label="Dashboard navigation"
           skip-link-label="Skip to dashboard"
         >
-          <template #account><span>Alex Citizen</span></template>
+          <template #account><span>Marta Garcia</span></template>
           <template #sidebar><nav aria-label="Records"><a href="/records">Records</a></nav></template>
           <h1>My account</h1>
           <template #footer><a href="/help">Help</a></template>
@@ -33,7 +33,7 @@ describe('AppLayout', () => {
     expect(root.querySelector('.se-header__heading')?.textContent?.trim()).toBe('Citizen Service Record');
     expect(root.querySelector('.se-app-layout__header .se-header')).not.toBeNull();
     expect(root.querySelector('.se-header__subline')?.textContent).toBe('Service portal');
-    expect(root.querySelector('.se-header__account')?.textContent).toContain('Alex Citizen');
+    expect(root.querySelector('.se-header__account')?.textContent).toContain('Marta Garcia');
     expect(root.querySelector('.se-app-layout__sidebar')?.textContent).toContain('Records');
     expect(root.querySelector('main h1')?.textContent).toBe('My account');
     expect(root.querySelector('.se-app-layout__footer')?.textContent).toContain('Help');

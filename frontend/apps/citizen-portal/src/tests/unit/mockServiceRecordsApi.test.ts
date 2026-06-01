@@ -19,7 +19,7 @@ describe('mock service records API', () => {
     expect(new Set(response.items.map((record) => record.status))).toEqual(new Set(['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED']));
     expect(response.items[0]).toMatchObject({
       referenceNumber: 'CSR-DEMO-0001',
-      applicantName: 'Amelia Nguyen',
+      applicantName: 'Nina Gademan',
     });
   });
 
@@ -65,10 +65,10 @@ describe('mock service records API', () => {
 
   it('creates and returns service records without a backend', async () => {
     const draft = emptyServiceRecordDraft();
-    draft.applicant.firstName = 'Alex';
-    draft.applicant.lastName = 'Citizen';
+    draft.applicant.firstName = 'Marta';
+    draft.applicant.lastName = 'Garcia';
     draft.applicant.dateOfBirth = '1990-01-01';
-    draft.contact.email = 'alex.citizen@example.gov.au';
+    draft.contact.email = 'marta.garcia@example.gov.au';
     draft.contact.phone = '0400000000';
     draft.contact.residentialAddress = '1 Mock Street, Brisbane';
 
@@ -79,7 +79,7 @@ describe('mock service records API', () => {
     expect(createdRecord.referenceNumber).toMatch(/^CSR-MOCK-\d{4}$/);
     expect(response.items[0]).toMatchObject({
       id: createdRecord.id,
-      applicantName: 'Alex Citizen',
+      applicantName: 'Marta Garcia',
       status: 'SUBMITTED',
     });
     expect(selectedRecord).toEqual(createdRecord);

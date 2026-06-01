@@ -37,9 +37,9 @@ final class ServiceRecordRepositoryTest extends TestCase {
   }
 
   public function testFindListUsesDefaultSubmittedDateOrderingAndExcludesPrivateStatuses(): void {
-    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
-    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00');
-    $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_ACTION_REQUIRED, '2026-06-01T00:00:00+10:00');
+    $this->insertRecord('record-1', 'CSR-0001', 'Nina Gademan', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
+    $this->insertRecord('record-2', 'CSR-0002', 'Megan Bruce', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00');
+    $this->insertRecord('record-3', 'CSR-0003', 'Emma Felbermayr', ServiceRecordConstants::STATUS_ACTION_REQUIRED, '2026-06-01T00:00:00+10:00');
 
     $response = $this->repository->findList($this->query());
 
@@ -49,9 +49,9 @@ final class ServiceRecordRepositoryTest extends TestCase {
   }
 
   public function testFindListFiltersByStatusSearchesPayloadAndPaginates(): void {
-    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'amelia@example.gov.au');
-    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00', 'oliver@example.gov.au');
-    $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-06-01T00:00:00+10:00', 'amelia.support@example.gov.au');
+    $this->insertRecord('record-1', 'CSR-0001', 'Nina Gademan', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'nina@example.gov.au');
+    $this->insertRecord('record-2', 'CSR-0002', 'Megan Bruce', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00', 'megan@example.gov.au');
+    $this->insertRecord('record-3', 'CSR-0003', 'Emma Felbermayr', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-06-01T00:00:00+10:00', 'nina.support@example.gov.au');
 
     $response = $this->repository->findList($this->query([
       'search' => 'example.gov.au',
@@ -76,7 +76,7 @@ final class ServiceRecordRepositoryTest extends TestCase {
       'pageSize' => '10',
     ]));
 
-    self::assertSame(['Amelia Nguyen', 'Oliver Brown'], array_column($response['items'], 'applicantName'));
+    self::assertSame(['Megan Bruce', 'Nina Gademan'], array_column($response['items'], 'applicantName'));
   }
 
   public function testFindListUsesIdTieBreakerForStablePagination(): void {
@@ -114,9 +114,9 @@ final class ServiceRecordRepositoryTest extends TestCase {
   }
 
   public function testFindListReturnsSearchScopedStatusCountsBeforeActiveStatusFilter(): void {
-    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'shared@example.gov.au');
-    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00', 'shared@example.gov.au');
-    $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_COMPLETED, '2026-06-01T00:00:00+10:00', 'mia@example.gov.au');
+    $this->insertRecord('record-1', 'CSR-0001', 'Nina Gademan', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'shared@example.gov.au');
+    $this->insertRecord('record-2', 'CSR-0002', 'Megan Bruce', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00', 'shared@example.gov.au');
+    $this->insertRecord('record-3', 'CSR-0003', 'Emma Felbermayr', ServiceRecordConstants::STATUS_COMPLETED, '2026-06-01T00:00:00+10:00', 'emma@example.gov.au');
     $this->insertRecord('record-4', 'CSR-0004', 'Action Person', ServiceRecordConstants::STATUS_ACTION_REQUIRED, '2026-06-02T00:00:00+10:00', 'shared@example.gov.au');
 
     $response = $this->repository->findList($this->query([
@@ -155,8 +155,8 @@ final class ServiceRecordRepositoryTest extends TestCase {
   }
 
   public function testUpdateStatusByIdsPersistsColumnAndPayloadStatus(): void {
-    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
-    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00');
+    $this->insertRecord('record-1', 'CSR-0001', 'Nina Gademan', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
+    $this->insertRecord('record-2', 'CSR-0002', 'Megan Bruce', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00');
 
     $updatedRecords = $this->repository->updateStatusByIds(['record-2', 'missing-record'], ServiceRecordConstants::STATUS_UNDER_REVIEW);
     $record = $this->repository->findById('record-2');
@@ -166,7 +166,7 @@ final class ServiceRecordRepositoryTest extends TestCase {
       [
         'id' => 'record-2',
         'referenceNumber' => 'CSR-0002',
-        'applicantName' => 'Oliver Brown',
+        'applicantName' => 'Megan Bruce',
         'status' => ServiceRecordConstants::STATUS_UNDER_REVIEW,
         'submittedAt' => '2026-05-31T00:00:00+10:00',
       ],

@@ -51,7 +51,7 @@ describe('service records API', () => {
             {
               id: 'record-1',
               referenceNumber: 'CSR-0001',
-              applicantName: 'Alex Citizen',
+              applicantName: 'Marta Garcia',
               status: 'SUBMITTED',
               submittedAt: '2026-05-30T00:00:00.000Z',
             },
@@ -82,7 +82,7 @@ describe('service records API', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const response = await getServiceRecords({
-      search: 'Alex',
+      search: 'Marta',
       status: 'SUBMITTED',
       sort: 'applicantName',
       direction: 'ascending',
@@ -90,7 +90,7 @@ describe('service records API', () => {
       pageSize: 10,
     });
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/service-records?search=Alex&status=SUBMITTED&sort=applicantName&direction=ascending&page=2&pageSize=10');
+    expect(fetchMock).toHaveBeenCalledWith('/api/service-records?search=Marta&status=SUBMITTED&sort=applicantName&direction=ascending&page=2&pageSize=10');
     expect(response.items[0].referenceNumber).toBe('CSR-0001');
     expect(response.meta.totalAllItems).toBe(24);
   });
@@ -104,7 +104,7 @@ describe('service records API', () => {
             {
               id: 'record-1',
               referenceNumber: 'CSR-0001',
-              applicantName: 'Alex Citizen',
+              applicantName: 'Marta Garcia',
               status: 'SUBMITTED',
             },
           ]),
@@ -133,7 +133,7 @@ describe('service records API', () => {
             {
               id: 'record-1',
               referenceNumber: 'CSR-0001',
-              applicantName: 'Alex Citizen',
+              applicantName: 'Marta Garcia',
               status: 'UNDER_REVIEW',
               submittedAt: '2026-05-30T00:00:00.000Z',
             },

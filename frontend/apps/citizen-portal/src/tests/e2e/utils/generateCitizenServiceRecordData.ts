@@ -75,8 +75,8 @@ export function generateCitizenServiceRecordData(
 ): CitizenServiceRecordScenario {
   const scenarioName = normaliseScenarioName(options.scenarioName ?? 'service-record-full-related-party-no');
   const suffix = `${scenarioName}-${e2eEnvironment.runId}-${uniqueSuffix()}`;
-  const firstName = `Alex${suffix.slice(-6)}`;
-  const lastName = 'Citizen';
+  const firstName = `Marta${suffix.slice(-6)}`;
+  const lastName = 'Garcia';
   const documentsCount = options.documentsCount ?? 1;
 
   return {
@@ -88,7 +88,7 @@ export function generateCitizenServiceRecordData(
         dateOfBirth: '1980-01-01',
       },
       contact: {
-        email: `alex.citizen.${suffix}@example.gov.au`,
+        email: `marta.garcia.${suffix}@example.gov.au`,
         phone: '+61 400 000 000',
         residentialAddress: '1 Example Street, Brisbane QLD 4000',
       },
@@ -96,8 +96,8 @@ export function generateCitizenServiceRecordData(
         ? [
             {
               relationship: 'Dependant',
-              firstName: `Jamie${suffix.slice(-6)}`,
-              lastName: 'Citizen',
+              firstName: `Doriane${suffix.slice(-6)}`,
+              lastName: 'Pin',
             },
           ]
         : [],

@@ -30,7 +30,7 @@ function mountDropdown(onSignOut = vi.fn()) {
     methods: { onSignOut },
     template: `
       <AgdsDropdownMenu id="account-menu" placement="bottom-end">
-        <AgdsDropdownMenuButton aria-label="Account menu for Alex Citizen">
+        <AgdsDropdownMenuButton aria-label="Account menu for Marta Garcia">
           Account menu
         </AgdsDropdownMenuButton>
         <AgdsDropdownMenuPanel>
@@ -61,7 +61,7 @@ describe('AgdsDropdownMenu', () => {
     expect(button?.getAttribute('aria-haspopup')).toBe('menu');
     expect(button?.getAttribute('aria-controls')).toBe('account-menu-panel');
     expect(button?.getAttribute('aria-expanded')).toBe('false');
-    expect(button?.getAttribute('aria-label')).toBe('Account menu for Alex Citizen');
+    expect(button?.getAttribute('aria-label')).toBe('Account menu for Marta Garcia');
     expect(root.querySelector('#account-menu-panel')).not.toBeNull();
 
     app.unmount();

@@ -26,11 +26,11 @@ describe('AgdsTextInput', () => {
     const input = root.querySelector('input');
     expect(input).not.toBeNull();
 
-    input!.value = 'Alex';
+    input!.value = 'Marta';
     input!.dispatchEvent(new Event('input'));
     await nextTick();
 
-    expect(textInputValue.value).toBe('Alex');
+    expect(textInputValue.value).toBe('Marta');
   });
 
   it('renders AgDS field semantics for required and invalid states', () => {

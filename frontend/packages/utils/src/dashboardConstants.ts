@@ -50,9 +50,9 @@ export type DashboardNavigationGroup = {
 
 export const DASHBOARD_ACCOUNT = {
   contextLabel: 'My account',
-  firstName: 'Alex',
-  displayName: 'Alex Citizen',
-  initials: 'AC',
+  firstName: 'Marta',
+  displayName: 'Marta Garcia',
+  initials: 'MG',
   serviceProfileName: 'Citizen Service Record',
   serviceProfileId: 'CSR-1024',
 };

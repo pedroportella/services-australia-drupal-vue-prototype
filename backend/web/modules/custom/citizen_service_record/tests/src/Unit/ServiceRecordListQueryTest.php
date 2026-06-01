@@ -22,7 +22,7 @@ final class ServiceRecordListQueryTest extends TestCase {
 
   public function testValidQueryParamsAreTrimmedAndNormalised(): void {
     $query = ServiceRecordListQuery::fromRequest(Request::create('/api/service-records', 'GET', [
-      'search' => '  Amelia  ',
+      'search' => '  Nina  ',
       'status' => 'UNDER_REVIEW',
       'sort' => 'applicantName',
       'direction' => 'ascending',
@@ -32,7 +32,7 @@ final class ServiceRecordListQueryTest extends TestCase {
 
     self::assertTrue($query->isValid());
     self::assertSame([
-      'search' => 'Amelia',
+      'search' => 'Nina',
       'status' => 'UNDER_REVIEW',
       'sort' => 'applicantName',
       'direction' => 'ascending',

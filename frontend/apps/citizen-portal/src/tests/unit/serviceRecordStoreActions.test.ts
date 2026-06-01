@@ -6,7 +6,7 @@ import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 const submittedRecord: ServiceRecordSummary = {
   id: 'submitted-record',
   referenceNumber: 'CSR-1001',
-  applicantName: 'Alex Citizen',
+  applicantName: 'Marta Garcia',
   status: 'SUBMITTED',
   submittedAt: '2026-05-30T00:00:00.000Z',
 };
@@ -14,7 +14,7 @@ const submittedRecord: ServiceRecordSummary = {
 const completedRecord: ServiceRecordSummary = {
   id: 'completed-record',
   referenceNumber: 'CSR-1002',
-  applicantName: 'Jordan Citizen',
+  applicantName: 'Doriane Pin',
   status: 'COMPLETED',
   submittedAt: '2026-05-29T00:00:00.000Z',
 };

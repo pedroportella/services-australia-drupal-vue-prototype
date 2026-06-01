@@ -242,10 +242,10 @@ test('sends records list and batch controls through the API contract', async ({ 
   await underReviewTab.focus();
   await page.keyboard.press('Home');
   await expect(page.getByRole('tab', { name: 'All records 24' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByLabel('Search records').fill('Amelia');
+  await page.getByLabel('Search records').fill('Nina');
   await expect(page.locator('.se-table__announcement')).toContainText('Search applied.');
   await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
-    search: 'Amelia',
+    search: 'Nina',
     sort: 'submittedAt',
     direction: 'descending',
     page: 1,
@@ -330,12 +330,12 @@ test('keeps remaining form controls and mobile progress behaviour aligned', asyn
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoAppPage(page, '/records/new');
-  await page.getByLabel('First name').fill('Alex');
-  await page.getByLabel('Last name').fill('Citizen');
+  await page.getByLabel('First name').fill('Marta');
+  await page.getByLabel('Last name').fill('Garcia');
   await page.getByLabel('Date of birth').fill('1990-01-01');
   await page.getByRole('button', { name: 'Save and continue' }).click();
 
-  await page.getByLabel('Email').fill('alex.citizen@example.com');
+  await page.getByLabel('Email').fill('marta.garcia@example.com');
   await page.getByLabel('Phone').fill('0499888777');
   await page.getByLabel('Residential address').fill('1 Service Street, Brisbane');
   await page.getByRole('button', { name: 'Save and continue' }).click();

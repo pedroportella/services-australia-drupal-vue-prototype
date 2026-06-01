@@ -28,7 +28,7 @@ const items: AgdsSidebarNavGroup[] = [
         endAriaLabel: '3 unread messages',
         endTone: 'badge',
       },
-      { label: 'Alex Citizen', secondaryLabel: 'Signed in account' },
+      { label: 'Marta Garcia', secondaryLabel: 'Signed in account' },
     ],
   },
 ];
@@ -52,7 +52,7 @@ describe('AgdsSidebarNav', () => {
     expect(current?.querySelector('.se-sidebar-nav__end')?.getAttribute('aria-label')).toBe('3 unread messages');
     expect(current?.querySelector('.se-sidebar-nav__end--badge')?.textContent).toContain('3');
     expect(current?.querySelector('.se-sidebar-nav__icon.se-icon')).not.toBeNull();
-    expect(root.querySelector('.se-sidebar-nav__text')?.textContent).toContain('Alex Citizen');
+    expect(root.querySelector('.se-sidebar-nav__text')?.textContent).toContain('Marta Garcia');
     expect(root.querySelector('.se-sidebar-nav__secondary-label')?.textContent).toBe('Signed in account');
   });
 

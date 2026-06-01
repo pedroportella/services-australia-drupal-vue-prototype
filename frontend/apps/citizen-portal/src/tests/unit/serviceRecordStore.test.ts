@@ -50,10 +50,10 @@ describe('service record validation', () => {
 
   it('accepts a complete draft', () => {
     const draft = emptyServiceRecordDraft();
-    draft.applicant.firstName = 'Alex';
-    draft.applicant.lastName = 'Citizen';
+    draft.applicant.firstName = 'Marta';
+    draft.applicant.lastName = 'Garcia';
     draft.applicant.dateOfBirth = '1980-01-01';
-    draft.contact.email = 'alex.citizen@example.gov.au';
+    draft.contact.email = 'marta.garcia@example.gov.au';
     draft.contact.phone = '+61 400 000 000';
     draft.contact.residentialAddress = '1 Example Street, Brisbane QLD 4000';
 

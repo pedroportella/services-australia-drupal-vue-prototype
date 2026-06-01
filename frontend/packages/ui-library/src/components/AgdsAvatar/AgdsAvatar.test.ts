@@ -9,13 +9,13 @@ describe('AgdsAvatar', () => {
 
     createApp({
       components: { AgdsAvatar },
-      template: '<AgdsAvatar name="Alex Citizen" tone="action" size="lg" aria-label="Alex Citizen" />',
+      template: '<AgdsAvatar name="Marta Garcia" tone="action" size="lg" aria-label="Marta Garcia" />',
     }).mount(root);
 
-    expect(root.querySelector('.se-avatar')?.textContent?.trim()).toBe('AC');
+    expect(root.querySelector('.se-avatar')?.textContent?.trim()).toBe('MG');
     expect(root.querySelector('.se-avatar')?.classList.contains('se-avatar--action')).toBe(true);
     expect(root.querySelector('.se-avatar')?.classList.contains('se-avatar--lg')).toBe(true);
-    expect(root.querySelector('.se-avatar')?.getAttribute('aria-label')).toBe('Alex Citizen');
+    expect(root.querySelector('.se-avatar')?.getAttribute('aria-label')).toBe('Marta Garcia');
   });
 
   it('supports the larger AgDS avatar sizes', () => {
