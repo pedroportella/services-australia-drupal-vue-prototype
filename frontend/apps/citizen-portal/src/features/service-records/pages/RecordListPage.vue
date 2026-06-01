@@ -447,7 +447,7 @@ watch(sortedRecords, (records) => {
                     <td><RouterLink :to="`/records/${record.id}`">{{ record.referenceNumber }}</RouterLink></td>
                     <td>{{ record.applicantName }}</td>
                     <td>
-                      <AgdsStatusBadge :tone="getServiceRecordStatusTone(record.status)">
+                      <AgdsStatusBadge appearance="subtle" :tone="getServiceRecordStatusTone(record.status)">
                         {{ formatServiceRecordStatus(record.status) }}
                       </AgdsStatusBadge>
                     </td>

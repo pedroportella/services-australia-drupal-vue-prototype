@@ -81,6 +81,7 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.locator('.se-table__select-all-row')).toContainText('Select all rows');
   await expect(page.getByRole('checkbox', { name: 'Select all submitted records on this page' })).toBeVisible();
   await expect(page.locator('th.se-table__selection-heading')).toContainText('Select');
+  await expect(page.locator('.se-table__table tbody .se-status-badge').first()).toHaveClass(/se-status-badge--subtle/);
   await expect(page.locator('.se-table__table tbody td').first()).toHaveCSS('padding', '12px');
   await expect(page.locator('.se-table__sort-button').first()).toHaveCSS('padding', '12px');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();

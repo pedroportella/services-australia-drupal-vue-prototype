@@ -1,23 +1,47 @@
 .se-status-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: var(--csr-space-1) var(--csr-space-2);
   border: var(--csr-border-width-sm) solid var(--csr-color-border);
-  border-radius: var(--csr-radius-sm);
+  border-radius: var(--csr-radius-pill);
   background: var(--csr-color-surface);
   font-weight: 700;
+  line-height: var(--csr-line-height);
+
+  &--subtle {
+    padding: 0;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  &--neutral {
+    color: var(--csr-color-text);
+  }
 
   &--info {
-    border-color: var(--csr-color-primary);
-    background: var(--csr-color-primary-soft);
+    color: var(--csr-color-text);
+    border-color: var(--agds-system-info);
+    background: var(--agds-system-info-muted);
   }
 
   &--warning {
-    border-color: var(--csr-color-focus);
-    background: var(--csr-color-page);
+    color: var(--csr-color-text);
+    border-color: var(--agds-system-warning);
+    background: var(--agds-system-warning-muted);
   }
 
   &--success {
-    border-color: var(--csr-color-success);
-    color: var(--csr-color-success);
+    color: var(--agds-system-success);
+    border-color: var(--agds-system-success);
+    background: var(--agds-system-success-muted);
+  }
+
+  &--subtle.se-status-badge--info,
+  &--subtle.se-status-badge--warning,
+  &--subtle.se-status-badge--success,
+  &--subtle.se-status-badge--neutral {
+    border-color: transparent;
+    background: transparent;
   }
 }
