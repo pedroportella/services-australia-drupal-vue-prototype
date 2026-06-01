@@ -6,6 +6,7 @@ namespace Drupal\citizen_service_record\Controller;
 use Drupal\citizen_service_record\Service\ServiceRecordRepository;
 use Drupal\citizen_service_record\Service\ServiceRecordApiResponseFactory;
 use Drupal\citizen_service_record\Service\ServiceRecordConstants;
+use Drupal\citizen_service_record\Service\ServiceRecordListQuery;
 use Drupal\citizen_service_record\Service\ServiceRecordSubmissionService;
 use Drupal\citizen_service_record\Service\SupportingDocumentUploadService;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -33,6 +34,15 @@ final class ServiceRecordController implements ContainerInjectionInterface {
   }
 
   public function list(?Request $request = NULL): JsonResponse {
+    $request ??= Request::create('/api/service-records');
+    $query = ServiceRecordListQuery::fromRequest($request);
+
+    if (!$query->isValid()) {
+      return $this->responseFactory->error('Invalid service record list query.', 400, $request, [
+        'errors' => $query->errors,
+      ]);
+    }
+
     return $this->responseFactory->success($this->repository->findAll(), 200, $request);
   }
 
