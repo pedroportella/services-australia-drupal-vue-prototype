@@ -85,6 +85,32 @@ final class ServiceRecordStatusTransitionValidatorTest extends TestCase {
     ], $result['errors']);
   }
 
+  public function testMixedValidAndInvalidRecordsReturnValidIdsAndErrors(): void {
+    $this->insertRecord('submitted-record', ServiceRecordConstants::STATUS_SUBMITTED);
+    $this->insertRecord('completed-record', ServiceRecordConstants::STATUS_COMPLETED);
+
+    $result = $this->validator->validate(ServiceRecordBatchStatusRequest::fromPayload([
+      'recordIds' => [
+        'submitted-record',
+        'completed-record',
+        'missing-record',
+      ],
+      'status' => ServiceRecordConstants::STATUS_UNDER_REVIEW,
+    ]));
+
+    self::assertSame(['submitted-record'], $result['recordIds']);
+    self::assertSame([
+      [
+        'recordId' => 'completed-record',
+        'message' => 'Only submitted records can be marked as under review.',
+      ],
+      [
+        'recordId' => 'missing-record',
+        'message' => 'Record not found.',
+      ],
+    ], $result['errors']);
+  }
+
   private function insertRecord(string $id, string $status): void {
     $record = [
       'id' => $id,

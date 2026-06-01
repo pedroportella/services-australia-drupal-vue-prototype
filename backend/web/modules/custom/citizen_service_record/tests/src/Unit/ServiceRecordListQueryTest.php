@@ -41,6 +41,25 @@ final class ServiceRecordListQueryTest extends TestCase {
     ], $query->toArray());
   }
 
+  public function testAllowedSortDirectionsStatusesAndPageSizesAreAccepted(): void {
+    foreach (['referenceNumber', 'applicantName', 'status', 'submittedAt'] as $sort) {
+      foreach (['ascending', 'descending'] as $direction) {
+        foreach (['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED'] as $status) {
+          foreach (['10', '20', '50'] as $pageSize) {
+            $query = ServiceRecordListQuery::fromRequest(Request::create('/api/service-records', 'GET', [
+              'status' => $status,
+              'sort' => $sort,
+              'direction' => $direction,
+              'pageSize' => $pageSize,
+            ]));
+
+            self::assertTrue($query->isValid(), sprintf('%s/%s/%s/%s should be valid', $sort, $direction, $status, $pageSize));
+          }
+        }
+      }
+    }
+  }
+
   public function testInvalidQueryParamsReturnFieldErrors(): void {
     $query = ServiceRecordListQuery::fromRequest(Request::create('/api/service-records', 'GET', [
       'status' => 'ACTION_REQUIRED',

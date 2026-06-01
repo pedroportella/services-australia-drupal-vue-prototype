@@ -91,6 +91,28 @@ final class ServiceRecordRepositoryTest extends TestCase {
     self::assertSame(['record-a', 'record-b'], array_column($response['items'], 'id'));
   }
 
+  public function testFindListMapsPublicSortKeysAndDirections(): void {
+    $this->insertRecord('record-2', 'CSR-0002', 'Beta Applicant', ServiceRecordConstants::STATUS_COMPLETED, '2026-05-30T00:00:00+10:00');
+    $this->insertRecord('record-3', 'CSR-0003', 'Alpha Applicant', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00');
+    $this->insertRecord('record-1', 'CSR-0001', 'Gamma Applicant', ServiceRecordConstants::STATUS_SUBMITTED, '2026-06-01T00:00:00+10:00');
+
+    $byReference = $this->repository->findList($this->query([
+      'sort' => 'referenceNumber',
+      'direction' => 'ascending',
+    ]));
+    $byStatus = $this->repository->findList($this->query([
+      'sort' => 'status',
+      'direction' => 'descending',
+    ]));
+
+    self::assertSame(['CSR-0001', 'CSR-0002', 'CSR-0003'], array_column($byReference['items'], 'referenceNumber'));
+    self::assertSame([
+      ServiceRecordConstants::STATUS_UNDER_REVIEW,
+      ServiceRecordConstants::STATUS_SUBMITTED,
+      ServiceRecordConstants::STATUS_COMPLETED,
+    ], array_column($byStatus['items'], 'status'));
+  }
+
   public function testFindListReturnsSearchScopedStatusCountsBeforeActiveStatusFilter(): void {
     $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'shared@example.gov.au');
     $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00', 'shared@example.gov.au');
@@ -109,6 +131,25 @@ final class ServiceRecordRepositoryTest extends TestCase {
       'all' => 2,
       ServiceRecordConstants::STATUS_SUBMITTED => 1,
       ServiceRecordConstants::STATUS_UNDER_REVIEW => 1,
+      ServiceRecordConstants::STATUS_COMPLETED => 0,
+    ], $response['meta']['statusCounts']);
+  }
+
+  public function testFindListReturnsEmptyPaginationMetadata(): void {
+    $response = $this->repository->findList($this->query([
+      'search' => 'no matching record',
+      'page' => '1',
+      'pageSize' => '20',
+    ]));
+
+    self::assertSame([], $response['items']);
+    self::assertSame(0, $response['meta']['totalItems']);
+    self::assertSame(0, $response['meta']['totalAllItems']);
+    self::assertSame(1, $response['meta']['totalPages']);
+    self::assertSame([
+      'all' => 0,
+      ServiceRecordConstants::STATUS_SUBMITTED => 0,
+      ServiceRecordConstants::STATUS_UNDER_REVIEW => 0,
       ServiceRecordConstants::STATUS_COMPLETED => 0,
     ], $response['meta']['statusCounts']);
   }
