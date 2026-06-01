@@ -41,9 +41,11 @@ final class ServiceRecordRepositoryTest extends TestCase {
     $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00');
     $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_ACTION_REQUIRED, '2026-06-01T00:00:00+10:00');
 
-    $records = $this->repository->findList($this->query());
+    $response = $this->repository->findList($this->query());
 
-    self::assertSame(['record-2', 'record-1'], array_column($records, 'id'));
+    self::assertSame(['record-2', 'record-1'], array_column($response['items'], 'id'));
+    self::assertSame(2, $response['meta']['totalItems']);
+    self::assertSame(2, $response['meta']['totalAllItems']);
   }
 
   public function testFindListFiltersByStatusSearchesPayloadAndPaginates(): void {
@@ -51,7 +53,7 @@ final class ServiceRecordRepositoryTest extends TestCase {
     $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00', 'oliver@example.gov.au');
     $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-06-01T00:00:00+10:00', 'amelia.support@example.gov.au');
 
-    $records = $this->repository->findList($this->query([
+    $response = $this->repository->findList($this->query([
       'search' => 'example.gov.au',
       'status' => ServiceRecordConstants::STATUS_SUBMITTED,
       'sort' => 'applicantName',
@@ -60,9 +62,12 @@ final class ServiceRecordRepositoryTest extends TestCase {
       'pageSize' => '10',
     ]));
 
-    self::assertSame([], $records);
+    self::assertSame([], $response['items']);
+    self::assertSame(2, $response['meta']['totalItems']);
+    self::assertSame(3, $response['meta']['totalAllItems']);
+    self::assertSame(1, $response['meta']['totalPages']);
 
-    $records = $this->repository->findList($this->query([
+    $response = $this->repository->findList($this->query([
       'search' => 'example.gov.au',
       'status' => ServiceRecordConstants::STATUS_SUBMITTED,
       'sort' => 'applicantName',
@@ -71,19 +76,41 @@ final class ServiceRecordRepositoryTest extends TestCase {
       'pageSize' => '10',
     ]));
 
-    self::assertSame(['Amelia Nguyen', 'Oliver Brown'], array_column($records, 'applicantName'));
+    self::assertSame(['Amelia Nguyen', 'Oliver Brown'], array_column($response['items'], 'applicantName'));
   }
 
   public function testFindListUsesIdTieBreakerForStablePagination(): void {
     $this->insertRecord('record-b', 'CSR-0002', 'Same Name', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
     $this->insertRecord('record-a', 'CSR-0001', 'Same Name', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
 
-    $records = $this->repository->findList($this->query([
+    $response = $this->repository->findList($this->query([
       'sort' => 'submittedAt',
       'direction' => 'descending',
     ]));
 
-    self::assertSame(['record-a', 'record-b'], array_column($records, 'id'));
+    self::assertSame(['record-a', 'record-b'], array_column($response['items'], 'id'));
+  }
+
+  public function testFindListReturnsSearchScopedStatusCountsBeforeActiveStatusFilter(): void {
+    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00', 'shared@example.gov.au');
+    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_UNDER_REVIEW, '2026-05-31T00:00:00+10:00', 'shared@example.gov.au');
+    $this->insertRecord('record-3', 'CSR-0003', 'Mia Wilson', ServiceRecordConstants::STATUS_COMPLETED, '2026-06-01T00:00:00+10:00', 'mia@example.gov.au');
+    $this->insertRecord('record-4', 'CSR-0004', 'Action Person', ServiceRecordConstants::STATUS_ACTION_REQUIRED, '2026-06-02T00:00:00+10:00', 'shared@example.gov.au');
+
+    $response = $this->repository->findList($this->query([
+      'search' => 'shared@example.gov.au',
+      'status' => ServiceRecordConstants::STATUS_SUBMITTED,
+    ]));
+
+    self::assertSame(['record-1'], array_column($response['items'], 'id'));
+    self::assertSame(1, $response['meta']['totalItems']);
+    self::assertSame(3, $response['meta']['totalAllItems']);
+    self::assertSame([
+      'all' => 2,
+      ServiceRecordConstants::STATUS_SUBMITTED => 1,
+      ServiceRecordConstants::STATUS_UNDER_REVIEW => 1,
+      ServiceRecordConstants::STATUS_COMPLETED => 0,
+    ], $response['meta']['statusCounts']);
   }
 
   /**

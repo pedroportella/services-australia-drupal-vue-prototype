@@ -28,7 +28,7 @@ final class ServiceRecordRepository {
   }
 
   /**
-   * @return array<int, array<string, mixed>>
+   * @return array{items: array<int, array<string, mixed>>, meta: array<string, mixed>}
    */
   public function findList(ServiceRecordListQuery $listQuery): array {
     $query = $this->basePublicListQuery();
@@ -43,7 +43,20 @@ final class ServiceRecordRepository {
       $records[] = self::toSummary($this->rowToRecord((array) $row));
     }
 
-    return $records;
+    $totalItems = $this->countPublicRecords($listQuery, TRUE);
+    $totalAllItems = $this->countPublicRecords(NULL, FALSE);
+
+    return [
+      'items' => $records,
+      'meta' => [
+        'totalItems' => $totalItems,
+        'totalAllItems' => $totalAllItems,
+        'page' => $listQuery->page,
+        'pageSize' => $listQuery->pageSize,
+        'totalPages' => max((int) ceil($totalItems / $listQuery->pageSize), 1),
+        'statusCounts' => $this->statusCounts($listQuery),
+      ],
+    ];
   }
 
   /**
@@ -146,15 +159,22 @@ final class ServiceRecordRepository {
   }
 
   private function applyListFilters(SelectInterface $query, ServiceRecordListQuery $listQuery): void {
-    if ($listQuery->status !== NULL) {
-      $query->condition('status', $listQuery->status);
-    }
+    $this->applyStatusFilter($query, $listQuery->status);
+    $this->applySearchFilter($query, $listQuery->search);
+  }
 
-    if ($listQuery->search === '') {
+  private function applyStatusFilter(SelectInterface $query, ?string $status): void {
+    if ($status !== NULL) {
+      $query->condition('status', $status);
+    }
+  }
+
+  private function applySearchFilter(SelectInterface $query, string $searchValue): void {
+    if ($searchValue === '') {
       return;
     }
 
-    $search = '%' . $this->database->escapeLike($listQuery->search) . '%';
+    $search = '%' . $this->database->escapeLike($searchValue) . '%';
     $searchConditions = $query->orConditionGroup()
       ->condition('id', $search, 'LIKE')
       ->condition('reference_number', $search, 'LIKE')
@@ -170,6 +190,52 @@ final class ServiceRecordRepository {
 
     $query->orderBy($sortField, $direction);
     $query->orderBy('id', 'ASC');
+  }
+
+  private function countPublicRecords(?ServiceRecordListQuery $listQuery, bool $includeStatusFilter): int {
+    $query = $this->database->select(self::TABLE, 'record')
+      ->condition('status', ServiceRecordListQuery::ALLOWED_STATUSES, 'IN');
+    $query->addExpression('COUNT(*)', 'record_count');
+
+    if ($listQuery !== NULL) {
+      $this->applySearchFilter($query, $listQuery->search);
+
+      if ($includeStatusFilter) {
+        $this->applyStatusFilter($query, $listQuery->status);
+      }
+    }
+
+    return (int) $query->execute()->fetchField();
+  }
+
+  /**
+   * @return array{all: int, SUBMITTED: int, UNDER_REVIEW: int, COMPLETED: int}
+   */
+  private function statusCounts(ServiceRecordListQuery $listQuery): array {
+    $counts = [
+      'all' => 0,
+      ServiceRecordConstants::STATUS_SUBMITTED => 0,
+      ServiceRecordConstants::STATUS_UNDER_REVIEW => 0,
+      ServiceRecordConstants::STATUS_COMPLETED => 0,
+    ];
+    $query = $this->database->select(self::TABLE, 'record')
+      ->fields('record', ['status'])
+      ->condition('status', ServiceRecordListQuery::ALLOWED_STATUSES, 'IN')
+      ->groupBy('status');
+    $query->addExpression('COUNT(*)', 'record_count');
+    $this->applySearchFilter($query, $listQuery->search);
+
+    foreach ($query->execute() as $row) {
+      $status = (string) $row->status;
+      $count = (int) $row->record_count;
+
+      if (array_key_exists($status, $counts)) {
+        $counts[$status] = $count;
+        $counts['all'] += $count;
+      }
+    }
+
+    return $counts;
   }
 
   /**
