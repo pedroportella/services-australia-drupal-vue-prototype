@@ -14,6 +14,7 @@ import type {
 import { createMockSubmittedServiceRecords } from './mockSubmittedRecords';
 
 const mockRecordsStorageKey = 'citizen-service-record-mock-records';
+const publicListStatuses = new Set(['SUBMITTED', 'UNDER_REVIEW', 'COMPLETED']);
 
 let sequence = 1;
 let records: ServiceRecord[] = loadStoredRecords();
@@ -105,11 +106,12 @@ function wait(milliseconds: number) {
 function countStatuses(summaries: ServiceRecordSummary[]): ServiceRecordStatusCounts {
   return summaries.reduce<ServiceRecordStatusCounts>(
     (counts, record) => {
-      counts.all += 1;
-
-      if (record.status !== 'DRAFT') {
-        counts[record.status] += 1;
+      if (record.status === 'DRAFT') {
+        return counts;
       }
+
+      counts.all += 1;
+      counts[record.status] += 1;
 
       return counts;
     },
@@ -122,13 +124,30 @@ function countStatuses(summaries: ServiceRecordSummary[]): ServiceRecordStatusCo
   );
 }
 
+function isPublicListRecord(record: ServiceRecord) {
+  return publicListStatuses.has(record.status);
+}
+
+function matchesSearch(record: ServiceRecord, search: string) {
+  if (!search) {
+    return true;
+  }
+
+  return [
+    record.referenceNumber,
+    record.applicantName,
+    record.id,
+    record.contact.email,
+  ].some((value) => value.toLowerCase().includes(search));
+}
+
 function createListMeta(summaries: ServiceRecordSummary[], query: ServiceRecordListQuery = {}): ServiceRecordListMeta {
   const page = Math.max(query.page ?? 1, 1);
   const pageSize = Math.max(query.pageSize ?? 10, 1);
 
   return {
     totalItems: summaries.length,
-    totalAllItems: records.length,
+    totalAllItems: records.filter(isPublicListRecord).length,
     page,
     pageSize,
     totalPages: Math.max(Math.ceil(summaries.length / pageSize), 1),
@@ -143,24 +162,18 @@ function compareRecords(left: ServiceRecordSummary, right: ServiceRecordSummary,
   const rightValue = sort === 'status' ? right.status : right[sort] ?? '';
   const comparison = leftValue.localeCompare(rightValue, undefined, { numeric: true, sensitivity: 'base' });
 
-  return direction === 'ascending' ? comparison : comparison * -1;
+  if (comparison !== 0) {
+    return direction === 'ascending' ? comparison : comparison * -1;
+  }
+
+  return left.id.localeCompare(right.id, undefined, { numeric: true, sensitivity: 'base' });
 }
 
 export async function getMockServiceRecords(query: ServiceRecordListQuery = {}): Promise<ServiceRecordListResponse> {
   const page = Math.max(query.page ?? 1, 1);
   const pageSize = Math.max(query.pageSize ?? 10, 1);
   const search = query.search?.trim().toLowerCase() ?? '';
-  const searchedRecords = records.map(toSummary).filter((record) => {
-    if (!search) {
-      return true;
-    }
-
-    return [
-      record.referenceNumber,
-      record.applicantName,
-      record.id,
-    ].some((value) => value.toLowerCase().includes(search));
-  });
+  const searchedRecords = records.filter(isPublicListRecord).filter((record) => matchesSearch(record, search)).map(toSummary);
   const statusCounts = countStatuses(searchedRecords);
   const filteredRecords = query.status
     ? searchedRecords.filter((record) => record.status === query.status)

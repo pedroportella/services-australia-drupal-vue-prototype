@@ -40,6 +40,29 @@ describe('mock service records API', () => {
     expect(response.meta.statusCounts.all).toBe(response.meta.totalItems);
   });
 
+  it('matches backend list metadata semantics in mock mode', async () => {
+    const response = await getMockServiceRecords({
+      search: 'example.gov.au',
+      status: 'SUBMITTED',
+      sort: 'submittedAt',
+      direction: 'descending',
+      page: 1,
+      pageSize: 10,
+    });
+
+    expect(response.items).toHaveLength(8);
+    expect(new Set(response.items.map((record) => record.status))).toEqual(new Set(['SUBMITTED']));
+    expect(response.meta.totalItems).toBe(8);
+    expect(response.meta.totalAllItems).toBe(24);
+    expect(response.meta.totalPages).toBe(1);
+    expect(response.meta.statusCounts).toEqual({
+      all: 24,
+      SUBMITTED: 8,
+      UNDER_REVIEW: 8,
+      COMPLETED: 8,
+    });
+  });
+
   it('creates and returns service records without a backend', async () => {
     const draft = emptyServiceRecordDraft();
     draft.applicant.firstName = 'Alex';
