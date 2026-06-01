@@ -234,7 +234,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
 
     $html .= '<div class="csr-admin-panel">';
     $html .= '<h2>Prototype review lifecycle</h2>';
-    $html .= '<p class="csr-admin-muted">Only submitted persistence is implemented in this prototype. Later statuses show the intended production workflow boundary.</p>';
+    $html .= '<p class="csr-admin-muted">The prototype can persist the first review transition from Submitted to Under review. Later case-management states show intended workflow boundaries for future expansion.</p>';
     $html .= $this->renderStatusLifecycle($statusValue);
     $html .= '</div>';
 

@@ -24,3 +24,8 @@ services:
       - '@file_system'
       - '@entity_type.manager'
       - '@citizen_service_record.supporting_document_policy'
+  citizen_service_record.admin_theme_negotiator:
+    class: Drupal\citizen_service_record\Theme\AdminThemeNegotiator
+    arguments: ['@config.factory']
+    tags:
+      - { name: theme_negotiator, priority: 1000 }

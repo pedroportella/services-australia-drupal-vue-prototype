@@ -53,6 +53,8 @@ citizen_service_record.admin_applications:
     _title: "Citizen service applications"
   requirements:
     _permission: "administer citizen service records"
+  options:
+    _admin_route: TRUE
 
 citizen_service_record.admin_application_view:
   path: "/admin/citizen-service-records/{id}"
@@ -61,3 +63,5 @@ citizen_service_record.admin_application_view:
     _title: "Citizen service application"
   requirements:
     _permission: "administer citizen service records"
+  options:
+    _admin_route: TRUE

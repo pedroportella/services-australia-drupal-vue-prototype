@@ -3,6 +3,13 @@
 use Drupal\citizen_service_record\Service\ServiceRecordConstants;
 
 /**
+ * Implements hook_install().
+ */
+function citizen_service_record_install(): void {
+  _citizen_service_record_ensure_admin_theme();
+}
+
+/**
  * Implements hook_schema().
  */
 function citizen_service_record_schema(): array {
@@ -68,4 +75,30 @@ function citizen_service_record_update_1001(): void {
     $schema_definition = citizen_service_record_schema();
     $schema->createTable('citizen_service_record_application', $schema_definition['citizen_service_record_application']);
   }
+}
+
+/**
+ * Use Drupal's default administration theme for service record admin surfaces.
+ */
+function citizen_service_record_update_1002(): void {
+  _citizen_service_record_ensure_admin_theme();
+}
+
+/**
+ * Install and configure Claro for prototype administration surfaces.
+ */
+function _citizen_service_record_ensure_admin_theme(): void {
+  $config = \Drupal::configFactory()->getEditable('system.theme');
+
+  if ($config->get('admin') === 'claro') {
+    return;
+  }
+
+  $theme_installer = \Drupal::service('theme_installer');
+
+  if (!$theme_installer->install(['claro'], TRUE)) {
+    return;
+  }
+
+  $config->set('admin', 'claro')->save();
 }

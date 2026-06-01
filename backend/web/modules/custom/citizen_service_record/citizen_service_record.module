@@ -1,9 +1,150 @@
 <?php
-// backend/web/modules/custom/citizen_service_record/citizen_service_record.module
+
+/**
+ * @file
+ * Citizen service record module hooks.
+ */
+
+use Drupal\Core\Url;
+use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 /**
  * Implements hook_page_attachments().
  */
 function citizen_service_record_page_attachments(array &$attachments): void {
-  $attachments['#attached']['library'][] = 'citizen_service_record/admin';
+  if (_citizen_service_record_is_admin_surface()) {
+    $attachments['#attached']['library'][] = 'citizen_service_record/admin';
+  }
+}
+
+/**
+ * Implements hook_page_top().
+ */
+function citizen_service_record_page_top(array &$page_top): void {
+  $account = \Drupal::currentUser();
+
+  if ($account->isAnonymous() || !_citizen_service_record_is_admin_surface()) {
+    return;
+  }
+
+  $user_id = (int) $account->id();
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  $primary_links = array_filter([
+    _citizen_service_record_admin_header_link('Applications', 'citizen_service_record.admin_applications', [], [], $route_name),
+    _citizen_service_record_admin_header_link('Administration', 'system.admin', [], [], $route_name),
+    _citizen_service_record_admin_header_link('Content', 'system.admin_content', [], [], $route_name),
+    _citizen_service_record_admin_header_link('People', 'entity.user.collection', [], [], $route_name),
+    _citizen_service_record_admin_header_link('Reports', 'system.admin_reports', [], [], $route_name),
+    _citizen_service_record_admin_header_link('Status', 'system.status', [], [], $route_name),
+    _citizen_service_record_admin_header_link('Configuration', 'system.admin_config', [], [], $route_name),
+  ]);
+
+  $account_links = array_filter([
+    _citizen_service_record_admin_header_link('My account', 'entity.user.canonical', ['user' => $user_id], [], $route_name),
+    _citizen_service_record_admin_header_link('Change password', 'entity.user.edit_form', ['user' => $user_id], [], $route_name),
+    _citizen_service_record_admin_header_link('Log out', 'user.logout', [], ['attributes' => ['class' => ['csr-admin-preheader__link', 'csr-admin-preheader__link--logout']]], $route_name),
+  ]);
+
+  if ($primary_links === [] && $account_links === []) {
+    return;
+  }
+
+  $page_top['citizen_service_record_admin_preheader'] = [
+    '#type' => 'container',
+    '#attributes' => [
+      'class' => ['csr-admin-preheader'],
+      'role' => 'navigation',
+      'aria-label' => 'Administration',
+    ],
+    '#attached' => [
+      'library' => ['citizen_service_record/admin'],
+    ],
+    '#cache' => [
+      'contexts' => ['route', 'user'],
+    ],
+    'inner' => [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['csr-admin-preheader__inner']],
+      'brand' => [
+        '#type' => 'link',
+        '#title' => 'Citizen Service Record',
+        '#url' => Url::fromRoute('<front>'),
+        '#attributes' => ['class' => ['csr-admin-preheader__brand']],
+      ],
+      'primary' => [
+        '#theme' => 'item_list',
+        '#items' => $primary_links,
+        '#attributes' => ['class' => ['csr-admin-preheader__nav', 'csr-admin-preheader__nav--primary']],
+      ],
+      'account_summary' => [
+        '#markup' => '<span class="csr-admin-preheader__user">Signed in as ' . htmlspecialchars($account->getAccountName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</span>',
+      ],
+      'account' => [
+        '#theme' => 'item_list',
+        '#items' => $account_links,
+        '#attributes' => ['class' => ['csr-admin-preheader__nav', 'csr-admin-preheader__nav--account']],
+      ],
+    ],
+  ];
+}
+
+/**
+ * Returns whether the current route should receive prototype admin styling.
+ */
+function _citizen_service_record_is_admin_surface(): bool {
+  $route_name = \Drupal::routeMatch()->getRouteName();
+
+  return in_array($route_name, [
+    'citizen_service_record.admin_applications',
+    'citizen_service_record.admin_application_view',
+    'entity.user.collection',
+    'entity.user.canonical',
+    'entity.user.edit_form',
+    'system.admin',
+    'system.admin_config',
+    'system.admin_content',
+    'system.admin_reports',
+    'system.status',
+    'user.edit',
+    'user.login',
+    'user.page',
+    'user.pass',
+    'user.register',
+  ], TRUE);
+}
+
+/**
+ * Builds an access-checked admin pre-header link.
+ *
+ * @param array<string, mixed> $route_parameters
+ *   Route parameters.
+ * @param array<string, mixed> $options
+ *   URL options.
+ */
+function _citizen_service_record_admin_header_link(string $title, string $route_name, array $route_parameters = [], array $options = [], ?string $active_route_name = NULL): ?array {
+  $options += ['attributes' => ['class' => ['csr-admin-preheader__link']]];
+  $options['attributes']['class'] ??= [];
+
+  try {
+    $url = Url::fromRoute($route_name, $route_parameters, $options);
+  }
+  catch (RouteNotFoundException) {
+    return NULL;
+  }
+
+  if (!$url->access()) {
+    return NULL;
+  }
+
+  if ($route_name === $active_route_name) {
+    $options['attributes']['class'][] = 'is-active';
+    $options['attributes']['aria-current'] = 'page';
+    $url = Url::fromRoute($route_name, $route_parameters, $options);
+  }
+
+  return [
+    '#type' => 'link',
+    '#title' => $title,
+    '#url' => $url,
+  ];
 }
