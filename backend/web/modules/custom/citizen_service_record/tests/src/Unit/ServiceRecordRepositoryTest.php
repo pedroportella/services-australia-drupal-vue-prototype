@@ -113,6 +113,32 @@ final class ServiceRecordRepositoryTest extends TestCase {
     ], $response['meta']['statusCounts']);
   }
 
+  public function testUpdateStatusByIdsPersistsColumnAndPayloadStatus(): void {
+    $this->insertRecord('record-1', 'CSR-0001', 'Amelia Nguyen', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-30T00:00:00+10:00');
+    $this->insertRecord('record-2', 'CSR-0002', 'Oliver Brown', ServiceRecordConstants::STATUS_SUBMITTED, '2026-05-31T00:00:00+10:00');
+
+    $updatedRecords = $this->repository->updateStatusByIds(['record-2', 'missing-record'], ServiceRecordConstants::STATUS_UNDER_REVIEW);
+    $record = $this->repository->findById('record-2');
+    $response = $this->repository->findList($this->query());
+
+    self::assertSame([
+      [
+        'id' => 'record-2',
+        'referenceNumber' => 'CSR-0002',
+        'applicantName' => 'Oliver Brown',
+        'status' => ServiceRecordConstants::STATUS_UNDER_REVIEW,
+        'submittedAt' => '2026-05-31T00:00:00+10:00',
+      ],
+    ], $updatedRecords);
+    self::assertSame(ServiceRecordConstants::STATUS_UNDER_REVIEW, $record['status']);
+    self::assertSame([
+      'all' => 2,
+      ServiceRecordConstants::STATUS_SUBMITTED => 1,
+      ServiceRecordConstants::STATUS_UNDER_REVIEW => 1,
+      ServiceRecordConstants::STATUS_COMPLETED => 0,
+    ], $response['meta']['statusCounts']);
+  }
+
   /**
    * @param array<string, string> $params
    */

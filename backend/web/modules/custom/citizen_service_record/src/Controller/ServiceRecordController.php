@@ -5,8 +5,10 @@ namespace Drupal\citizen_service_record\Controller;
 
 use Drupal\citizen_service_record\Service\ServiceRecordRepository;
 use Drupal\citizen_service_record\Service\ServiceRecordApiResponseFactory;
+use Drupal\citizen_service_record\Service\ServiceRecordBatchStatusRequest;
 use Drupal\citizen_service_record\Service\ServiceRecordConstants;
 use Drupal\citizen_service_record\Service\ServiceRecordListQuery;
+use Drupal\citizen_service_record\Service\ServiceRecordStatusTransitionValidator;
 use Drupal\citizen_service_record\Service\ServiceRecordSubmissionService;
 use Drupal\citizen_service_record\Service\SupportingDocumentUploadService;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
@@ -21,6 +23,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     private readonly ServiceRecordRepository $repository,
     private readonly ServiceRecordApiResponseFactory $responseFactory,
     private readonly ServiceRecordSubmissionService $submissionService,
+    private readonly ServiceRecordStatusTransitionValidator $statusTransitionValidator,
     private readonly SupportingDocumentUploadService $documentUploadService,
   ) {}
 
@@ -29,6 +32,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       $container->get('citizen_service_record.service_record_repository'),
       $container->get('citizen_service_record.api_response_factory'),
       $container->get('citizen_service_record.service_record_submission'),
+      $container->get('citizen_service_record.status_transition_validator'),
       $container->get('citizen_service_record.supporting_document_upload'),
     );
   }
@@ -88,6 +92,31 @@ final class ServiceRecordController implements ContainerInjectionInterface {
     }
 
     return $this->responseFactory->success($result['payload'], $result['status'], $request);
+  }
+
+  public function batchStatus(Request $request): JsonResponse {
+    $payload = json_decode($request->getContent(), TRUE);
+
+    if (!is_array($payload)) {
+      return $this->responseFactory->error('Invalid JSON payload.', 400, $request);
+    }
+
+    $batchRequest = ServiceRecordBatchStatusRequest::fromPayload($payload);
+
+    if (!$batchRequest->isValid()) {
+      return $this->responseFactory->error('Invalid batch status payload.', 400, $request, [
+        'errors' => $batchRequest->errors,
+      ]);
+    }
+
+    $transitionResult = $this->statusTransitionValidator->validate($batchRequest);
+    $updatedRecords = $this->repository->updateStatusByIds($transitionResult['recordIds'], $batchRequest->status);
+
+    return $this->responseFactory->success([
+      'updatedRecords' => $updatedRecords,
+      'errors' => $transitionResult['errors'],
+      'meta' => $this->repository->findList(ServiceRecordListQuery::fromRequest(Request::create('/api/service-records')))['meta'],
+    ], 200, $request);
   }
 
   public function adminList(Request $request): array {

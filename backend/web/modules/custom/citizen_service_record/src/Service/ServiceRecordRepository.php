@@ -154,6 +154,37 @@ final class ServiceRecordRepository {
   }
 
   /**
+   * @param array<int, string> $ids
+   *
+   * @return array<int, array<string, mixed>>
+   */
+  public function updateStatusByIds(array $ids, string $status): array {
+    $recordsById = $this->findByIds($ids);
+    $updatedRecords = [];
+
+    foreach ($ids as $id) {
+      $record = $recordsById[$id] ?? NULL;
+
+      if ($record === NULL) {
+        continue;
+      }
+
+      $record['status'] = $status;
+      $this->database->update(self::TABLE)
+        ->fields([
+          'status' => $status,
+          'payload' => json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+        ])
+        ->condition('id', $id)
+        ->execute();
+
+      $updatedRecords[] = self::toSummary($record);
+    }
+
+    return $updatedRecords;
+  }
+
+  /**
    * @return array<int, array<string, mixed>>
    */
   private function readRecords(): array {

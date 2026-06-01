@@ -22,6 +22,14 @@ citizen_service_record.upload_document:
   requirements:
     _permission: "access content"
 
+citizen_service_record.batch_status:
+  path: "/api/service-records/batch-status"
+  defaults:
+    _controller: '\Drupal\citizen_service_record\Controller\ServiceRecordController::batchStatus'
+  methods: [POST]
+  requirements:
+    _permission: "access content"
+
 citizen_service_record.view:
   path: "/api/service-records/{id}"
   defaults:
