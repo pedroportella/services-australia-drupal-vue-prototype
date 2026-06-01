@@ -144,6 +144,10 @@ body.path-admin {
   padding: 0;
 }
 
+body.path-user {
+  padding: 0;
+}
+
 a {
   color: var(--csr-admin-primary);
 }
@@ -181,7 +185,13 @@ body.path-admin .dialog-off-canvas-main-canvas,
 body.path-admin .layout-container,
 body.path-admin main,
 body.path-admin #content,
-body.path-admin .region-content {
+body.path-admin .region-content,
+body.path-user .page-wrapper,
+body.path-user .dialog-off-canvas-main-canvas,
+body.path-user .layout-container,
+body.path-user main,
+body.path-user #content,
+body.path-user .region-content {
   background: transparent;
   border: 0;
   border-radius: 0;
@@ -192,33 +202,44 @@ body.path-admin .layout-container,
 body.path-admin .page-wrapper,
 body.path-admin main,
 body.path-admin #content,
-body.path-admin .region-content {
+body.path-admin .region-content,
+body.path-user .layout-container,
+body.path-user .page-wrapper,
+body.path-user main,
+body.path-user #content,
+body.path-user .region-content {
   max-width: none;
 }
 
-body.path-admin main > .layout-container {
+body.path-admin main > .layout-container,
+body.path-user main > .layout-container {
   width: auto;
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 1rem;
 }
 
-body.path-admin .page-content {
+body.path-admin .page-content,
+body.path-user .page-content {
   max-width: none;
   margin: 2rem 0 5rem;
   padding: 0;
 }
 
 body.path-admin .region-content,
-body.path-admin #content {
+body.path-admin #content,
+body.path-user .region-content,
+body.path-user #content {
   padding: 0;
 }
 
-body.path-admin .content-header {
+body.path-admin .content-header,
+body.path-user .content-header {
   background: transparent;
 }
 
-body.path-admin .content-header .layout-container {
+body.path-admin .content-header .layout-container,
+body.path-user .content-header .layout-container {
   width: auto;
   max-width: 1240px;
   margin: 0 auto;
@@ -293,7 +314,10 @@ body .tabs__link.tabs__link.is-active:focus {
 
 body.path-admin .button,
 body.path-admin .button--primary,
-body.path-admin input[type='submit'] {
+body.path-admin input[type='submit'],
+body.path-user .button,
+body.path-user .button--primary,
+body.path-user input[type='submit'] {
   padding: 0.55rem 0.85rem;
   color: #ffffff;
   background: var(--csr-admin-primary);
@@ -310,7 +334,13 @@ body.path-admin .button:focus,
 body.path-admin .button--primary:hover,
 body.path-admin .button--primary:focus,
 body.path-admin input[type='submit']:hover,
-body.path-admin input[type='submit']:focus {
+body.path-admin input[type='submit']:focus,
+body.path-user .button:hover,
+body.path-user .button:focus,
+body.path-user .button--primary:hover,
+body.path-user .button--primary:focus,
+body.path-user input[type='submit']:hover,
+body.path-user input[type='submit']:focus {
   color: #ffffff;
   background: var(--csr-admin-primary-dark);
   border-color: var(--csr-admin-primary-dark);
@@ -586,19 +616,26 @@ body.path-admin .button.csr-admin-action-button:focus {
     padding: 0;
   }
 
-  body.path-admin .page-content {
+  body.path-user {
+    padding: 0;
+  }
+
+  body.path-admin .page-content,
+  body.path-user .page-content {
     margin: 1rem 0 2rem;
     padding: 0;
   }
 
-  body.path-admin main > .layout-container {
+  body.path-admin main > .layout-container,
+  body.path-user main > .layout-container {
     width: auto;
     max-width: 1240px;
     margin: 0 auto;
     padding: 0 1rem;
   }
 
-  body.path-admin .content-header .layout-container {
+  body.path-admin .content-header .layout-container,
+  body.path-user .content-header .layout-container {
     max-width: 1240px;
     padding: 0 1rem;
   }
