@@ -13,6 +13,10 @@ services:
     arguments:
       - '@citizen_service_record.service_record_payload_validator'
       - '@citizen_service_record.service_record_repository'
+  citizen_service_record.status_transition_validator:
+    class: Drupal\citizen_service_record\Service\ServiceRecordStatusTransitionValidator
+    arguments:
+      - '@citizen_service_record.service_record_repository'
   citizen_service_record.supporting_document_upload:
     class: Drupal\citizen_service_record\Service\SupportingDocumentUploadService
     arguments:

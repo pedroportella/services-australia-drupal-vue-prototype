@@ -80,6 +80,38 @@ final class ServiceRecordRepository {
   }
 
   /**
+   * @param array<int, string> $ids
+   *
+   * @return array<string, array<string, mixed>>
+   */
+  public function findByIds(array $ids): array {
+    $normalisedIds = array_values(array_filter(array_unique($ids), static fn (string $id): bool => $id !== ''));
+
+    if ($normalisedIds === []) {
+      return [];
+    }
+
+    $query = $this->database->select(self::TABLE, 'record')
+      ->fields('record', [
+        'id',
+        'reference_number',
+        'applicant_name',
+        'status',
+        'submitted_at',
+        'payload',
+      ])
+      ->condition('id', $normalisedIds, 'IN');
+    $records = [];
+
+    foreach ($query->execute() as $row) {
+      $record = $this->rowToRecord((array) $row);
+      $records[(string) ($record['id'] ?? '')] = $record;
+    }
+
+    return $records;
+  }
+
+  /**
    * @param array<string, mixed> $payload
    *
    * @return array<string, mixed>
