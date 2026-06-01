@@ -167,6 +167,102 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expectNoHorizontalOverflow(page);
 });
 
+test('sends records list and batch controls through the API contract', async ({ page }) => {
+  attachE2EDiagnostics(page);
+  const apiState = await mockServiceRecordsApi(page);
+
+  await page.route('**/assets/runtime-config.js', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `window.seRuntimeConfig = {
+        apiBaseUrl: '/api',
+        mockApi: false,
+        environmentLabel: 'Playwright API mock',
+      };`,
+    });
+  });
+  await gotoAppPage(page, '/records');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    sort: 'submittedAt',
+    direction: 'descending',
+    page: 1,
+    pageSize: 10,
+  });
+
+  await page.getByRole('tab', { name: 'All records 24' }).focus();
+  await page.keyboard.press('End');
+  const completedTab = page.getByRole('tab', { name: 'Completed 8' });
+
+  await expect(completedTab).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    status: 'COMPLETED',
+    page: 1,
+    pageSize: 10,
+  });
+
+  await completedTab.focus();
+  await page.keyboard.press('ArrowLeft');
+  const underReviewTab = page.getByRole('tab', { name: 'Under review 8' });
+
+  await expect(underReviewTab).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({ status: 'UNDER_REVIEW' });
+
+  await underReviewTab.focus();
+  await page.keyboard.press('Home');
+  await expect(page.getByRole('tab', { name: 'All records 24' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByLabel('Search records').fill('Amelia');
+  await expect(page.locator('.se-table__announcement')).toContainText('Search applied.');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    search: 'Amelia',
+    sort: 'submittedAt',
+    direction: 'descending',
+    page: 1,
+    pageSize: 10,
+  });
+
+  await page.getByLabel('Search records').clear();
+  await page.getByLabel('Sort by').selectOption('applicantName:ascending');
+  await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    sort: 'applicantName',
+    direction: 'ascending',
+    page: 1,
+    pageSize: 10,
+  });
+
+  await page.getByRole('button', { name: 'Go to next page' }).click();
+  await expect(page.locator('.se-table__announcement')).toContainText('Page 2 selected.');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    sort: 'applicantName',
+    direction: 'ascending',
+    page: 2,
+    pageSize: 10,
+  });
+
+  await page.getByLabel('Items per page').selectOption('20');
+  await expect(page.locator('.se-table__announcement')).toContainText('Items per page changed to 20.');
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    page: 1,
+    pageSize: 20,
+  });
+
+  await page.getByRole('checkbox', { name: /Select submitted record/ }).first().check();
+  await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record selected.');
+  await page.getByRole('button', { name: 'Mark as under review' }).click();
+  await expect(page.locator('.se-table__announcement')).toContainText('1 submitted record marked as under review.');
+  await expect.poll(() => apiState.batchStatusRequests.at(-1)).toMatchObject({
+    status: 'UNDER_REVIEW',
+  });
+  expect(apiState.batchStatusRequests.at(-1)?.recordIds).toHaveLength(1);
+  await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({
+    sort: 'applicantName',
+    direction: 'ascending',
+    page: 1,
+    pageSize: 20,
+  });
+});
+
 test('keeps main-area spacing and typography owned by page layouts', async ({ page }) => {
   attachE2EDiagnostics(page);
   await mockServiceRecordsApi(page);

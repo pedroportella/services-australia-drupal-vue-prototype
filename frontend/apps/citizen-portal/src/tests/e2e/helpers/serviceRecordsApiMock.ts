@@ -13,6 +13,8 @@ import { buildUploadedDocument } from '../utils/generateCitizenServiceRecordData
 
 interface MockApiState {
   records: ServiceRecord[];
+  listRequests: ServiceRecordListQuery[];
+  batchStatusRequests: ServiceRecordBatchStatusRequest[];
 }
 
 function toSummary(record: ServiceRecord): ServiceRecordSummary {
@@ -163,7 +165,11 @@ async function getUploadedFileName(route: Route) {
 }
 
 export async function mockServiceRecordsApi(page: Page) {
-  const state: MockApiState = { records: createMockSubmittedServiceRecords() };
+  const state: MockApiState = {
+    records: createMockSubmittedServiceRecords(),
+    listRequests: [],
+    batchStatusRequests: [],
+  };
 
   await page.addInitScript(() => {
     window.sessionStorage.clear();
@@ -193,12 +199,21 @@ export async function mockServiceRecordsApi(page: Page) {
       }
 
       const payload = request.postDataJSON() as ServiceRecordBatchStatusRequest;
+      state.batchStatusRequests.push(payload);
       await fulfilJson(route, 200, updateRecordStatuses(state.records, payload));
       return;
     }
 
     if (url.pathname.endsWith('/api/service-records')) {
       if (request.method() === 'GET') {
+        state.listRequests.push({
+          search: url.searchParams.get('search') ?? undefined,
+          status: (url.searchParams.get('status') as ServiceRecordListQuery['status']) ?? undefined,
+          sort: (url.searchParams.get('sort') as ServiceRecordListQuery['sort']) ?? undefined,
+          direction: (url.searchParams.get('direction') as ServiceRecordListQuery['direction']) ?? undefined,
+          page: Number(url.searchParams.get('page') ?? 1),
+          pageSize: Number(url.searchParams.get('pageSize') ?? 10),
+        });
         await fulfilJson(route, 200, listRecords(state.records, url));
         return;
       }
