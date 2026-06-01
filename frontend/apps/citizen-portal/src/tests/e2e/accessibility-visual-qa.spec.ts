@@ -116,7 +116,13 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await page.getByRole('button', { name: 'Applicant' }).click();
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
   await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Applicant' })).toBeVisible();
+  await expect(page.getByLabel('Sort by')).toHaveValue('applicantName:ascending');
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
+  await page.getByRole('button', { name: 'Reference' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Reference ascending.');
+  await expect(page.locator('th[aria-sort="ascending"]').filter({ hasText: 'Reference' })).toBeVisible();
+  await expect(page.getByLabel('Sort by')).toHaveValue('referenceNumber:ascending');
   const rowActionButton = page.getByRole('button', { name: /Actions for record/ }).first();
 
   await rowActionButton.click();

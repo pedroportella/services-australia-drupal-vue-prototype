@@ -168,7 +168,9 @@ describe('AgdsTable', () => {
 
     expect(header?.getAttribute('aria-sort')).toBe('ascending');
     expect(header?.classList.contains('se-table__sortable-heading--active')).toBe(true);
+    expect(button?.getAttribute('type')).toBe('button');
     expect(button?.textContent).toContain('Reference');
+    expect(root.querySelector('.se-table__sort-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelector('.se-table__sort-icon path')?.getAttribute('d')).toBe('M12 21V4');
 
     button!.dispatchEvent(new Event('click'));
