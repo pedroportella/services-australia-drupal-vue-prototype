@@ -3,10 +3,18 @@
 namespace Drupal\citizen_service_record\Service;
 
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\Query\SelectInterface;
 
 final class ServiceRecordRepository {
 
   private const TABLE = 'citizen_service_record_application';
+
+  private const SORT_FIELD_MAP = [
+    'referenceNumber' => 'reference_number',
+    'applicantName' => 'applicant_name',
+    'status' => 'status',
+    'submittedAt' => 'submitted_at',
+  ];
 
   public function __construct(
     private readonly Connection $database,
@@ -17,6 +25,25 @@ final class ServiceRecordRepository {
    */
   public function findAll(): array {
     return array_map(static fn (array $record): array => self::toSummary($record), $this->readRecords());
+  }
+
+  /**
+   * @return array<int, array<string, mixed>>
+   */
+  public function findList(ServiceRecordListQuery $listQuery): array {
+    $query = $this->basePublicListQuery();
+
+    $this->applyListFilters($query, $listQuery);
+    $this->applyListSort($query, $listQuery);
+    $query->range(($listQuery->page - 1) * $listQuery->pageSize, $listQuery->pageSize);
+
+    $records = [];
+
+    foreach ($query->execute() as $row) {
+      $records[] = self::toSummary($this->rowToRecord((array) $row));
+    }
+
+    return $records;
   }
 
   /**
@@ -103,6 +130,46 @@ final class ServiceRecordRepository {
     }
 
     return $records;
+  }
+
+  private function basePublicListQuery(): SelectInterface {
+    return $this->database->select(self::TABLE, 'record')
+      ->fields('record', [
+        'id',
+        'reference_number',
+        'applicant_name',
+        'status',
+        'submitted_at',
+        'payload',
+      ])
+      ->condition('status', ServiceRecordListQuery::ALLOWED_STATUSES, 'IN');
+  }
+
+  private function applyListFilters(SelectInterface $query, ServiceRecordListQuery $listQuery): void {
+    if ($listQuery->status !== NULL) {
+      $query->condition('status', $listQuery->status);
+    }
+
+    if ($listQuery->search === '') {
+      return;
+    }
+
+    $search = '%' . $this->database->escapeLike($listQuery->search) . '%';
+    $searchConditions = $query->orConditionGroup()
+      ->condition('id', $search, 'LIKE')
+      ->condition('reference_number', $search, 'LIKE')
+      ->condition('applicant_name', $search, 'LIKE')
+      ->condition('payload', $search, 'LIKE');
+
+    $query->condition($searchConditions);
+  }
+
+  private function applyListSort(SelectInterface $query, ServiceRecordListQuery $listQuery): void {
+    $direction = $listQuery->direction === 'ascending' ? 'ASC' : 'DESC';
+    $sortField = self::SORT_FIELD_MAP[$listQuery->sort] ?? self::SORT_FIELD_MAP[ServiceRecordListQuery::DEFAULT_SORT];
+
+    $query->orderBy($sortField, $direction);
+    $query->orderBy('id', 'ASC');
   }
 
   /**

@@ -43,7 +43,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       ]);
     }
 
-    return $this->responseFactory->success($this->repository->findAll(), 200, $request);
+    return $this->responseFactory->success($this->repository->findList($query), 200, $request);
   }
 
   public function view(string $id, ?Request $request = NULL): JsonResponse {
