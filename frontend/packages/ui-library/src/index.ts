@@ -3,6 +3,7 @@ export { default as AgdsAlert } from './components/AgdsAlert/AgdsAlert.vue';
 export { default as AgdsAvatar } from './components/AgdsAvatar/AgdsAvatar.vue';
 export { default as AgdsButton } from './components/AgdsButton/AgdsButton.vue';
 export { default as AgdsCardGrid } from './components/AgdsCardGrid/AgdsCardGrid.vue';
+export { default as AgdsCallout } from './components/AgdsCallout/AgdsCallout.vue';
 export { AgdsCheckbox } from './components/AgdsCheckbox';
 export { default as AgdsDivider } from './components/AgdsDivider/AgdsDivider.vue';
 export { default as AgdsDocumentList } from './components/AgdsDocumentList/AgdsDocumentList.vue';

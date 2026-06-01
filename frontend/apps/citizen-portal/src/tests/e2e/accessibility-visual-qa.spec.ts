@@ -89,6 +89,10 @@ test('keeps mobile record filters, tables and summaries within the viewport', as
   await expect(page.getByLabel('Items per page')).toHaveValue('10');
   await expect(page.getByRole('button', { name: 'Go to page 1' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Go to next page' })).toHaveCount(0);
+  await expect(page.locator('.records-list-page__help-callout')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Need help?' })).toBeVisible();
+  await expect(page.locator('.records-list-page__help-callout')).toContainText('Services Australia support team');
+  await expect(page.getByRole('link', { name: 'Go to Help' })).toHaveAttribute('href', '/help');
   await page.getByRole('tab', { name: 'All records 25' }).click();
   await expect(page.locator('.se-table__caption')).toContainText('Showing 1-10 of 25 records');
   await expect(page.getByRole('navigation', { name: 'Submitted records pagination' })).toBeVisible();

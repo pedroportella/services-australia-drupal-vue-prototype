@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import {
   AgdsAlert,
   AgdsButton,
+  AgdsCallout,
   AgdsCheckbox,
   AgdsEmptyState,
   AgdsPagination,
@@ -494,6 +495,13 @@ watch(sortedRecords, (records) => {
               <AgdsEmptyState v-else>
                 <p>No matching records found.</p>
               </AgdsEmptyState>
+              <AgdsCallout class="records-list-page__help-callout" title="Need help?" heading-level="h2">
+                <p>
+                  Contact your Services Australia support team if a submitted record looks incorrect,
+                  cannot be processed, or needs urgent attention.
+                </p>
+                <p><a href="/help">Go to Help</a></p>
+              </AgdsCallout>
             </AgdsStack>
           </template>
         </AgdsTabPanel>

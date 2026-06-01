@@ -214,6 +214,10 @@ textarea:focus-visible {
   justify-content: space-between;
 }
 
+.records-list-page__help-callout {
+  max-width: 42rem;
+}
+
 @media (max-width: 768px) {
   .records-list-page__toolbar {
     grid-template-columns: 1fr;
