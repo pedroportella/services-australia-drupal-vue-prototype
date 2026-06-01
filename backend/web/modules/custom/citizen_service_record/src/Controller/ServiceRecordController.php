@@ -156,7 +156,7 @@ final class ServiceRecordController implements ContainerInjectionInterface {
       $rows .= '<td>' . $this->escape($this->formatDate((string) ($record['submittedAt'] ?? ''))) . '</td>';
       $rows .= '<td>' . $this->escape($fileSummary) . '</td>';
       $rows .= '<td>' . $this->escape($relatedPartySummary) . '</td>';
-      $rows .= '<td><a class="button" href="' . $this->escape($viewUrl) . '">View application</a></td>';
+      $rows .= '<td><a class="button csr-admin-action-button" href="' . $this->escape($viewUrl) . '">View application</a></td>';
       $rows .= '</tr>';
     }
 
