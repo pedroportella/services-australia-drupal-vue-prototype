@@ -27,6 +27,19 @@ describe('service record store actions', () => {
   it('marks selected submitted records as under review without changing other statuses', () => {
     const store = useServiceRecordStore();
     store.records = [submittedRecord, completedRecord];
+    store.recordListMeta = {
+      totalItems: 2,
+      totalAllItems: 2,
+      page: 1,
+      pageSize: 10,
+      totalPages: 1,
+      statusCounts: {
+        all: 2,
+        SUBMITTED: 1,
+        UNDER_REVIEW: 0,
+        COMPLETED: 1,
+      },
+    };
 
     store.markSubmittedRecordsUnderReview(['submitted-record', 'completed-record']);
 
@@ -34,5 +47,11 @@ describe('service record store actions', () => {
       { ...submittedRecord, status: 'UNDER_REVIEW' },
       completedRecord,
     ]);
+    expect(store.recordListMeta.statusCounts).toEqual({
+      all: 2,
+      SUBMITTED: 0,
+      UNDER_REVIEW: 1,
+      COMPLETED: 1,
+    });
   });
 });

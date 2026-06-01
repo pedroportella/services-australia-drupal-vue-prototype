@@ -1,6 +1,12 @@
 import type { Page, Route } from '@playwright/test';
 import { createMockSubmittedServiceRecords } from '@se/services';
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary } from '@se/services';
+import type {
+  ServiceRecord,
+  ServiceRecordDraft,
+  ServiceRecordListQuery,
+  ServiceRecordStatusCounts,
+  ServiceRecordSummary,
+} from '@se/services';
 import { buildUploadedDocument } from '../utils/generateCitizenServiceRecordData';
 
 interface MockApiState {
@@ -14,6 +20,79 @@ function toSummary(record: ServiceRecord): ServiceRecordSummary {
     applicantName: record.applicantName,
     status: record.status,
     submittedAt: record.submittedAt,
+  };
+}
+
+function countStatuses(records: ServiceRecordSummary[]): ServiceRecordStatusCounts {
+  return records.reduce<ServiceRecordStatusCounts>(
+    (counts, record) => {
+      counts.all += 1;
+
+      if (record.status !== 'DRAFT') {
+        counts[record.status] += 1;
+      }
+
+      return counts;
+    },
+    {
+      all: 0,
+      SUBMITTED: 0,
+      UNDER_REVIEW: 0,
+      COMPLETED: 0,
+    },
+  );
+}
+
+function compareRecords(left: ServiceRecordSummary, right: ServiceRecordSummary, query: ServiceRecordListQuery) {
+  const sort = query.sort ?? 'submittedAt';
+  const direction = query.direction ?? 'descending';
+  const leftValue = sort === 'status' ? left.status : left[sort] ?? '';
+  const rightValue = sort === 'status' ? right.status : right[sort] ?? '';
+  const comparison = leftValue.localeCompare(rightValue, undefined, { numeric: true, sensitivity: 'base' });
+
+  return direction === 'ascending' ? comparison : comparison * -1;
+}
+
+function listRecords(records: ServiceRecord[], url: URL) {
+  const query: ServiceRecordListQuery = {
+    search: url.searchParams.get('search') ?? undefined,
+    status: (url.searchParams.get('status') as ServiceRecordListQuery['status']) ?? undefined,
+    sort: (url.searchParams.get('sort') as ServiceRecordListQuery['sort']) ?? undefined,
+    direction: (url.searchParams.get('direction') as ServiceRecordListQuery['direction']) ?? undefined,
+    page: Number(url.searchParams.get('page') ?? 1),
+    pageSize: Number(url.searchParams.get('pageSize') ?? 10),
+  };
+  const search = query.search?.trim().toLowerCase() ?? '';
+  const searchedRecords = records.map(toSummary).filter((record) => {
+    if (!search) {
+      return true;
+    }
+
+    return [record.referenceNumber, record.applicantName, record.id].some((value) =>
+      value.toLowerCase().includes(search),
+    );
+  });
+  const statusCounts = countStatuses(searchedRecords);
+  const filteredRecords = query.status
+    ? searchedRecords.filter((record) => record.status === query.status)
+    : searchedRecords;
+  const sortedRecords = [...filteredRecords].sort((left, right) => compareRecords(left, right, query));
+  const page = Math.max(query.page ?? 1, 1);
+  const pageSize = Math.max(query.pageSize ?? 10, 1);
+  const start = (page - 1) * pageSize;
+  const items = sortedRecords.slice(start, start + pageSize);
+  const totalItems = sortedRecords.length;
+
+  return {
+    items,
+    meta: {
+      totalItems,
+      totalAllItems: records.length,
+      page,
+      pageSize,
+      totalPages: Math.max(Math.ceil(totalItems / pageSize), 1),
+      statusCounts,
+    },
   };
 }
 
@@ -76,7 +155,7 @@ export async function mockServiceRecordsApi(page: Page) {
 
     if (url.pathname.endsWith('/api/service-records')) {
       if (request.method() === 'GET') {
-        await fulfilJson(route, 200, state.records.map(toSummary));
+        await fulfilJson(route, 200, listRecords(state.records, url));
         return;
       }
 

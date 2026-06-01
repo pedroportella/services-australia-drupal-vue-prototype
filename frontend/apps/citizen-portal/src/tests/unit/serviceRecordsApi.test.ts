@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ServiceRecordApiError, createServiceRecord, emptyServiceRecordDraft } from '@se/services';
+import { ServiceRecordApiError, createServiceRecord, emptyServiceRecordDraft, getServiceRecords } from '@se/services';
 
 describe('service records API', () => {
   afterEach(() => {
@@ -35,6 +35,88 @@ describe('service records API', () => {
         'contact.email': 'Enter a valid email address.',
       },
     } satisfies Partial<ServiceRecordApiError>);
+  });
+
+  it('requests service record list query parameters and reads paged responses', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [
+            {
+              id: 'record-1',
+              referenceNumber: 'CSR-0001',
+              applicantName: 'Alex Citizen',
+              status: 'SUBMITTED',
+              submittedAt: '2026-05-30T00:00:00.000Z',
+            },
+          ],
+          meta: {
+            totalItems: 1,
+            totalAllItems: 24,
+            page: 2,
+            pageSize: 10,
+            totalPages: 3,
+            statusCounts: {
+              all: 1,
+              SUBMITTED: 1,
+              UNDER_REVIEW: 0,
+              COMPLETED: 0,
+            },
+          },
+        }),
+        {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        },
+      ),
+    );
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const response = await getServiceRecords({
+      search: 'Alex',
+      status: 'SUBMITTED',
+      sort: 'applicantName',
+      direction: 'ascending',
+      page: 2,
+      pageSize: 10,
+    });
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/service-records?search=Alex&status=SUBMITTED&sort=applicantName&direction=ascending&page=2&pageSize=10');
+    expect(response.items[0].referenceNumber).toBe('CSR-0001');
+    expect(response.meta.totalAllItems).toBe(24);
+  });
+
+  it('normalises legacy list array responses while the backend contract is rolling forward', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'record-1',
+              referenceNumber: 'CSR-0001',
+              applicantName: 'Alex Citizen',
+              status: 'SUBMITTED',
+            },
+          ]),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          },
+        ),
+      ),
+    );
+
+    const response = await getServiceRecords({ page: 1, pageSize: 10 });
+
+    expect(response.items).toHaveLength(1);
+    expect(response.meta.statusCounts.SUBMITTED).toBe(1);
+    expect(response.meta.totalItems).toBe(1);
   });
 
   it('uses the fallback message when an error response is not JSON', async () => {

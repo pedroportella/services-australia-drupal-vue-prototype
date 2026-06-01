@@ -8,6 +8,8 @@ import {
   normaliseServiceRecordDraft,
   type ServiceRecord,
   type ServiceRecordDraft,
+  type ServiceRecordListMeta,
+  type ServiceRecordListQuery,
   type ServiceRecordSummary,
 } from '@se/services';
 
@@ -15,6 +17,7 @@ const draftStorageKey = 'citizen-service-record-draft';
 
 interface ServiceRecordState {
   records: ServiceRecordSummary[];
+  recordListMeta: ServiceRecordListMeta;
   selectedRecord: ServiceRecord | null;
   draft: ServiceRecordDraft;
   loading: boolean;
@@ -23,6 +26,20 @@ interface ServiceRecordState {
   fieldErrors: Record<string, string>;
 }
 
+const defaultRecordListMeta: ServiceRecordListMeta = {
+  totalItems: 0,
+  totalAllItems: 0,
+  page: 1,
+  pageSize: 10,
+  totalPages: 1,
+  statusCounts: {
+    all: 0,
+    SUBMITTED: 0,
+    UNDER_REVIEW: 0,
+    COMPLETED: 0,
+  },
+};
+
 function isBrowser() {
   return typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined';
 }
@@ -30,6 +47,7 @@ function isBrowser() {
 export const useServiceRecordStore = defineStore('service-records', {
   state: (): ServiceRecordState => ({
     records: [],
+    recordListMeta: { ...defaultRecordListMeta, statusCounts: { ...defaultRecordListMeta.statusCounts } },
     selectedRecord: null,
     draft: emptyServiceRecordDraft(),
     loading: false,
@@ -74,12 +92,14 @@ export const useServiceRecordStore = defineStore('service-records', {
     clearFieldErrors() {
       this.fieldErrors = {};
     },
-    async loadRecords() {
+    async loadRecords(query: ServiceRecordListQuery = {}) {
       this.loading = true;
       this.error = null;
 
       try {
-        this.records = await getServiceRecords();
+        const response = await getServiceRecords(query);
+        this.records = response.items;
+        this.recordListMeta = response.meta;
       } catch (error) {
         this.error = error instanceof Error ? error.message : 'Unable to load records.';
       } finally {
@@ -105,11 +125,24 @@ export const useServiceRecordStore = defineStore('service-records', {
         return;
       }
 
+      const updatedCount = this.records.filter((record) => selectedIds.has(record.id) && record.status === 'SUBMITTED').length;
+
       this.records = this.records.map((record) =>
         selectedIds.has(record.id) && record.status === 'SUBMITTED'
           ? { ...record, status: 'UNDER_REVIEW' }
           : record,
       );
+
+      if (updatedCount) {
+        this.recordListMeta = {
+          ...this.recordListMeta,
+          statusCounts: {
+            ...this.recordListMeta.statusCounts,
+            SUBMITTED: Math.max(this.recordListMeta.statusCounts.SUBMITTED - updatedCount, 0),
+            UNDER_REVIEW: this.recordListMeta.statusCounts.UNDER_REVIEW + updatedCount,
+          },
+        };
+      }
 
       if (this.selectedRecord && selectedIds.has(this.selectedRecord.id) && this.selectedRecord.status === 'SUBMITTED') {
         this.selectedRecord = { ...this.selectedRecord, status: 'UNDER_REVIEW' };
@@ -128,6 +161,16 @@ export const useServiceRecordStore = defineStore('service-records', {
         const record = await createServiceRecord(this.draft);
         this.selectedRecord = record;
         this.records = [record, ...this.records.filter((existing) => existing.id !== record.id)];
+        this.recordListMeta = {
+          ...this.recordListMeta,
+          totalItems: this.recordListMeta.totalItems + 1,
+          totalAllItems: this.recordListMeta.totalAllItems + 1,
+          statusCounts: {
+            ...this.recordListMeta.statusCounts,
+            all: this.recordListMeta.statusCounts.all + 1,
+            SUBMITTED: this.recordListMeta.statusCounts.SUBMITTED + 1,
+          },
+        };
         this.resetDraft();
         return record;
       } catch (error) {

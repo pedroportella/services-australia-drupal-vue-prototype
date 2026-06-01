@@ -1,5 +1,7 @@
 export type ServiceRecordStatus = 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED';
 export type SupportingDocumentUploadStatus = 'idle' | 'uploading' | 'uploaded' | 'error';
+export type ServiceRecordListSortKey = 'referenceNumber' | 'applicantName' | 'status' | 'submittedAt';
+export type ServiceRecordListSortDirection = 'ascending' | 'descending';
 
 export interface ApplicantDetails {
   firstName: string;
@@ -54,6 +56,36 @@ export interface ServiceRecord extends ServiceRecordSummary {
   contact: ContactDetails;
   relatedParties: RelatedParty[];
   supportingDocuments: SupportingDocument[];
+}
+
+export interface ServiceRecordListQuery {
+  search?: string;
+  status?: Exclude<ServiceRecordStatus, 'DRAFT'>;
+  sort?: ServiceRecordListSortKey;
+  direction?: ServiceRecordListSortDirection;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface ServiceRecordStatusCounts {
+  all: number;
+  SUBMITTED: number;
+  UNDER_REVIEW: number;
+  COMPLETED: number;
+}
+
+export interface ServiceRecordListMeta {
+  totalItems: number;
+  totalAllItems: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  statusCounts: ServiceRecordStatusCounts;
+}
+
+export interface ServiceRecordListResponse {
+  items: ServiceRecordSummary[];
+  meta: ServiceRecordListMeta;
 }
 
 export interface ServiceRecordValidationResult {

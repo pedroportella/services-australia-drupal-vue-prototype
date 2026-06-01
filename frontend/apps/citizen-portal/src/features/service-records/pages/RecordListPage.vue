@@ -29,11 +29,16 @@ import {
   SERVICE_RECORD_STATUS_FILTER_ALL,
   SERVICE_RECORD_STATUS_LABELS,
 } from '@se/utils';
-import type { ServiceRecordStatus, ServiceRecordSummary } from '@se/services';
+import type {
+  ServiceRecordListQuery,
+  ServiceRecordListSortDirection,
+  ServiceRecordListSortKey,
+  ServiceRecordStatus,
+} from '@se/services';
 import { useServiceRecordStore } from '@/stores/serviceRecordStore';
 
-type RecordListSortKey = 'referenceNumber' | 'applicantName' | 'status' | 'submittedAt';
-type SortDirection = 'ascending' | 'descending';
+type RecordListSortKey = ServiceRecordListSortKey;
+type SortDirection = ServiceRecordListSortDirection;
 type RecordListTab = typeof SERVICE_RECORD_STATUS_FILTER_ALL | Extract<ServiceRecordStatus, 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED'>;
 const RECORDS_PAGE_SIZE = 10;
 const RECORD_TABS_ID = 'record-status-tabs';
@@ -81,41 +86,13 @@ const recordTabs = computed(() =>
     id: status,
     label: tabLabels[status],
     count: status === SERVICE_RECORD_STATUS_FILTER_ALL
-      ? store.records.length
-      : store.records.filter((record) => record.status === status).length,
+      ? store.recordListMeta.statusCounts.all
+      : store.recordListMeta.statusCounts[status],
   })),
 );
 
-const filteredRecords = computed(() => {
-  const search = searchTerm.value.trim().toLowerCase();
-
-  return store.records.filter((record) => {
-    const matchesStatus = activeTab.value === SERVICE_RECORD_STATUS_FILTER_ALL || record.status === activeTab.value;
-    const matchesSearch =
-      !search ||
-      record.referenceNumber.toLowerCase().includes(search) ||
-      record.applicantName.toLowerCase().includes(search);
-
-    return matchesStatus && matchesSearch;
-  });
-});
-
-const sortedRecords = computed(() => {
-  return [...filteredRecords.value].sort((firstRecord, secondRecord) => {
-    const firstValue = getSortValue(firstRecord, sortKey.value);
-    const secondValue = getSortValue(secondRecord, sortKey.value);
-    const comparison = firstValue.localeCompare(secondValue, undefined, { numeric: true, sensitivity: 'base' });
-
-    return sortDirection.value === 'ascending' ? comparison : comparison * -1;
-  });
-});
-
-const totalPages = computed(() => Math.max(Math.ceil(sortedRecords.value.length / pageSize.value), 1));
-const paginatedRecords = computed(() => {
-  const start = (currentPage.value - 1) * pageSize.value;
-
-  return sortedRecords.value.slice(start, start + pageSize.value);
-});
+const totalPages = computed(() => store.recordListMeta.totalPages);
+const paginatedRecords = computed(() => store.records);
 const selectablePaginatedRecords = computed(() => paginatedRecords.value.filter((record) => record.status === 'SUBMITTED'));
 const selectedSubmittedRecords = computed(() =>
   store.records.filter((record) => selectedRecordIds.value.has(record.id) && record.status === 'SUBMITTED'),
@@ -130,18 +107,26 @@ const someVisibleSubmittedSelected = computed(() =>
 );
 const selectAllVisibleIndeterminate = computed(() => someVisibleSubmittedSelected.value && !allVisibleSubmittedSelected.value);
 const selectedSortOption = computed(() => `${sortKey.value}:${sortDirection.value}`);
+const recordListQuery = computed<ServiceRecordListQuery>(() => ({
+  search: searchTerm.value.trim() || undefined,
+  status: activeTab.value === SERVICE_RECORD_STATUS_FILTER_ALL ? undefined : activeTab.value,
+  sort: sortKey.value,
+  direction: sortDirection.value,
+  page: currentPage.value,
+  pageSize: pageSize.value,
+}));
 
 const tableCaption = computed(() => {
-  const filteredCount = sortedRecords.value.length;
-  const totalCount = store.records.length;
+  const filteredCount = store.recordListMeta.totalItems;
+  const totalCount = store.recordListMeta.totalAllItems;
   const recordLabel = filteredCount === 1 ? 'record' : 'records';
 
   if (filteredCount === 0) {
     return totalCount === 0 ? 'Showing 0 records' : `Showing 0 of ${totalCount} records`;
   }
 
-  const firstRecord = ((currentPage.value - 1) * pageSize.value) + 1;
-  const lastRecord = Math.min(currentPage.value * pageSize.value, filteredCount);
+  const firstRecord = ((store.recordListMeta.page - 1) * store.recordListMeta.pageSize) + 1;
+  const lastRecord = Math.min(store.recordListMeta.page * store.recordListMeta.pageSize, filteredCount);
   const pageRange = `Showing ${firstRecord}-${lastRecord} of ${filteredCount} ${recordLabel}`;
 
   if (filteredCount === totalCount) {
@@ -151,15 +136,11 @@ const tableCaption = computed(() => {
   return `${pageRange} filtered from ${totalCount} records`;
 });
 
-function getSortValue(record: ServiceRecordSummary, key: RecordListSortKey) {
-  if (key === 'status') {
-    return formatServiceRecordStatus(record.status);
-  }
-
-  return record[key] ?? '';
+async function loadRecordList() {
+  await store.loadRecords(recordListQuery.value);
 }
 
-function sortRecords(nextSortKey: string) {
+async function sortRecords(nextSortKey: string) {
   const typedSortKey = nextSortKey as RecordListSortKey;
   const nextSortDirection =
     sortKey.value === typedSortKey && sortDirection.value === 'ascending'
@@ -169,6 +150,7 @@ function sortRecords(nextSortKey: string) {
   if (sortKey.value === typedSortKey) {
     sortDirection.value = nextSortDirection;
     currentPage.value = 1;
+    await loadRecordList();
     announceTableUpdate(`Sorted by ${sortColumnLabels[typedSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
     return;
   }
@@ -176,28 +158,32 @@ function sortRecords(nextSortKey: string) {
   sortKey.value = typedSortKey;
   sortDirection.value = nextSortDirection;
   currentPage.value = 1;
+  await loadRecordList();
   announceTableUpdate(`Sorted by ${sortColumnLabels[typedSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
 }
 
-function updateSortOption(nextSortOption: string) {
+async function updateSortOption(nextSortOption: string) {
   const [nextSortKey, nextSortDirection] = nextSortOption.split(':') as [RecordListSortKey, SortDirection];
 
   sortKey.value = nextSortKey;
   sortDirection.value = nextSortDirection;
   currentPage.value = 1;
+  await loadRecordList();
   announceTableUpdate(`Sorted by ${sortColumnLabels[nextSortKey]} ${nextSortDirection}. ${tableCaption.value}.`);
 }
 
-function updateCurrentPage(nextPage: number) {
+async function updateCurrentPage(nextPage: number) {
   currentPage.value = nextPage;
+  await loadRecordList();
   announceTableUpdate(`Page ${nextPage} selected. ${tableCaption.value}.`);
 }
 
-function updatePageSize(nextPageSize: number) {
+async function updatePageSize(nextPageSize: number) {
   const lowestDisplayedRecord = ((currentPage.value - 1) * pageSize.value) + 1;
 
   pageSize.value = nextPageSize;
   currentPage.value = Math.max(Math.ceil(lowestDisplayedRecord / nextPageSize), 1);
+  await loadRecordList();
   announceTableUpdate(`Items per page changed to ${nextPageSize}. ${tableCaption.value}.`);
 }
 
@@ -274,20 +260,22 @@ function announceTableUpdate(message: string) {
 }
 
 onMounted(() => {
-  void store.loadRecords();
+  void loadRecordList();
 });
 
-watch(searchTerm, () => {
+watch(searchTerm, async () => {
   currentPage.value = 1;
   clearSelection(false);
+  await loadRecordList();
 
   const messagePrefix = searchTerm.value.trim() ? 'Search applied.' : 'Search cleared.';
   announceTableUpdate(`${messagePrefix} ${tableCaption.value}.`);
 });
 
-watch(activeTab, (nextActiveTab) => {
+watch(activeTab, async (nextActiveTab) => {
   currentPage.value = 1;
   clearSelection(false);
+  await loadRecordList();
   announceTableUpdate(`Filtered to ${tabLabels[nextActiveTab]}. ${tableCaption.value}.`);
 });
 
@@ -297,7 +285,7 @@ watch(totalPages, (nextTotalPages) => {
   }
 });
 
-watch(sortedRecords, (records) => {
+watch(() => store.records, (records) => {
   const selectableRecordIds = new Set(records.filter((record) => record.status === 'SUBMITTED').map((record) => record.id));
   const nextSelectedRecordIds = new Set([...selectedRecordIds.value].filter((recordId) => selectableRecordIds.has(recordId)));
 
@@ -363,11 +351,11 @@ watch(sortedRecords, (records) => {
               </AgdsStack>
 
               <AgdsTable
-                v-if="sortedRecords.length"
+                v-if="store.records.length"
                 :caption="tableCaption"
                 caption-description="Column headers with buttons are sortable."
                 aria-label="Submitted records"
-                :row-count="sortedRecords.length"
+                :row-count="store.recordListMeta.totalItems"
               >
                 <thead>
                   <tr class="se-table__select-all-row">
@@ -483,10 +471,10 @@ watch(sortedRecords, (records) => {
                 </div>
               </AgdsTableBatchActionsBar>
               <AgdsPagination
-                v-if="sortedRecords.length"
+                v-if="store.recordListMeta.totalItems"
                 :current-page="currentPage"
                 :page-size="pageSize"
-                :total-items="sortedRecords.length"
+                :total-items="store.recordListMeta.totalItems"
                 plural-noun="records"
                 label="Submitted records pagination"
                 @update:current-page="updateCurrentPage"

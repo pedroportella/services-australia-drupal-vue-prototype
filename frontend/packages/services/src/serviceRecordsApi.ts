@@ -1,4 +1,13 @@
-import type { ServiceRecord, ServiceRecordDraft, ServiceRecordSummary, SupportingDocument } from './serviceRecordTypes';
+import type {
+  ServiceRecord,
+  ServiceRecordDraft,
+  ServiceRecordListMeta,
+  ServiceRecordListQuery,
+  ServiceRecordListResponse,
+  ServiceRecordStatusCounts,
+  ServiceRecordSummary,
+  SupportingDocument,
+} from './serviceRecordTypes';
 import { createMockServiceRecord, getMockServiceRecord, getMockServiceRecords, uploadMockSupportingDocument } from './mockServiceRecordsApi';
 import { getRuntimeConfig } from './runtimeConfig';
 
@@ -41,15 +50,99 @@ function readUploadError(xhr: XMLHttpRequest, fallbackMessage: string) {
   }
 }
 
-export async function getServiceRecords(): Promise<ServiceRecordSummary[]> {
+function buildServiceRecordListUrl(apiBaseUrl: string, query: ServiceRecordListQuery) {
+  const searchParams = new URLSearchParams();
+
+  if (query.search?.trim()) {
+    searchParams.set('search', query.search.trim());
+  }
+
+  if (query.status) {
+    searchParams.set('status', query.status);
+  }
+
+  if (query.sort) {
+    searchParams.set('sort', query.sort);
+  }
+
+  if (query.direction) {
+    searchParams.set('direction', query.direction);
+  }
+
+  if (query.page) {
+    searchParams.set('page', String(query.page));
+  }
+
+  if (query.pageSize) {
+    searchParams.set('pageSize', String(query.pageSize));
+  }
+
+  const queryString = searchParams.toString();
+
+  return `${apiBaseUrl}/service-records${queryString ? `?${queryString}` : ''}`;
+}
+
+function countStatuses(summaries: ServiceRecordSummary[]): ServiceRecordStatusCounts {
+  return summaries.reduce<ServiceRecordStatusCounts>(
+    (counts, record) => {
+      counts.all += 1;
+
+      if (record.status !== 'DRAFT') {
+        counts[record.status] += 1;
+      }
+
+      return counts;
+    },
+    {
+      all: 0,
+      SUBMITTED: 0,
+      UNDER_REVIEW: 0,
+      COMPLETED: 0,
+    },
+  );
+}
+
+function fallbackListMeta(items: ServiceRecordSummary[], query: ServiceRecordListQuery): ServiceRecordListMeta {
+  const page = Math.max(query.page ?? 1, 1);
+  const pageSize = Math.max(query.pageSize ?? (items.length || 1), 1);
+
+  return {
+    totalItems: items.length,
+    totalAllItems: items.length,
+    page,
+    pageSize,
+    totalPages: Math.max(Math.ceil(items.length / pageSize), 1),
+    statusCounts: countStatuses(items),
+  };
+}
+
+function normaliseServiceRecordListResponse(
+  payload: ServiceRecordSummary[] | ServiceRecordListResponse,
+  query: ServiceRecordListQuery,
+): ServiceRecordListResponse {
+  if (Array.isArray(payload)) {
+    return {
+      items: payload,
+      meta: fallbackListMeta(payload, query),
+    };
+  }
+
+  return payload;
+}
+
+export async function getServiceRecords(query: ServiceRecordListQuery = {}): Promise<ServiceRecordListResponse> {
   const runtimeConfig = getRuntimeConfig();
 
   if (runtimeConfig.mockApi) {
-    return getMockServiceRecords();
+    return getMockServiceRecords(query);
   }
 
-  const response = await fetch(`${runtimeConfig.apiBaseUrl}/service-records`);
-  return readJsonResponse<ServiceRecordSummary[]>(response, 'Unable to load service records.');
+  const response = await fetch(buildServiceRecordListUrl(runtimeConfig.apiBaseUrl, query));
+  const payload = await readJsonResponse<ServiceRecordSummary[] | ServiceRecordListResponse>(
+    response,
+    'Unable to load service records.',
+  );
+  return normaliseServiceRecordListResponse(payload, query);
 }
 
 export async function getServiceRecord(id: string): Promise<ServiceRecord> {
