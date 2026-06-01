@@ -33,7 +33,7 @@ The backend is responsible for data ownership, persistence, and administrative v
 - Drupal 10 application.
 - PHP and Symfony component foundations.
 - Custom service record module.
-- REST endpoints for record creation and retrieval.
+- REST endpoints for record creation, listing, retrieval, document upload and selected status updates.
 - Supporting document handling.
 - Drupal admin page for submitted applications.
 
@@ -85,7 +85,7 @@ Automated testing validates the primary application behaviour.
 
 | Boundary | Responsibility |
 | --- | --- |
-| Frontend to Backend | REST API submission, retrieval, and document upload |
+| Frontend to Backend | REST API submission, listing, retrieval, document upload and selected status updates |
 | Backend to Database | Drupal-managed persistence |
 | Browser Tests to Frontend | User journey validation |
 | Drupal Admin to Backend Data | Administrative review of submitted applications |

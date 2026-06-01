@@ -23,6 +23,7 @@ docs/       Architecture, testing, runbook and reviewer handover notes
 - Supporting document upload policy and Drupal-managed file writes.
 - MariaDB persistence for submitted prototype records.
 - Submitted-record list/detail surfaces in the Vue app.
+- Selected-record batch workflow for moving submitted records to under review.
 - Drupal admin register and detail pages for submitted applications.
 - Frontend unit tests, backend unit tests and Playwright browser coverage.
 - Docker Compose stack for local full-stack review.
@@ -35,6 +36,7 @@ docs/       Architecture, testing, runbook and reviewer handover notes
 - Public prototype API access exists for local review and automated test cleanup.
 - myGov, PRODA, SSO, enterprise IAM, production authorization and audit controls are not implemented.
 - Uploaded files are not malware scanned, privately stored or retention governed.
+- Later case-management workflow states beyond the first review transition are not fully implemented.
 
 ## Tech Stack
 

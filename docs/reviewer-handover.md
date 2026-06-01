@@ -76,6 +76,8 @@ The real browser check talks to the Drupal API at `http://localhost:8080/api` an
 - Backend-authoritative validation.
 - Supporting document upload policy and Drupal file writes.
 - MariaDB persistence in `citizen_service_record_application`.
+- Submitted-record list search, status tabs, sorting, pagination, row actions and selection.
+- Selected-record batch workflow for moving submitted records to under review.
 - Drupal admin register and detail pages.
 - Focused backend PHPUnit coverage.
 - Frontend unit tests and Playwright browser coverage.
@@ -90,7 +92,7 @@ The real browser check talks to the Drupal API at `http://localhost:8080/api` an
 - No myGov, PRODA, SSO or enterprise IAM integration exists.
 - No production authorization, ownership checks or audit trail exists.
 - Uploaded files are not malware scanned, privately stored or retention governed.
-- Later workflow states are shown as intended production lifecycle states, not persisted case-management transitions.
+- Later case-management workflow states beyond the first review transition are not fully implemented.
 
 ## Production-Next Priorities
 

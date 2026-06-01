@@ -10,13 +10,13 @@ Reusable Vue adapters now cover the main shell, navigation, dashboard and form s
 
 The `@se/ui-assets` package owns shared icon rendering and production-derived Services Australia brand assets. App routes should consume those package exports rather than embedding SVG or brand path data locally.
 
-The yourGov examples are temporary comparison material for gap analysis. They should be used to inspect structure, spacing, behaviour and component contracts before implementation, but the prototype test suite should not depend on a local yourGov server being available.
+Future UI parity work should use the AgDS public component documentation and package source as the durable reference for structure, spacing, behaviour and component contracts.
 
 The main content area now uses local page/layout ownership for spacing and typography. App `main` is a neutral content landmark, routed app pages use `AgdsPageContent` and `AgdsStack` for rails and rhythm, focus-mode forms use `FormPageLayout`, and light-surface text follows the AgDS foreground scale.
 
 The remaining form-control polish has been applied to the create-record flow. Text inputs, selects, textareas and file inputs now share the AgDS control border/radius/width scale, document upload controls declare explicit field widths, validation errors render with a step-level summary, and mobile progress remains collapsed by default.
 
-The dashboard gap pass has been completed against the temporary yourGov comparison material. The local dashboard now uses the app content rail more closely: 48px page-content top rhythm, 24px management-card gap, taller action cards, full-width Popular links, and a half-width `Need help?` support section.
+The dashboard gap pass has been completed. The local dashboard now uses the app content rail more closely: 48px page-content top rhythm, 24px management-card gap, taller action cards, full-width Popular links, and a half-width `Need help?` support section.
 
 ## Remaining Visual QA
 
@@ -36,7 +36,7 @@ Continue form/control parity checks only when new controls or states are added:
 
 ## Record List Status
 
-Compare the AgDS yourGov staff-list reference with this prototype's records list. Treat the reference as a temporary inspection target for gap analysis, not as an ongoing automated test dependency.
+The records list has been reviewed against AgDS table, tabs, pagination, checkbox and dropdown-menu component behaviour. Keep future changes aligned with the public component documentation and package source rather than a local reference runtime.
 
 The record-list parity slices for the current prototype scope are complete. The records route now uses:
 

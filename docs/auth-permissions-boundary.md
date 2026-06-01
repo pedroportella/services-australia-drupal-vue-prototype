@@ -15,10 +15,11 @@ The service record API is available to the local Vue frontend without user authe
 - `GET /api/service-records`
 - `POST /api/service-records`
 - `POST /api/service-records/documents`
+- `POST /api/service-records/batch-status`
 - `GET /api/service-records/{id}`
 - `DELETE /api/service-records/{id}`
 
-This is a prototype convenience boundary for local review and automated E2E cleanup. It is not a production authorization model.
+This is a prototype convenience boundary for local review, selected-record workflow demonstration and automated E2E cleanup. It is not a production authorization model.
 
 ### Drupal Administration
 

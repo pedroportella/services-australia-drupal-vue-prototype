@@ -9,8 +9,8 @@ Drupal owns submitted application data and exposes the required service record e
 ## Delivered Capabilities
 
 - Custom Drupal module for service record functionality.
-- REST API for service record creation.
-- REST API for service record retrieval.
+- REST API for service record creation, listing, retrieval and deletion.
+- REST API for supporting document upload and selected record status updates.
 - Supporting document upload handling.
 - MariaDB-backed persistence.
 - Administrator view for submitted applications.
@@ -37,7 +37,10 @@ The custom module keeps HTTP handling, validation, orchestration, persistence an
 | `ServiceRecordPayloadValidator` | Backend-authoritative payload validation |
 | `ServiceRecordApiResponseFactory` | JSON response shaping and safe correlation ID headers |
 | `ServiceRecordSubmissionService` | Validate-and-create orchestration for submitted records |
-| `ServiceRecordRepository` | Database persistence and record retrieval |
+| `ServiceRecordListQuery` | List endpoint query parsing for search, status filters, sorting and pagination |
+| `ServiceRecordBatchStatusRequest` | Batch status request parsing and payload validation |
+| `ServiceRecordStatusTransitionValidator` | Per-record workflow transition validation |
+| `ServiceRecordRepository` | Database persistence, record retrieval, list querying and status updates |
 | `SupportingDocumentPolicy` | Supporting document size, extension, MIME and filename policy |
 | `SupportingDocumentUploadService` | Supporting document upload handling, Drupal file writes and optional media creation |
 
@@ -54,9 +57,14 @@ The backend exposes service record endpoints consumed by the frontend and automa
 | List service records | `GET /api/service-records` |
 | Create service record | `POST /api/service-records` |
 | Upload supporting document | `POST /api/service-records/documents` |
+| Mark selected records as under review | `POST /api/service-records/batch-status` |
 | View service record | `GET /api/service-records/{id}` |
 | Delete service record | `DELETE /api/service-records/{id}` |
 | Application administration | `/admin/citizen-service-records` |
+
+The list endpoint supports search, public status filters, sorting and pagination query parameters. Responses include `items` and `meta`, where `meta` carries pagination details and public status counts for `SUBMITTED`, `UNDER_REVIEW` and `COMPLETED`.
+
+The batch status endpoint currently supports the public `SUBMITTED` to `UNDER_REVIEW` transition. It returns successfully updated record summaries, per-record errors for records that cannot transition, and refreshed list metadata. `ACTION_REQUIRED` remains an admin/backend-only lifecycle value and is not accepted as a public batch target.
 
 ## Auth And Permissions Boundary
 
@@ -198,7 +206,7 @@ Focused custom-module unit tests can be run from the repository root:
 composer --working-dir=backend test:unit
 ```
 
-This currently covers backend-authoritative payload validation, document upload policy and shared service-record constants. Drupal kernel/browser coverage is still a production-next test harness gap.
+This currently covers backend-authoritative payload validation, document upload policy, shared service-record constants, list-query parsing, repository list metadata, status-count behaviour, batch status request validation and status-transition rules. Drupal kernel/browser coverage is still a production-next test harness gap.
 
 ## Integration Points
 
@@ -219,4 +227,4 @@ Current admin capabilities:
 - view applicant, contact, related party and uploaded file details;
 - see the intended review lifecycle.
 
-Only `Submitted` persistence is implemented. `Under review`, `Action required` and `Completed` are documented production-next lifecycle states, not persisted workflow transitions.
+The public API can persist the first workflow transition from `Submitted` to `Under review` for selected records. `Action required` and `Completed` remain prototype lifecycle values for display and future workflow expansion rather than complete case-management transitions.

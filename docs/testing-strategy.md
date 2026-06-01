@@ -39,7 +39,7 @@ Command:
 composer --working-dir=backend test:unit
 ```
 
-Current backend unit coverage includes payload validation, supporting document policy, shared constants, status labels, derived accepted MIME types and API response correlation behavior.
+Current backend unit coverage includes payload validation, supporting document policy, shared constants, status labels, derived accepted MIME types, API response correlation behavior, list-query parsing, repository list metadata, status counts, batch status request validation and status-transition rules.
 
 ## End-to-End Testing
 
@@ -66,6 +66,8 @@ Covered behaviours include:
 - Related party scenarios.
 - Supporting document flow.
 - Review and submission behaviour.
+- Records list search, status tabs, sorting, pagination, row actions and selection behaviour.
+- Selected-record batch review updates in mock mode and Drupal-backed mode.
 - Keyboard focus and validation visibility.
 - Mobile viewport overflow checks.
 
@@ -123,13 +125,15 @@ Password: admin
 
 ## CI Integration
 
-The CI pipeline uses the same command structure as local development.
+The current GitLab CI pipeline uses the same frontend command structure as local development for install, lint, unit test and production build checks, and validates backend Composer metadata.
 
-Expected validation coverage:
+Current automated CI coverage:
 
 - Linting.
 - Unit testing.
 - Production build.
-- Playwright browser automation.
+- Backend Composer validation.
+
+Playwright browser automation is documented and runnable locally through the commands above. It should be added to CI once the pipeline has the required browser dependencies and service orchestration.
 
 Failures should block progression until resolved.
