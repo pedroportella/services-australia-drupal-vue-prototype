@@ -2,11 +2,11 @@
 
 ## What This Is
 
-This is a local full-stack Citizen Service Record prototype for a government-style digital service.
+This is a local validated full-stack vertical slice for a government-style Citizen Service Record workflow.
 
 It demonstrates a decoupled Vue frontend, Drupal backend, MariaDB persistence, supporting document upload, Drupal administration visibility and automated verification.
 
-It is not an official Services Australia system.
+It remains a prototype boundary and is not an official Services Australia system.
 
 ## Fast Review Path
 

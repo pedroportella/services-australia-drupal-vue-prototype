@@ -2,7 +2,7 @@
 
 ## Overview
 
-The backend is implemented with Drupal 10 and provides the API, persistence, document handling, and administration capability for the Citizen Service Record prototype.
+The backend is implemented with Drupal 10 and provides the API, persistence, document handling, and administration capability for the Citizen Service Record validated full-stack vertical slice.
 
 Drupal owns submitted application data and exposes the required service record endpoints to the Vue frontend.
 

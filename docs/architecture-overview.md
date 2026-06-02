@@ -2,9 +2,9 @@
 
 ## Overview
 
-The Citizen Service Record prototype uses a decoupled architecture with a Vue frontend, Drupal backend, MariaDB database, Docker-based local runtime, and automated validation through unit and browser tests.
+The Citizen Service Record is a validated full-stack vertical slice for a government-style service workflow. It uses a decoupled architecture with a Vue frontend, Drupal backend, MariaDB database, Docker-based local runtime, and automated validation through unit and browser tests.
 
-The architecture supports independent frontend and backend development while keeping integration points clear and testable.
+The architecture supports independent frontend and backend development while keeping integration points clear and testable. It remains a prototype boundary rather than an official or production-ready government system.
 
 ## Delivered Capabilities
 
