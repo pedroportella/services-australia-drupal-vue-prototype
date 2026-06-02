@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
   AgdsAlert,
   AgdsButton,
@@ -42,6 +42,7 @@ type SortDirection = ServiceRecordListSortDirection;
 type RecordListTab = typeof SERVICE_RECORD_STATUS_FILTER_ALL | Extract<ServiceRecordStatus, 'SUBMITTED' | 'UNDER_REVIEW' | 'COMPLETED'>;
 const RECORDS_PAGE_SIZE = 10;
 const RECORD_TABS_ID = 'record-status-tabs';
+const SEARCH_DEBOUNCE_MS = 300;
 
 const store = useServiceRecordStore();
 const searchTerm = ref('');
@@ -80,6 +81,7 @@ const sortOptions = [
   { value: 'submittedAt:ascending', label: 'Submitted (oldest first)' },
   { value: 'submittedAt:descending', label: 'Submitted (newest first)' },
 ];
+let searchDebounceTimer: ReturnType<typeof setTimeout> | undefined;
 
 const recordTabs = computed(() =>
   tabStatuses.map((status) => ({
@@ -141,6 +143,24 @@ const tableCaption = computed(() => {
 
 async function loadRecordList() {
   await store.loadRecords(recordListQuery.value);
+}
+
+function clearSearchDebounce() {
+  if (!searchDebounceTimer) {
+    return;
+  }
+
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = undefined;
+}
+
+async function applySearchFilter() {
+  currentPage.value = 1;
+  clearSelection(false);
+  await loadRecordList();
+
+  const messagePrefix = searchTerm.value.trim() ? 'Search applied.' : 'Search cleared.';
+  announceTableUpdate(`${messagePrefix} ${tableCaption.value}.`);
 }
 
 async function sortRecords(nextSortKey: string) {
@@ -237,6 +257,7 @@ function clearSelection(announce = true) {
 }
 
 async function clearRecordFilters() {
+  clearSearchDebounce();
   searchTerm.value = '';
   activeTab.value = SERVICE_RECORD_STATUS_FILTER_ALL;
   sortKey.value = 'submittedAt';
@@ -296,16 +317,20 @@ onMounted(() => {
   void loadRecordList();
 });
 
-watch(searchTerm, async () => {
-  currentPage.value = 1;
-  clearSelection(false);
-  await loadRecordList();
+onBeforeUnmount(() => {
+  clearSearchDebounce();
+});
 
-  const messagePrefix = searchTerm.value.trim() ? 'Search applied.' : 'Search cleared.';
-  announceTableUpdate(`${messagePrefix} ${tableCaption.value}.`);
+watch(searchTerm, () => {
+  clearSearchDebounce();
+  searchDebounceTimer = setTimeout(() => {
+    searchDebounceTimer = undefined;
+    void applySearchFilter();
+  }, SEARCH_DEBOUNCE_MS);
 });
 
 watch(activeTab, async (nextActiveTab) => {
+  clearSearchDebounce();
   currentPage.value = 1;
   clearSelection(false);
   await loadRecordList();
