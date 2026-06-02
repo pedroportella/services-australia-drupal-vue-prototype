@@ -363,7 +363,7 @@ watch(() => store.records, (records) => {
                     label="Sort by"
                     :options="sortOptions"
                     hide-optional-label
-                    max-width="sm"
+                    max-width="md"
                     @update:model-value="updateSortOption"
                   />
                 </div>

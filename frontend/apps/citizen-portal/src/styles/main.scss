@@ -214,6 +214,11 @@ textarea:focus-visible {
   justify-content: space-between;
 }
 
+.records-list-page__toolbar > .se-field {
+  justify-self: end;
+  width: 100%;
+}
+
 .records-list-page__help-callout {
   max-width: 42rem;
 }
@@ -222,6 +227,10 @@ textarea:focus-visible {
   .records-list-page__toolbar {
     grid-template-columns: 1fr;
     gap: var(--csr-space-4);
+  }
+
+  .records-list-page__toolbar > .se-field {
+    justify-self: stretch;
   }
 }
 
