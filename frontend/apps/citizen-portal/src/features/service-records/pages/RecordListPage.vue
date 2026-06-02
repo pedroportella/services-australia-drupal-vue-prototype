@@ -98,6 +98,9 @@ const selectedSubmittedRecords = computed(() =>
   store.records.filter((record) => selectedRecordIds.value.has(record.id) && record.status === 'SUBMITTED'),
 );
 const selectedSubmittedCount = computed(() => selectedSubmittedRecords.value.length);
+const hasActiveRecordFilters = computed(() =>
+  Boolean(searchTerm.value.trim()) || activeTab.value !== SERVICE_RECORD_STATUS_FILTER_ALL,
+);
 const allVisibleSubmittedSelected = computed(() =>
   selectablePaginatedRecords.value.length > 0 &&
   selectablePaginatedRecords.value.every((record) => selectedRecordIds.value.has(record.id)),
@@ -231,6 +234,17 @@ function clearSelection(announce = true) {
   if (announce && hadSelection) {
     announceTableUpdate('Selection cleared.');
   }
+}
+
+async function clearRecordFilters() {
+  searchTerm.value = '';
+  activeTab.value = SERVICE_RECORD_STATUS_FILTER_ALL;
+  sortKey.value = 'submittedAt';
+  sortDirection.value = 'descending';
+  currentPage.value = 1;
+  clearSelection(false);
+  await loadRecordList();
+  announceTableUpdate(`Filters cleared. ${tableCaption.value}.`);
 }
 
 async function markSelectedRecordsUnderReview() {
@@ -506,7 +520,13 @@ watch(() => store.records, (records) => {
                 @update:page-size="updatePageSize"
               />
               <AgdsEmptyState v-else>
-                <p>No matching records found.</p>
+                <h3>No results found</h3>
+                <p>Try adjusting your filter options.</p>
+                <div v-if="hasActiveRecordFilters" class="se-empty-state__actions">
+                  <AgdsButton variant="primary" size="sm" @click="clearRecordFilters">
+                    Clear filters
+                  </AgdsButton>
+                </div>
               </AgdsEmptyState>
               <AgdsCallout class="records-list-page__help-callout" title="Need help?" heading-level="h2">
                 <p>
