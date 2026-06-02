@@ -4,6 +4,8 @@ A validated full-stack vertical slice for a government-style Citizen Service Rec
 
 This service slice shows a decoupled Vue frontend, Drupal backend, MariaDB persistence, supporting document upload, submitted-record review, Drupal administration visibility and local/CI validation.
 
+Repository migration push test: GitHub and GitLab remotes can both receive the same project history.
+
 Here, "vertical slice" means one representative workflow cuts through the full product stack rather than showing an isolated frontend mockup or backend API stub:
 
 - Vue captures, validates, submits and lists service records.
