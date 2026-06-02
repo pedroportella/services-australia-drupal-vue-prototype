@@ -114,6 +114,10 @@
       height: var(--csr-border-width-lg);
     }
 
+    &__tab[aria-selected="true"]::before {
+      width: auto;
+    }
+
     &__tab[aria-selected="true"]::after {
       position: absolute;
       right: 0;
