@@ -105,11 +105,11 @@ The real browser check talks to the Drupal API at `http://localhost:8080/api` an
 
 ## Useful Docs
 
-- `docs/architecture-overview.md`
-- `docs/local-development-runbook.md`
-- `docs/backend-architecture.md`
-- `docs/frontend-architecture.md`
-- `docs/frontend-roadmap.md`
-- `docs/testing-strategy.md`
-- `docs/auth-permissions-boundary.md`
-- `docs/ci-cd.md`
+- [docs/architecture-overview.md](architecture-overview.md)
+- [docs/local-development-runbook.md](local-development-runbook.md)
+- [docs/backend-architecture.md](backend-architecture.md)
+- [docs/frontend-architecture.md](frontend-architecture.md)
+- [docs/frontend-roadmap.md](frontend-roadmap.md)
+- [docs/testing-strategy.md](testing-strategy.md)
+- [docs/auth-permissions-boundary.md](auth-permissions-boundary.md)
+- [docs/ci-cd.md](ci-cd.md)
