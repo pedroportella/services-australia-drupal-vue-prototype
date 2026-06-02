@@ -6,6 +6,7 @@ const props = withDefaults(
   defineProps<{
     caption?: string;
     captionDescription?: string;
+    captionDisplay?: 'visible' | 'hidden';
     ariaLabel?: string;
     rowCount?: number;
     scrollHint?: string;
@@ -13,6 +14,7 @@ const props = withDefaults(
   {
     caption: undefined,
     captionDescription: undefined,
+    captionDisplay: 'visible',
     ariaLabel: undefined,
     rowCount: undefined,
     scrollHint: 'Scroll horizontally to see more table columns.',
@@ -141,7 +143,11 @@ onBeforeUnmount(() => {
         :aria-label="ariaLabel"
         :aria-rowcount="rowCount"
       >
-        <caption v-if="caption" class="se-table__caption">
+        <caption
+          v-if="caption"
+          class="se-table__caption"
+          :class="{ 'se-table__caption--hidden': captionDisplay === 'hidden' }"
+        >
           {{ caption }}
           <span v-if="captionDescription" class="visually-hidden">{{ captionDescription }}</span>
         </caption>

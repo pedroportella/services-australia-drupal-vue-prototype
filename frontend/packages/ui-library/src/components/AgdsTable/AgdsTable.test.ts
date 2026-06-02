@@ -19,6 +19,11 @@ const TableMetadataFixture = {
   template: '<AgdsTable caption="Showing 2 records" caption-description="Column headers with buttons are sortable." aria-label="Submitted records" :row-count="2"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
 };
 
+const TableHiddenCaptionFixture = {
+  components: { AgdsTable },
+  template: '<AgdsTable caption="Showing 2 records" caption-display="hidden"><tbody><tr><td>Reference</td></tr></tbody></AgdsTable>',
+};
+
 const SortHeaderFixture = {
   components: { AgdsTableSortHeader },
   data: () => ({ sorted: '' }),
@@ -138,6 +143,17 @@ describe('AgdsTable', () => {
     expect(root.querySelector('caption .visually-hidden')?.textContent).toBe('Column headers with buttons are sortable.');
     expect(root.querySelector('.se-table__scroll-hint')).toBeNull();
     expect(root.querySelector('.se-table__scroll-controls')).toBeNull();
+  });
+
+  it('supports visually hidden captions when page context already describes the table', () => {
+    const root = document.createElement('div');
+
+    createApp(TableHiddenCaptionFixture).mount(root);
+
+    const caption = root.querySelector('caption');
+
+    expect(caption?.textContent).toContain('Showing 2 records');
+    expect(caption?.classList.contains('se-table__caption--hidden')).toBe(true);
   });
 
   it('makes the scroller focusable and renders visual scroll controls only when the table overflows', async () => {

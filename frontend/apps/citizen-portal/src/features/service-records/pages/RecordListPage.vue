@@ -373,6 +373,7 @@ watch(() => store.records, (records) => {
                 v-if="store.records.length"
                 :caption="tableCaption"
                 caption-description="Column headers with buttons are sortable."
+                caption-display="hidden"
                 aria-label="Submitted records"
                 :row-count="store.recordListMeta.totalItems"
               >
