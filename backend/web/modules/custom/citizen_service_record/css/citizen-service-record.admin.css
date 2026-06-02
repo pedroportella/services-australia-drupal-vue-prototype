@@ -460,7 +460,17 @@ tr:hover td {
 .csr-admin-filter-actions {
   display: flex;
   flex-wrap: wrap;
+  align-self: end;
+  align-content: flex-end;
+  align-items: flex-end;
   gap: 0.5rem;
+  min-height: 2.85rem;
+}
+
+body.path-admin .csr-admin-filter-actions > .button,
+body.path-admin .csr-admin-filter-actions > button,
+body.path-admin .csr-admin-filter-actions > a {
+  margin: 0;
 }
 
 body.path-admin .button.csr-admin-button-secondary {
