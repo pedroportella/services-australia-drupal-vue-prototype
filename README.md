@@ -23,6 +23,20 @@ docker/     Local Nginx, PHP-FPM and Docker runtime configuration
 docs/       Architecture, testing, runbook and reviewer handover notes
 ```
 
+## Screenshots
+
+| Frontend dashboard | New service record |
+| --- | --- |
+| ![Citizen Service Record frontend dashboard](docs/screenshots/services-australia-frontend-home.png) | ![New citizen service record form](docs/screenshots/services-australia-frontend-new-record.png) |
+
+| Submitted records | Submitted record detail |
+| --- | --- |
+| ![Submitted service records list](docs/screenshots/services-australia-frontend-records-list.png) | ![Submitted service record detail](docs/screenshots/services-australia-frontend-record-detail.png) |
+
+| Drupal admin records | Drupal admin record detail |
+| --- | --- |
+| ![Drupal admin citizen service records list](docs/screenshots/services-australia-backend-records-admin.png) | ![Drupal admin citizen service record detail](docs/screenshots/services-australia-backend-record-admin-detail.png) |
+
 ## What Is Real
 
 - Vue 3 service record workflow with applicant, contact, related party, supporting document, review and submission steps.
