@@ -85,3 +85,21 @@ Password: admin
 - Browser dependencies must be installed before local or future CI Playwright execution.
 - E2E failures should be reviewed with the Playwright trace or UI runner before rerunning repeatedly.
 - Deployment should only proceed after lint, unit test, build, backend validation and browser checks pass.
+
+## DigitalOcean Review Release
+
+The short-lived public review deployment is a frontend-only static site that
+uses seeded browser-local sample data. It does not expose the Drupal API,
+administrator routes or MariaDB.
+
+The tracked App Platform template lives at `.do/app.template.yml`. Validate it
+with:
+
+```bash
+doctl apps spec validate .do/app.template.yml
+```
+
+See [DigitalOcean review deployment](digitalocean-deployment.md) for the deploy,
+smoke-test and teardown workflow. DigitalOcean is review infrastructure only;
+the full-stack Docker runtime remains local evidence and production hosting
+hardening remains production-next.

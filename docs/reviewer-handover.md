@@ -2,11 +2,29 @@
 
 ## What This Is
 
-This is a local validated full-stack vertical slice for a government-style Citizen Service Record workflow.
+This is a validated full-stack vertical slice for a government-style Citizen Service Record workflow, with a short-lived frontend review deployment.
 
 It demonstrates a decoupled Vue frontend, Drupal backend, MariaDB persistence, supporting document upload, Drupal administration visibility and automated verification.
 
 It remains a prototype boundary and is not an official Services Australia system.
+
+## Live Review
+
+[Open the Citizen Service Record review demo](https://sa-citizen-service-record-review-w5cfo.ondigitalocean.app/)
+
+The public link uses seeded browser-local sample data and is visibly labelled as
+a review demo. It does not expose the Drupal backend, MariaDB, administrator
+routes or document storage. Do not enter real personal information.
+
+For a quick review:
+
+1. Open submitted records and inspect a seeded record.
+2. Start a new service record and move through the form.
+3. Submit sample data and confirm the record appears in the list.
+4. Select a submitted record and move it to under review.
+
+Use the local Docker path below to inspect Drupal-owned persistence,
+backend-authoritative validation and administration.
 
 ## Fast Review Path
 
@@ -113,3 +131,4 @@ The real browser check talks to the Drupal API at `http://localhost:8080/api` an
 - [docs/testing-strategy.md](testing-strategy.md)
 - [docs/auth-permissions-boundary.md](auth-permissions-boundary.md)
 - [docs/ci-cd.md](ci-cd.md)
+- [docs/digitalocean-deployment.md](digitalocean-deployment.md)

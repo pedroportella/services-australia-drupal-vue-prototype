@@ -7,6 +7,7 @@ test('loads the home page', async ({ page }) => {
   const main = page.getByRole('main');
 
   await expect(main.getByRole('heading', { name: 'Citizen Service Record' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('Frontend mock mode', { exact: true })).toBeVisible();
   await expect(main.getByText('CSR-1024', { exact: true })).toBeVisible();
   await expect(main.getByRole('link', { name: 'Create service record' })).toBeVisible();
   await expect(main.getByRole('heading', { name: 'Popular links' })).toBeVisible();

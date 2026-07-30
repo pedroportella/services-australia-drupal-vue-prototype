@@ -51,3 +51,9 @@ backend/web/sites/simpletest/
 # Docker
 # ========================
 docker/.env
+
+# ========================
+# DigitalOcean
+# ========================
+.do/*.local.yml
+.do/*.generated.yml

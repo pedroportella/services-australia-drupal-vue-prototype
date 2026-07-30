@@ -16,6 +16,15 @@ Here, "vertical slice" means one representative workflow cuts through the full p
 
 It is still a prototype boundary, not an official Services Australia system or production-ready government service.
 
+## Live Review
+
+[Open the Citizen Service Record review demo](https://sa-citizen-service-record-review-w5cfo.ondigitalocean.app/)
+
+The short-lived DigitalOcean build is a frontend-only review environment with
+seeded browser-local sample data. It does not expose Drupal, MariaDB,
+administrator routes or document storage. Do not enter real personal
+information.
+
 ## Repository Shape
 
 ```txt
@@ -134,6 +143,7 @@ pnpm --dir frontend config:local
 ## Key Docs
 
 - [Reviewer handover](docs/reviewer-handover.md)
+- [DigitalOcean review deployment](docs/digitalocean-deployment.md)
 - [Local development runbook](docs/local-development-runbook.md)
 - [Architecture overview](docs/architecture-overview.md)
 - [Backend architecture](docs/backend-architecture.md)

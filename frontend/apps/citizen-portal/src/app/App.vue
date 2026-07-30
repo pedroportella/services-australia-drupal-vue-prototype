@@ -15,10 +15,12 @@ import {
   AgdsSidebarNav,
 } from '@se/ui-library';
 import { ServicesAustraliaLogo } from '@se/ui-assets';
+import { getRuntimeConfig } from '@se/services';
 import { DASHBOARD_ACCOUNT, DASHBOARD_FOOTER_LINKS, DASHBOARD_NAVIGATION_GROUPS } from '@se/utils';
 
 const route = useRoute();
 const focusMode = computed(() => route.meta.focusMode === true);
+const runtimeConfig = getRuntimeConfig();
 </script>
 
 <template>
@@ -33,6 +35,7 @@ const focusMode = computed(() => route.meta.focusMode === true);
         <span class="se-app-layout__brand-divider" aria-hidden="true" />
         <span class="se-app-layout__brand-text">
           <span class="se-app-layout__brand-heading">Citizen Service Record</span>
+          <span v-if="runtimeConfig.mockApi" class="se-header__badge">{{ runtimeConfig.environmentLabel }}</span>
           <span class="se-app-layout__brand-subline">Access service records from one place</span>
         </span>
       </RouterLink>

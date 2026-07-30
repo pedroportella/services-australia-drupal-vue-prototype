@@ -1,0 +1,41 @@
+# DigitalOcean App Platform template for the short-lived reviewer demo.
+# The public app uses seeded browser-local sample data and does not expose Drupal.
+
+name: sa-citizen-service-record-review
+region: syd
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+
+ingress:
+  rules:
+    - component:
+        name: portal
+      match:
+        path:
+          prefix: /
+
+static_sites:
+  - name: portal
+    git:
+      repo_clone_url: https://github.com/pedroportella/services-australia-drupal-vue-prototype.git
+      branch: main
+    source_dir: frontend
+    environment_slug: node-js
+    build_command: corepack enable && corepack prepare pnpm@10.18.3 --activate && pnpm install --frozen-lockfile && pnpm build
+    output_dir: apps/citizen-portal/dist
+    catchall_document: index.html
+    envs:
+      - key: SE_FRONTEND_API_BASE_URL
+        value: mock
+        scope: BUILD_TIME
+        type: GENERAL
+      - key: SE_FRONTEND_MOCK_API
+        value: "true"
+        scope: BUILD_TIME
+        type: GENERAL
+      - key: SE_FRONTEND_ENVIRONMENT_LABEL
+        value: Review demo - sample data
+        scope: BUILD_TIME
+        type: GENERAL
