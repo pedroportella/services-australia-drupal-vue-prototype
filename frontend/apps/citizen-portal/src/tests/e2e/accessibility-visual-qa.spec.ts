@@ -253,6 +253,7 @@ test('sends records list and batch controls through the API contract', async ({ 
   });
 
   await page.getByLabel('Search records').clear();
+  await expect(page.locator('.se-table__announcement')).toContainText('Search cleared.');
   await page.getByLabel('Sort by').selectOption('applicantName:ascending');
   await expect(page.locator('.se-table__announcement')).toContainText('Sorted by Applicant ascending.');
   await expect.poll(() => apiState.listRequests.at(-1)).toMatchObject({

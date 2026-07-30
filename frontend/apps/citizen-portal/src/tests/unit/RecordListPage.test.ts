@@ -33,6 +33,7 @@ const { default: RecordListPage } = await import('@/features/service-records/pag
 
 class ResizeObserverStub {
   observe() {}
+  unobserve() {}
   disconnect() {}
 }
 
